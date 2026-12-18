@@ -1,0 +1,363 @@
+.TH "LDAP_SET_OPTION" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+ldap_set_option \- Set the value of the given option
+.SH SYNOPSIS
+\fBldap_set_option\fR(?LDAP\eConnection \fI$ldap\fR, int \fI$option\fR, array|string|int|bool \fI$value\fR): bool
+.SH DESCRIPTION
+Sets the value of the specified option to be \fI$value\fR.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+TLS\-related options (\fBLDAP_OPT_X_TLS_*\fR) must be set globally by passing \fBnull\fR as \fI$ldap\fR, because the TLS context is initialized before the per\-connection state is available. These options must also be set before calling \fBldap_bind()\fR.
+.RE
+.SH PARAMETERS
+\fI$ldap\fR
+.RS 4
+.PP
+Either an \fBLDAP\eConnection\fR instance, returned by \fBldap_connect()\fR, to set the option for that connection, or \fBnull\fR to set the option globally.
+.RE
+.PP
+\fI$option\fR
+.RS 4
+.PP
+The parameter \fI$option\fR can be one of:
+.PP
+\fBLDAP_OPT_DEREF\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBLDAP_OPT_SIZELIMIT\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBLDAP_OPT_TIMELIMIT\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBLDAP_OPT_NETWORK_TIMEOUT\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBLDAP_OPT_PROTOCOL_VERSION\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBLDAP_OPT_ERROR_NUMBER\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBLDAP_OPT_REFERRALS\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBbool\fR
+.RE
+.PP
+\fBLDAP_OPT_RESTART\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBbool\fR
+.RE
+.PP
+\fBLDAP_OPT_HOST_NAME\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBstring\fR
+.RE
+.PP
+\fBLDAP_OPT_ERROR_STRING\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBstring\fR
+.RE
+.PP
+\fBLDAP_OPT_DIAGNOSTIC_MESSAGE\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBstring\fR
+.RE
+.PP
+\fBLDAP_OPT_MATCHED_DN\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBstring\fR
+.RE
+.PP
+\fBLDAP_OPT_SERVER_CONTROLS\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBarray\fR
+.RE
+.PP
+\fBLDAP_OPT_CLIENT_CONTROLS\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBarray\fR
+.RE
+.PP
+\fBLDAP_OPT_X_KEEPALIVE_IDLE\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBint\fR
+.PP
+\fIAvailable since:\fR
+PHP 7.1.0
+.RE
+.PP
+\fBLDAP_OPT_X_KEEPALIVE_PROBES\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBint\fR
+.PP
+\fIAvailable since:\fR
+PHP 7.1.0
+.RE
+.PP
+\fBLDAP_OPT_X_KEEPALIVE_INTERVAL\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBint\fR
+.PP
+\fIAvailable since:\fR
+PHP 7.1.0
+.RE
+.PP
+\fBLDAP_OPT_X_TLS_CACERTDIR\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBstring\fR
+.PP
+\fIAvailable since:\fR
+PHP 7.1.0
+.RE
+.PP
+\fBLDAP_OPT_X_TLS_CACERTFILE\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBstring\fR
+.PP
+\fIAvailable since:\fR
+PHP 7.1.0
+.RE
+.PP
+\fBLDAP_OPT_X_TLS_CERTFILE\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBstring\fR
+.PP
+\fIAvailable since:\fR
+PHP 7.1.0
+.RE
+.PP
+\fBLDAP_OPT_X_TLS_CIPHER_SUITE\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBstring\fR
+.PP
+\fIAvailable since:\fR
+PHP 7.1.0
+.RE
+.PP
+\fBLDAP_OPT_X_TLS_CRLCHECK\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBint\fR
+.PP
+\fIAvailable since:\fR
+PHP 7.1.0
+.RE
+.PP
+\fBLDAP_OPT_X_TLS_CRLFILE\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBstring\fR
+.PP
+\fIAvailable since:\fR
+PHP 7.1.0
+.RE
+.PP
+\fBLDAP_OPT_X_TLS_DHFILE\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBstring\fR
+.PP
+\fIAvailable since:\fR
+PHP 7.1.0
+.RE
+.PP
+\fBLDAP_OPT_X_TLS_KEYFILE\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBstring\fR
+.PP
+\fIAvailable since:\fR
+PHP 7.1.0
+.RE
+.PP
+\fBLDAP_OPT_X_TLS_PROTOCOL_MIN\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBint\fR
+.PP
+\fIAvailable since:\fR
+PHP 7.1.0
+.RE
+.PP
+\fBLDAP_OPT_X_TLS_PROTOCOL_MAX\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBint\fR
+.PP
+\fIAvailable since:\fR
+PHP 8.4.0
+.RE
+.PP
+\fBLDAP_OPT_X_TLS_RANDOM_FILE\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBstring\fR
+.PP
+\fIAvailable since:\fR
+PHP 7.1.0
+.RE
+.PP
+\fBLDAP_OPT_X_TLS_REQUIRE_CERT\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBint\fR
+.PP
+\fIAvailable since:\fR
+PHP 7.0.5
+.RE
+.PP
+\fBLDAP_OPT_SERVER_CONTROLS\fR and \fBLDAP_OPT_CLIENT_CONTROLS\fR require a list of controls, this means that the value must be an array of controls. A control consists of an \fIoid\fR identifying the control, an optional \fIvalue\fR, and an optional flag for \fIcriticality\fR. In PHP a control is given by an array containing an element with the key \fIoid\fR and string value, and two optional elements. The optional elements are key \fIvalue\fR with string value and key \fIiscritical\fR with boolean value. \fIiscritical\fR defaults to \fI\fBfalse\fR\fR if not supplied. See draft\-ietf\-ldapext\-ldap\-c\-api\-xx.txt for details. See also the second example below.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+All TLS options must be set globally before \fBldap_connect()\fR for ldaps connection or for the connection before \fBldap_start_tls()\fR.
+.RE
+.RE
+.PP
+\fI$value\fR
+.RS 4
+.PP
+The new value for the specified \fI$option\fR.
+.RE
+.SH RETURN VALUES
+Returns \fBtrue\fR on success or \fBfalse\fR on failure.
+.SH CHANGELOG
+8.5.0
+.RS 4
+.PP
+A \fBValueError\fR is now thrown when passing an invalid \fI$option\fR.
+.RE
+.PP
+8.1.0
+.RS 4
+.PP
+The \fI$ldap\fR parameter expects an \fBLDAP\eConnection\fR instance now; previously, a valid \fBldap link\fR \fBresource\fR was expected.
+.RE
+.SH EXAMPLES
+\fBSet protocol version\fR
+.PP
+.RS 4
+.nf
+<?php
+// $ds is a valid LDAP\eConnection instance for a directory server
+if (ldap_set_option($ds, LDAP_OPT_PROTOCOL_VERSION, 3)) {
+    echo "Using LDAPv3";
+} else {
+    echo "Failed to set protocol version to 3";
+}
+?>
+.fi
+.RE
+.PP
+\fBSet server controls\fR
+.PP
+.RS 4
+.nf
+<?php
+// $ds is a valid LDAP\eConnection instance for a directory server
+// control with no value
+$ctrl1 = array("oid" => "1.2.752.58.10.1", "iscritical" => true);
+// iscritical defaults to FALSE
+$ctrl2 = array("oid" => "1.2.752.58.1.10", "value" => "magic");
+// try to set both controls
+if (!ldap_set_option($ds, LDAP_OPT_SERVER_CONTROLS, array($ctrl1, $ctrl2))) {
+    echo "Failed to set server controls";
+}
+?>
+.fi
+.RE
+.PP
+\fBDebugging a connection issue\fR
+.PP
+.RS 4
+.nf
+<?php
+// A NULL connection sets the option for the whole process (OpenLDAP only).
+// Set before ldap_connect(), it also traces the initialization; set later,
+// only the operations that follow are traced.
+// 7 combines the OpenLDAP levels 1 (trace), 2 (packets) and 4 (arguments).
+// The traces are written to stderr, not to the output of the script.
+ldap_set_option(null, LDAP_OPT_DEBUG_LEVEL, 7);
+
+$ds = ldap_connect("ldaps://ldap.example.com:636");
+ldap_bind($ds);
+?>
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+This function is only available when using OpenLDAP 2.x.x OR Netscape Directory SDK x.x.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBldap_get_option()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

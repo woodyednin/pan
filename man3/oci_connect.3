@@ -1,0 +1,282 @@
+.TH "OCI_CONNECT" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+oci_connect \- Connect to an Oracle database
+.SH SYNOPSIS
+\fBoci_connect\fR(string \fI$username\fR, string \fI$password\fR, ?string \fI$connection_string\fR = null, string \fI$encoding\fR = "", int \fI$session_mode\fR = OCI_DEFAULT): resource|false
+.SH DESCRIPTION
+Returns a connection identifier needed for most other OCI8 operations.
+.PP
+For performance, most applications should use persistent connections with \fBoci_pconnect()\fR instead of \fBoci_connect()\fR. See Connection Handling for general information on connection management and connection pooling.
+.PP
+The second and subsequent calls to \fBoci_connect()\fR with the same parameters will return the connection handle returned from the first call. This means that transactions in one handle are also in the other handles, because they use the \fIsame\fR underlying database connection. If two handles need to be transactionally isolated from each other, use \fBoci_new_connect()\fR instead.
+.SH PARAMETERS
+\fI$username\fR
+.RS 4
+.PP
+The Oracle user name.
+.RE
+.PP
+\fI$password\fR
+.RS 4
+.PP
+The password for \fI$username\fR.
+.RE
+.PP
+\fI$connection_string\fR
+.RS 4
+.PP
+Contains the \fBOracle instance\fR to connect to. It can be an Easy Connect string, or a Connect Name from the \fBtnsnames.ora\fR file, or the name of a local Oracle instance.
+.PP
+If not specified or \fBnull\fR, PHP uses environment variables such as \fBTWO_TASK\fR (on Linux) or \fBLOCAL\fR (on Windows) and \fBORACLE_SID\fR to determine the \fBOracle instance\fR to connect to.
+.PP
+To use the Easy Connect naming method, PHP must be linked with Oracle 10\fIg\fR or greater Client libraries. The Easy Connect string for Oracle 10\fIg\fR is of the form: \fI[//]host_name[:port][/service_name]\fR. From Oracle 11\fIg\fR, the syntax is: \fI[//]host_name[:port][/service_name][:server_type][/instance_name]\fR. Further options were introduced with Oracle 19c, including timeout and keep\-alive settings. Refer to Oracle documentation. Service names can be found by running the Oracle utility \fBlsnrctl status\fR on the database server machine.
+.PP
+The \fBtnsnames.ora\fR file can be in the Oracle Net search path, which includes \fB/your/path/to/instantclient/network/admin\fR, \fB$ORACLE_HOME/network/admin\fR and \fB/etc\fR. Alternatively set \fBTNS_ADMIN\fR so that \fB$TNS_ADMIN/tnsnames.ora\fR is read. Make sure the web daemon has read access to the file.
+.RE
+.PP
+\fI$encoding\fR
+.RS 4
+.PP
+Determines the character set used by the Oracle Client libraries. The character set does not need to match the character set used by the database. If it doesn't match, Oracle will do its best to convert data to and from the database character set. Depending on the character sets this may not give usable results. Conversion also adds some time overhead.
+.PP
+If not specified, the Oracle Client libraries determine a character set from the \fBNLS_LANG\fR environment variable.
+.PP
+Passing this parameter can reduce the time taken to connect.
+.RE
+.PP
+\fI$session_mode\fR
+.RS 4
+.PP
+This parameter is available since version PHP 5 (PECL OCI8 1.1) and accepts the following values: \fBOCI_DEFAULT\fR, \fBOCI_SYSOPER\fR and \fBOCI_SYSDBA\fR. If either \fBOCI_SYSOPER\fR or \fBOCI_SYSDBA\fR were specified, this function will try to establish privileged connection using external credentials. Privileged connections are disabled by default. To enable them you need to set oci8.privileged_connect to \fBOn\fR.
+.PP
+PHP 5.3 (PECL OCI8 1.3.4) introduced the \fBOCI_CRED_EXT\fR mode value. This tells Oracle to use External or OS authentication, which must be configured in the database. The \fBOCI_CRED_EXT\fR flag can only be used with username of "/" and an empty password. oci8.privileged_connect may be \fBOn\fR or \fBOff\fR.
+.PP
+\fBOCI_CRED_EXT\fR may be combined with the \fBOCI_SYSOPER\fR or \fBOCI_SYSDBA\fR modes.
+.PP
+\fBOCI_CRED_EXT\fR is not supported on Windows for security reasons.
+.RE
+.SH RETURN VALUES
+Returns a connection identifier or \fBfalse\fR on error.
+.SH CHANGELOG
+8.0.0, PECL OCI8 3.0.0
+.RS 4
+.PP
+\fI$connection_string\fR is now nullable.
+.RE
+.SH EXAMPLES
+\fBBasic oci_connect() using Easy Connect syntax\fR
+.PP
+.RS 4
+.nf
+<?php
+
+// Connects to the XE service (i.e. database) on the "localhost" machine
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+if (!$conn) {
+    $e = oci_error();
+    exit(htmlentities($e['message'], ENT_QUOTES));
+}
+
+$stid = oci_parse($conn, 'SELECT * FROM employees');
+oci_execute($stid);
+
+echo "<table border='1'>\en";
+while ($row = oci_fetch_array($stid, OCI_ASSOC+OCI_RETURN_NULLS)) {
+    echo "<tr>\en";
+    foreach ($row as $item) {
+        echo "    <td>" . ($item !== null ? htmlentities($item, ENT_QUOTES) : " ") . "</td>\en";
+    }
+    echo "</tr>\en";
+}
+echo "</table>\en";
+
+?>
+.fi
+.RE
+.PP
+\fBBasic oci_connect() using a Network Connect name\fR
+.PP
+.RS 4
+.nf
+<?php
+
+// Connects to the MYDB database described in tnsnames.ora file,
+// One example tnsnames.ora entry for MYDB could be:
+//   MYDB =
+//     (DESCRIPTION =
+//       (ADDRESS = (PROTOCOL = TCP)(HOST = mymachine.oracle.com)(PORT = 1521))
+//       (CONNECT_DATA =
+//         (SERVER = DEDICATED)
+//         (SERVICE_NAME = XE)
+//       )
+//     )
+
+$conn = oci_connect('hr', 'welcome', 'MYDB');
+if (!$conn) {
+    $e = oci_error();
+    exit(htmlentities($e['message'], ENT_QUOTES));
+}
+
+$stid = oci_parse($conn, 'SELECT * FROM employees');
+oci_execute($stid);
+
+echo "<table border='1'>\en";
+while ($row = oci_fetch_array($stid, OCI_ASSOC+OCI_RETURN_NULLS)) {
+    echo "<tr>\en";
+    foreach ($row as $item) {
+        echo "    <td>" . ($item !== null ? htmlentities($item, ENT_QUOTES) : " ") . "</td>\en";
+    }
+    echo "</tr>\en";
+}
+echo "</table>\en";
+
+?>
+.fi
+.RE
+.PP
+\fBoci_connect() with an explicit character set\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE', 'AL32UTF8');
+if (!$conn) {
+    $e = oci_error();
+    exit(htmlentities($e['message'], ENT_QUOTES));
+}
+
+$stid = oci_parse($conn, 'SELECT * FROM employees');
+oci_execute($stid);
+
+echo "<table border='1'>\en";
+while ($row = oci_fetch_array($stid, OCI_ASSOC+OCI_RETURN_NULLS)) {
+    echo "<tr>\en";
+    foreach ($row as $item) {
+        echo "    <td>" . ($item !== null ? htmlentities($item, ENT_QUOTES) : " ") . "</td>\en";
+    }
+    echo "</tr>\en";
+}
+echo "</table>\en";
+
+?>
+.fi
+.RE
+.PP
+\fBUsing multiple calls to oci_connect()\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$c1 = oci_connect("hr", "welcome", 'localhost/XE');
+$c2 = oci_connect("hr", "welcome", 'localhost/XE');
+
+// Both $c1 and $c2 show the same PHP resource id meaning they use the
+// same underlying database connection
+echo "c1 is $c1<br>\en";
+echo "c2 is $c2<br>\en";
+
+function create_table($conn)
+{
+    $stmt = oci_parse($conn, "create table hallo (test varchar2(64))");
+    oci_execute($stmt);
+    echo "Created table<br>\en";
+}
+
+function drop_table($conn)
+{
+    $stmt = oci_parse($conn, "drop table hallo");
+    oci_execute($stmt);
+    echo "Dropped table<br>\en";
+}
+
+function insert_data($connname, $conn)
+{
+    $stmt = oci_parse($conn, "insert into hallo
+              values(to_char(sysdate,'DD\-MON\-YY HH24:MI:SS'))");
+    oci_execute($stmt, OCI_DEFAULT);
+    echo "$connname inserted row without committing<br>\en";
+}
+
+function rollback($connname, $conn)
+{
+    oci_rollback($conn);
+    echo "$connname rollback<br>\en";
+}
+
+function select_data($connname, $conn)
+{
+    $stmt = oci_parse($conn, "select * from hallo");
+    oci_execute($stmt, OCI_DEFAULT);
+    echo "$connname \-\-\-\-selecting<br>\en";
+    while (oci_fetch($stmt)) {
+        echo "    " . oci_result($stmt, "TEST") . "<br>\en";
+    }
+    echo "$connname \-\-\-\-done<br>\en";
+}
+
+create_table($c1);
+
+insert_data('c1', $c1);   // Insert a row using c1
+sleep(2);                 // sleep to show a different timestamp for the 2nd row
+insert_data('c2', $c2);   // Insert a row using c2
+
+select_data('c1', $c1);   // Results of both inserts are returned
+select_data('c2', $c2);   // Results of both inserts are returned
+
+rollback('c1', $c1);      // Rollback using c1
+
+select_data('c1', $c1);   // Both inserts have been rolled back
+select_data('c2', $c2);
+
+drop_table($c1);
+
+// Closing one of the connections makes the PHP variable unusable, but
+// the other could be used
+oci_close($c1);
+echo "c1 is $c1<br>\en";
+echo "c2 is $c2<br>\en";
+
+
+// Output is:
+//    c1 is Resource id #5
+//    c2 is Resource id #5
+//    Created table
+//    c1 inserted row without committing
+//    c2 inserted row without committing
+//    c1 \-\-\-\-selecting
+//        09\-DEC\-09 12:14:43
+//        09\-DEC\-09 12:14:45
+//    c1 \-\-\-\-done
+//    c2 \-\-\-\-selecting
+//        09\-DEC\-09 12:14:43
+//        09\-DEC\-09 12:14:45
+//    c2 \-\-\-\-done
+//    c1 rollback
+//    c1 \-\-\-\-selecting
+//    c1 \-\-\-\-done
+//    c2 \-\-\-\-selecting
+//    c2 \-\-\-\-done
+//    Dropped table
+//    c1 is
+//    c2 is Resource id #5
+
+?>
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+An incorrectly installed or configured OCI8 extension will often manifest itself as a connection problem or error. See Installing/Configuring for troubleshooting information.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBoci_pconnect()\fR
+.IP \(bu 4
+\fBoci_new_connect()\fR
+.IP \(bu 4
+\fBoci_close()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

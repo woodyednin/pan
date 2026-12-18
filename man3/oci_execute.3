@@ -1,0 +1,177 @@
+.TH "OCI_EXECUTE" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+oci_execute \- Executes a statement
+.SH SYNOPSIS
+\fBoci_execute\fR(resource \fI$statement\fR, int \fI$mode\fR = OCI_COMMIT_ON_SUCCESS): bool
+.SH DESCRIPTION
+Executes a \fI$statement\fR previously returned from \fBoci_parse()\fR.
+.PP
+After execution, statements like \fBINSERT\fR will have data committed to the database by default. For statements like \fBSELECT\fR, execution performs the logic of the query. Query results can subsequently be fetched in PHP with functions like \fBoci_fetch_array()\fR.
+.PP
+Each parsed statement may be executed multiple times, saving the cost of re\-parsing. This is commonly used for \fBINSERT\fR statements when data is bound with \fBoci_bind_by_name()\fR.
+.SH PARAMETERS
+\fI$statement\fR
+.RS 4
+.PP
+A valid OCI statement identifier.
+.RE
+.PP
+\fI$mode\fR
+.RS 4
+.PP
+An optional second parameter can be one of the following constants:
+.PP
+\fBExecution Modes\fR
+.PP
+\fBOCI_COMMIT_ON_SUCCESS\fR
+.RS 4
+.PP
+Automatically commit all outstanding changes for this connection when the statement has succeeded. This is the default.
+.RE
+.PP
+\fBOCI_DESCRIBE_ONLY\fR
+.RS 4
+.PP
+Make query meta data available to functions like \fBoci_field_name()\fR but do not create a result set. Any subsequent fetch call such as \fBoci_fetch_array()\fR will fail.
+.RE
+.PP
+\fBOCI_NO_AUTO_COMMIT\fR
+.RS 4
+.PP
+Do not automatically commit changes.
+.RE
+.PP
+Using \fBOCI_NO_AUTO_COMMIT\fR mode starts or continues a transaction. Transactions are automatically rolled back when the connection is closed, or when the script ends. Explicitly call \fBoci_commit()\fR to commit a transaction, or \fBoci_rollback()\fR to abort it.
+.PP
+When inserting or updating data, using transactions is recommended for relational data consistency and for performance reasons.
+.PP
+If \fBOCI_NO_AUTO_COMMIT\fR mode is used for any statement including queries, and \fBoci_commit()\fR or \fBoci_rollback()\fR is not subsequently called, then OCI8 will perform a rollback at the end of the script even if no data was changed. To avoid an unnecessary rollback, many scripts do not use \fBOCI_NO_AUTO_COMMIT\fR mode for queries or PL/SQL. Be careful to ensure the appropriate transactional consistency for the application when using \fBoci_execute()\fR with different modes in the same script.
+.RE
+.SH RETURN VALUES
+Returns \fBtrue\fR on success or \fBfalse\fR on failure.
+.SH EXAMPLES
+\fBoci_execute() for queries\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+
+$stid = oci_parse($conn, 'SELECT * FROM employees');
+oci_execute($stid);
+
+echo "<table border='1'>\en";
+while ($row = oci_fetch_array($stid, OCI_ASSOC+OCI_RETURN_NULLS)) {
+    echo "<tr>\en";
+    foreach ($row as $item) {
+        echo "    <td>" . ($item !== null ? htmlentities($item, ENT_QUOTES) : " ") . "</td>\en";
+    }
+    echo "</tr>\en";
+}
+echo "</table>\en";
+
+?>
+.fi
+.RE
+.PP
+\fBoci_execute() without specifying a mode example\fR
+.PP
+.RS 4
+.nf
+<?php
+
+// Before running, create the table:
+//   CREATE TABLE MYTABLE (col1 NUMBER);
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+
+$stid = oci_parse($conn, 'INSERT INTO mytab (col1) VALUES (123)');
+
+oci_execute($stid); // The row is committed and immediately visible to other users
+
+?>
+.fi
+.RE
+.PP
+\fBoci_execute() with OCI_NO_AUTO_COMMIT example\fR
+.PP
+.RS 4
+.nf
+<?php
+
+// Before running, create the table:
+//   CREATE TABLE MYTABLE (col1 NUMBER);
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+
+$stid = oci_parse($conn, 'INSERT INTO mytab (col1) VALUES (:bv)');
+oci_bind_by_name($stid, ':bv', $i, 10);
+for ($i = 1; $i <= 5; ++$i) {
+    oci_execute($stid, OCI_NO_AUTO_COMMIT);
+}
+oci_commit($conn);  // commits all new values: 1, 2, 3, 4, 5
+
+?>
+.fi
+.RE
+.PP
+\fBoci_execute() with different commit modes example\fR
+.PP
+.RS 4
+.nf
+<?php
+
+// Before running, create the table:
+//   CREATE TABLE MYTABLE (col1 NUMBER);
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+
+$stid = oci_parse($conn, 'INSERT INTO mytab (col1) VALUES (123)');
+oci_execute($stid, OCI_NO_AUTO_COMMIT);  // data not committed
+
+$stid = oci_parse($conn, 'INSERT INTO mytab (col1) VALUES (456)');
+oci_execute($stid);  // commits both 123 and 456 values
+
+?>
+.fi
+.RE
+.PP
+\fBoci_execute() with OCI_DESCRIBE_ONLY example\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+
+$stid = oci_parse($conn, 'SELECT * FROM locations');
+oci_execute($s, OCI_DESCRIBE_ONLY);
+for ($i = 1; $i <= oci_num_fields($stid); ++$i) {
+    echo oci_field_name($stid, $i) . "<br>\en";
+}
+
+?>
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+Transactions are automatically rolled back when connections are closed, or when the script ends, whichever is soonest. Explicitly call \fBoci_commit()\fR to commit a transaction.
+.PP
+Any call to \fBoci_execute()\fR that uses \fBOCI_COMMIT_ON_SUCCESS\fR mode explicitly or by default will commit any previous uncommitted transaction.
+.PP
+Any Oracle DDL statement such as \fBCREATE\fR or \fBDROP\fR will automatically commit any uncommitted transaction.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Because the \fBoci_execute()\fR function generally sends the statement to the database, \fBoci_execute()\fR can identify some statement syntax errors that the lightweight, local \fBoci_parse()\fR function does not.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBoci_parse()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

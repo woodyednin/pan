@@ -1,0 +1,223 @@
+.TH "STREAM_NOTIFICATION_CALLBACK" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+stream_notification_callback \- A callback function for the notification context parameter
+.SH SYNOPSIS
+\fBstream_notification_callback\fR(int \fI$notification_code\fR, int \fI$severity\fR, ?string \fI$message\fR, int \fI$message_code\fR, int \fI$bytes_transferred\fR, int \fI$bytes_max\fR): void
+.SH DESCRIPTION
+A \fBcallable\fR function, used by the notification context parameter, called during an event.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+This is \fInot\fR a real function, only a prototype of how the function should be.
+.RE
+.SH PARAMETERS
+\fI$notification_code\fR
+.RS 4
+.PP
+One of the \fBSTREAM_NOTIFY_\fI*\fR\fR notification constants.
+.RE
+.PP
+\fI$severity\fR
+.RS 4
+.PP
+One of the \fBSTREAM_NOTIFY_SEVERITY_\fI*\fR\fR notification constants.
+.RE
+.PP
+\fI$message\fR
+.RS 4
+.PP
+Passed if a descriptive message is available for the event.
+.RE
+.PP
+\fI$message_code\fR
+.RS 4
+.PP
+Passed if a descriptive message code is available for the event.
+.PP
+The meaning of this value is dependent on the specific wrapper in use.
+.RE
+.PP
+\fI$bytes_transferred\fR
+.RS 4
+.PP
+If applicable, the \fI$bytes_transferred\fR will be populated.
+.RE
+.PP
+\fI$bytes_max\fR
+.RS 4
+.PP
+If applicable, the \fI$bytes_max\fR will be populated.
+.RE
+.SH RETURN VALUES
+No value is returned.
+.SH CHANGELOG
+8.3.0
+.RS 4
+.PP
+Support for \fBSTREAM_NOTIFY_COMPLETED\fR implemented, earlier PHP versions would never trigger this notification.
+.RE
+.SH EXAMPLES
+\fBstream_notification_callback() example\fR
+.PP
+.RS 4
+.nf
+<?php
+function stream_notification_callback($notification_code, $severity, $message, $message_code, $bytes_transferred, $bytes_max) {
+
+    switch($notification_code) {
+        case STREAM_NOTIFY_RESOLVE:
+        case STREAM_NOTIFY_AUTH_REQUIRED:
+        case STREAM_NOTIFY_COMPLETED:
+        case STREAM_NOTIFY_FAILURE:
+        case STREAM_NOTIFY_AUTH_RESULT:
+            var_dump($notification_code, $severity, $message, $message_code, $bytes_transferred, $bytes_max);
+            /* Ignore */
+            break;
+
+        case STREAM_NOTIFY_REDIRECTED:
+            echo "Being redirected to: ", $message;
+            break;
+
+        case STREAM_NOTIFY_CONNECT:
+            echo "Connected...";
+            break;
+
+        case STREAM_NOTIFY_FILE_SIZE_IS:
+            echo "Got the filesize: ", $bytes_max;
+            break;
+
+        case STREAM_NOTIFY_MIME_TYPE_IS:
+            echo "Found the mime\-type: ", $message;
+            break;
+
+        case STREAM_NOTIFY_PROGRESS:
+            echo "Made some progress, downloaded ", $bytes_transferred, " so far";
+            break;
+    }
+    echo "\en";
+}
+
+$ctx = stream_context_create();
+stream_context_set_params($ctx, array("notification" => "stream_notification_callback"));
+
+file_get_contents("http://php.net/contact", false, $ctx);
+?>
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+.RS 4
+.nf
+Connected...
+Found the mime\-type: text/html; charset=utf\-8
+Being redirected to: http://no.php.net/contact
+Connected...
+Got the filesize: 0
+Found the mime\-type: text/html; charset=utf\-8
+Being redirected to: http://no.php.net/contact.php
+Connected...
+Got the filesize: 4589
+Found the mime\-type: text/html;charset=utf\-8
+Made some progress, downloaded 0 so far
+Made some progress, downloaded 0 so far
+Made some progress, downloaded 0 so far
+Made some progress, downloaded 1440 so far
+Made some progress, downloaded 2880 so far
+Made some progress, downloaded 4320 so far
+Made some progress, downloaded 5760 so far
+Made some progress, downloaded 6381 so far
+Made some progress, downloaded 7002 so far
+.fi
+.RE
+.PP
+\fBSimple progressbar for commandline download client\fR
+.PP
+.RS 4
+.nf
+<?php
+function usage($argv) {
+    echo "Usage:\en";
+    printf("\etphp %s <http://example.com/file> <localfile>\en", $argv[0]);
+    exit(1);
+}
+
+function stream_notification_callback($notification_code, $severity, $message, $message_code, $bytes_transferred, $bytes_max) {
+    static $filesize = null;
+
+    switch($notification_code) {
+    case STREAM_NOTIFY_RESOLVE:
+    case STREAM_NOTIFY_AUTH_REQUIRED:
+    case STREAM_NOTIFY_COMPLETED:
+    case STREAM_NOTIFY_FAILURE:
+    case STREAM_NOTIFY_AUTH_RESULT:
+        /* Ignore */
+        break;
+
+    case STREAM_NOTIFY_REDIRECTED:
+        echo "Being redirected to: ", $message, "\en";
+        break;
+
+    case STREAM_NOTIFY_CONNECT:
+        echo "Connected...\en";
+        break;
+
+    case STREAM_NOTIFY_FILE_SIZE_IS:
+        $filesize = $bytes_max;
+        echo "Filesize: ", $filesize, "\en";
+        break;
+
+    case STREAM_NOTIFY_MIME_TYPE_IS:
+        echo "Mime\-type: ", $message, "\en";
+        break;
+
+    case STREAM_NOTIFY_PROGRESS:
+        if ($bytes_transferred > 0) {
+            if (!isset($filesize)) {
+                printf("\erUnknown filesize.. %2d kb done..", $bytes_transferred/1024);
+            } else {
+                $length = (int) (($bytes_transferred/$filesize)*100);
+                printf("\er[%\-100s] %d%% (%2d/%2d kb)", str_repeat("=", $length). ">", $length, ($bytes_transferred/1024), $filesize/1024);
+            }
+        }
+        break;
+    }
+}
+
+isset($argv[1], $argv[2]) or usage($argv);
+
+$ctx = stream_context_create();
+stream_context_set_params($ctx, array("notification" => "stream_notification_callback"));
+
+$fp = fopen($argv[1], "r", false, $ctx);
+if (is_resource($fp) && file_put_contents($argv[2], $fp)) {
+    echo "\enDone!\en";
+    exit(0);
+}
+
+$err = error_get_last();
+echo "\enErrrrrorr..\en", $err["message"], "\en";
+exit(1);
+?>
+.fi
+.RE
+.PP
+Executing the example above with: \fBphp \-n fetch.php http://no2.php.net/get/php\-5\-LATEST.tar.bz2/from/this/mirror php\-latest.tar.bz2\fR will output something similar too:
+.PP
+.RS 4
+.nf
+Connected...
+Mime\-type: text/html; charset=utf\-8
+Being redirected to: http://no2.php.net/distributions/php\-5.2.5.tar.bz2
+Connected...
+Filesize: 7773024
+Mime\-type: application/octet\-stream
+[========================================>                                                           ] 40% (3076/7590 kb)
+.fi
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+context.params
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

@@ -1,0 +1,231 @@
+.TH "ARRAY_UDIFF" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+array_udiff \- Computes the difference of arrays by using a callback function for data comparison
+.SH SYNOPSIS
+\fBarray_udiff\fR(array \fI$array\fR, array \fI...$arrays\fR, callable \fI$value_compare_func\fR): array
+.SH DESCRIPTION
+Computes the difference of arrays by using a callback function for data comparison. This is unlike \fBarray_diff()\fR which uses an internal function for comparing the data.
+.SH PARAMETERS
+\fI$array\fR
+.RS 4
+.PP
+The first array.
+.RE
+.PP
+\fI$arrays\fR
+.RS 4
+.PP
+Arrays to compare against.
+.RE
+.PP
+\fI$value_compare_func\fR
+.RS 4
+.PP
+The comparison function must return an integer less than, equal to, or greater than zero if the first argument is considered to be respectively less than, equal to, or greater than the second.
+.PP
+\fBcallback\fR(mixed \fI$a\fR, mixed \fI$b\fR): int
+.PP
+\fBCaution:\fR
+.RS 4
+.PP
+Returning \fInon\-integer\fR values from the comparison function, such as \fBfloat\fR, will result in an internal cast to \fBint\fR of the callback's return value. So values such as \fB0.99\fR and \fB0.1\fR will both be cast to an integer value of \fB0\fR, which will compare such values as equal.
+.RE
+.PP
+\fBCaution:\fR
+.RS 4
+.PP
+The sorting callback must handle any value from any array in any order, regardless of the order they were originally provided. This is because each individual array is first sorted before being compared against other arrays. For example:
+.PP
+.RS 4
+.nf
+<?php
+$arrayA = ["string", 1];
+$arrayB = [["value" => 1]];
+// $item1 and $item2 can be any of "string", 1 or ["value" => 1]
+$compareFunc = static function ($item1, $item2) {
+    $value1 = is_string($item1) ? strlen($item1) : (is_array($item1) ? $item1["value"] : $item1);
+    $value2 = is_string($item2) ? strlen($item2) : (is_array($item2) ? $item2["value"] : $item2);
+    return $value1 <=> $value2;
+};
+?>
+.fi
+.RE
+.RE
+.RE
+.SH RETURN VALUES
+Returns an array containing all the values of \fI$array\fR that are not present in any of the other arguments.
+.SH EXAMPLES
+\fBarray_udiff() example using stdClass Objects\fR
+.PP
+.RS 4
+.nf
+<?php
+// Arrays to compare
+$array1 = array(new stdClass, new stdClass,
+                new stdClass, new stdClass,
+               );
+
+$array2 = array(
+                new stdClass, new stdClass,
+               );
+
+// Set some properties for each object
+$array1[0]\->width = 11; $array1[0]\->height = 3;
+$array1[1]\->width = 7;  $array1[1]\->height = 1;
+$array1[2]\->width = 2;  $array1[2]\->height = 9;
+$array1[3]\->width = 5;  $array1[3]\->height = 7;
+
+$array2[0]\->width = 7;  $array2[0]\->height = 5;
+$array2[1]\->width = 9;  $array2[1]\->height = 2;
+
+function compare_by_area($a, $b) {
+    $areaA = $a\->width * $a\->height;
+    $areaB = $b\->width * $b\->height;
+    
+    if ($areaA < $areaB) {
+        return \-1;
+    } elseif ($areaA > $areaB) {
+        return 1;
+    } else {
+        return 0;
+    }
+}
+
+print_r(array_udiff($array1, $array2, 'compare_by_area'));
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+Array
+(
+    [0] => stdClass Object
+        (
+            [width] => 11
+            [height] => 3
+        )
+
+    [1] => stdClass Object
+        (
+            [width] => 7
+            [height] => 1
+        )
+
+)
+.fi
+.RE
+.PP
+\fBarray_udiff() example using DateTime Objects\fR
+.PP
+.RS 4
+.nf
+<?php
+class MyCalendar {
+    public $free = array();
+    public $booked = array();
+
+    public function __construct($week = 'now') {
+        $start = new DateTime($week);
+        $start\->modify('Monday this week midnight');
+        $end = clone $start;
+        $end\->modify('Friday this week midnight');
+        $interval = new DateInterval('P1D');
+        foreach (new DatePeriod($start, $interval, $end) as $freeTime) {
+            $this\->free[] = $freeTime;
+        }
+    }
+
+    public function bookAppointment(DateTime $date, $note) {
+        $this\->booked[] = array('date' => $date\->modify('midnight'), 'note' => $note);
+    }
+
+    public function checkAvailability() {
+        return array_udiff($this\->free, $this\->booked, array($this, 'customCompare'));
+    }
+    
+    public function customCompare($free, $booked) {
+        if (is_array($free)) $a = $free['date'];
+        else $a = $free;
+        if (is_array($booked)) $b = $booked['date'];
+        else $b = $booked;
+        if ($a == $b) {
+            return 0;
+        } elseif ($a > $b) {
+            return 1;
+        } else {
+            return \-1;
+        }
+    }
+}
+
+// Create a calendar for weekly appointments
+$myCalendar = new MyCalendar;
+
+// Book some appointments for this week
+$myCalendar\->bookAppointment(new DateTime('Monday this week'), "Cleaning GoogleGuy's apartment.");
+$myCalendar\->bookAppointment(new DateTime('Wednesday this week'), "Going on a snowboarding trip.");
+$myCalendar\->bookAppointment(new DateTime('Friday this week'), "Fixing buggy code.");
+
+// Check availability of days by comparing $booked dates against $free dates
+echo "I'm available on the following days this week...\en\en";
+foreach ($myCalendar\->checkAvailability() as $free) {
+    echo $free\->format('l'), "\en"; 
+}
+echo "\en\en";
+echo "I'm busy on the following days this week...\en\en";
+foreach ($myCalendar\->booked as $booked) {
+    echo $booked['date']\->format('l'), ": ", $booked['note'], "\en"; 
+}
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+I'm available on the following days this week...
+
+Tuesday
+Thursday
+
+
+I'm busy on the following days this week...
+
+Monday: Cleaning GoogleGuy's apartment.
+Wednesday: Going on a snowboarding trip.
+Friday: Fixing buggy code.
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+Please note that this function only checks one dimension of a n\-dimensional array. Of course you can check deeper dimensions by using \fBarray_udiff($array1[0], $array2[0], "data_compare_func");\fR.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBarray_diff()\fR
+.IP \(bu 4
+\fBarray_diff_assoc()\fR
+.IP \(bu 4
+\fBarray_diff_uassoc()\fR
+.IP \(bu 4
+\fBarray_udiff_assoc()\fR
+.IP \(bu 4
+\fBarray_udiff_uassoc()\fR
+.IP \(bu 4
+\fBarray_intersect()\fR
+.IP \(bu 4
+\fBarray_intersect_assoc()\fR
+.IP \(bu 4
+\fBarray_uintersect()\fR
+.IP \(bu 4
+\fBarray_uintersect_assoc()\fR
+.IP \(bu 4
+\fBarray_uintersect_uassoc()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

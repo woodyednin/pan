@@ -1,0 +1,350 @@
+.TH "PREG_MATCH_ALL" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+preg_match_all \- Perform a global regular expression match
+.SH SYNOPSIS
+\fBpreg_match_all\fR(string \fI$pattern\fR, string \fI$subject\fR, array \fI&$matches\fR = null, int \fI$flags\fR = 0, int \fI$offset\fR = 0): int|false
+.SH DESCRIPTION
+Searches \fI$subject\fR for all matches to the regular expression given in \fI$pattern\fR and puts them in \fI$matches\fR in the order specified by \fI$flags\fR.
+.PP
+After the first match is found, the subsequent searches are continued on from end of the last match.
+.SH PARAMETERS
+\fI$pattern\fR
+.RS 4
+.PP
+The pattern to search for, as a string.
+.RE
+.PP
+\fI$subject\fR
+.RS 4
+.PP
+The input string.
+.RE
+.PP
+\fI$matches\fR
+.RS 4
+.PP
+Array of all matches in multi\-dimensional array ordered according to \fI$flags\fR.
+.RE
+.PP
+\fI$flags\fR
+.RS 4
+.PP
+If no order flag is given, \fBPREG_PATTERN_ORDER\fR is assumed.
+.PP
+Can be a combination of the following flags (note that it doesn't make sense to use \fBPREG_PATTERN_ORDER\fR together with \fBPREG_SET_ORDER\fR):
+.PP
+\fBPREG_PATTERN_ORDER\fR
+.RS 4
+.PP
+Orders results so that \fI$matches[0]\fR is an array of full pattern matches, \fI$matches[1]\fR is an array of strings matched by the first parenthesized subpattern, and so on.
+.PP
+.RS 4
+.nf
+<?php
+preg_match_all("|<[^>]+>(.*)</[^>]+>|U",
+    "<b>example: </b><div align=left>this is a test</div>",
+    $out, PREG_PATTERN_ORDER);
+echo $out[0][0] . ", " . $out[0][1] . "\en";
+echo $out[1][0] . ", " . $out[1][1] . "\en";
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+<b>example: </b>, <div align=left>this is a test</div>
+example: , this is a test
+.fi
+.RE
+.PP
+So, \fI$out[0]\fR contains an array of strings that matched the full pattern, and \fI$out[1]\fR contains an array of strings enclosed by tags.
+.PP
+If the pattern contains named subpatterns, \fI$matches\fR additionally contains entries for keys with the subpattern name.
+.PP
+If the pattern contains duplicate named subpatterns, only the rightmost subpattern is stored in \fI$matches[NAME]\fR.
+.PP
+.RS 4
+.nf
+<?php
+preg_match_all(
+    '/(?J)(?<match>foo)|(?<match>bar)/',
+    'foo bar',
+    $matches,
+    PREG_PATTERN_ORDER
+);
+print_r($matches['match']);
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+Array
+(
+    [0] => 
+    [1] => bar
+)
+.fi
+.RE
+.RE
+.PP
+\fBPREG_SET_ORDER\fR
+.RS 4
+.PP
+Orders results so that \fI$matches[0]\fR is an array of first set of matches, \fI$matches[1]\fR is an array of second set of matches, and so on.
+.PP
+.RS 4
+.nf
+<?php
+preg_match_all("|<[^>]+>(.*)</[^>]+>|U",
+    "<b>example: </b><div align=\e"left\e">this is a test</div>",
+    $out, PREG_SET_ORDER);
+echo $out[0][0] . ", " . $out[0][1] . "\en";
+echo $out[1][0] . ", " . $out[1][1] . "\en";
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+<b>example: </b>, example:
+<div align="left">this is a test</div>, this is a test
+.fi
+.RE
+.RE
+.PP
+\fBPREG_OFFSET_CAPTURE\fR
+.RS 4
+.PP
+If this flag is passed, for every occurring match the appendant string offset (in bytes) will also be returned. Note that this changes the value of \fI$matches\fR into an array of arrays where every element is an array consisting of the matched string at offset \fB0\fR and its string offset into \fI$subject\fR at offset \fB1\fR.
+.PP
+.RS 4
+.nf
+<?php
+preg_match_all('/(foo)(bar)(baz)/', 'foobarbaz', $matches, PREG_OFFSET_CAPTURE);
+print_r($matches);
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+Array
+(
+    [0] => Array
+        (
+            [0] => Array
+                (
+                    [0] => foobarbaz
+                    [1] => 0
+                )
+
+        )
+
+    [1] => Array
+        (
+            [0] => Array
+                (
+                    [0] => foo
+                    [1] => 0
+                )
+
+        )
+
+    [2] => Array
+        (
+            [0] => Array
+                (
+                    [0] => bar
+                    [1] => 3
+                )
+
+        )
+
+    [3] => Array
+        (
+            [0] => Array
+                (
+                    [0] => baz
+                    [1] => 6
+                )
+
+        )
+
+)
+.fi
+.RE
+.RE
+.PP
+\fBPREG_UNMATCHED_AS_NULL\fR
+.RS 4
+.PP
+If this flag is passed, unmatched subpatterns are reported as \fBnull\fR; otherwise they are reported as an empty \fBstring\fR.
+.RE
+.RE
+.PP
+\fI$offset\fR
+.RS 4
+.PP
+Normally, the search starts from the beginning of the subject string. The optional parameter \fI$offset\fR can be used to specify the alternate place from which to start the search (in bytes).
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Using \fI$offset\fR is not equivalent to passing \fBsubstr($subject, $offset)\fR to \fBpreg_match_all()\fR in place of the subject string, because \fI$pattern\fR can contain assertions such as \fI^\fR, \fI$\fR or \fI(?<=x)\fR. See \fBpreg_match()\fR for examples.
+.RE
+.RE
+.SH RETURN VALUES
+Returns the number of full pattern matches (which might be zero), or \fBfalse\fR on failure.
+.SH ERRORS/EXCEPTIONS
+If the regex pattern passed does not compile to a valid regex, an \fBE_WARNING\fR is emitted.
+.SH CHANGELOG
+7.2.0
+.RS 4
+.PP
+The \fBPREG_UNMATCHED_AS_NULL\fR is now supported for the \fI$flags\fR parameter.
+.RE
+.SH EXAMPLES
+\fBGetting all phone numbers out of some text.\fR
+.PP
+.RS 4
+.nf
+<?php
+preg_match_all("/\e(?  (\ed{3})?  \e)?  (?(1)  [\e\-\es] ) \ed{3}\-\ed{4}/x",
+                "Call 555\-1212 or 1\-800\-555\-1212", $phones);
+?>
+.fi
+.RE
+.PP
+\fBFind matching HTML tags (greedy)\fR
+.PP
+.RS 4
+.nf
+<?php
+// The \e\e2 is an example of backreferencing. This tells pcre that
+// it must match the second set of parentheses in the regular expression
+// itself, which would be the ([\ew]+) in this case. The extra backslash is
+// required because the string is in double quotes.
+$html = "<b>bold text</b><a href=howdy.html>click me</a>";
+
+preg_match_all("/(<([\ew]+)[^>]*>)(.*?)(<\e/\e\e2>)/", $html, $matches, PREG_SET_ORDER);
+
+foreach ($matches as $val) {
+    echo "matched: " . $val[0] . "\en";
+    echo "part 1: " . $val[1] . "\en";
+    echo "part 2: " . $val[2] . "\en";
+    echo "part 3: " . $val[3] . "\en";
+    echo "part 4: " . $val[4] . "\en\en";
+}
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+matched: <b>bold text</b>
+part 1: <b>
+part 2: b
+part 3: bold text
+part 4: </b>
+
+matched: <a href=howdy.html>click me</a>
+part 1: <a href=howdy.html>
+part 2: a
+part 3: click me
+part 4: </a>
+.fi
+.RE
+.PP
+\fBUsing named subpattern\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$str = <<<FOO
+a: 1
+b: 2
+c: 3
+FOO;
+
+preg_match_all('/(?P<name>\ew+): (?P<digit>\ed+)/', $str, $matches);
+
+/* Alternative */
+// preg_match_all('/(?<name>\ew+): (?<digit>\ed+)/', $str, $matches);
+
+print_r($matches);
+
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+Array
+(
+    [0] => Array
+        (
+            [0] => a: 1
+            [1] => b: 2
+            [2] => c: 3
+        )
+
+    [name] => Array
+        (
+            [0] => a
+            [1] => b
+            [2] => c
+        )
+
+    [1] => Array
+        (
+            [0] => a
+            [1] => b
+            [2] => c
+        )
+
+    [digit] => Array
+        (
+            [0] => 1
+            [1] => 2
+            [2] => 3
+        )
+
+    [2] => Array
+        (
+            [0] => 1
+            [1] => 2
+            [2] => 3
+        )
+
+)
+.fi
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+PCRE Patterns
+.IP \(bu 4
+\fBpreg_quote()\fR
+.IP \(bu 4
+\fBpreg_match()\fR
+.IP \(bu 4
+\fBpreg_replace()\fR
+.IP \(bu 4
+\fBpreg_split()\fR
+.IP \(bu 4
+\fBpreg_last_error()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

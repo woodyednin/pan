@@ -1,0 +1,265 @@
+.TH "JSON_DECODE" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+json_decode \- Decodes a JSON string
+.SH SYNOPSIS
+\fBjson_decode\fR(string \fI$json\fR, ?bool \fI$associative\fR = null, int \fI$depth\fR = 512, int \fI$flags\fR = 0): mixed
+.SH DESCRIPTION
+Takes a JSON encoded string and converts it into a PHP value.
+.SH PARAMETERS
+\fI$json\fR
+.RS 4
+.PP
+The \fI$json\fR \fBstring\fR being decoded.
+.PP
+This function only works with UTF\-8 encoded strings.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+PHP implements a superset of JSON as specified in the original RFC 7159.
+.RE
+.RE
+.PP
+\fI$associative\fR
+.RS 4
+.PP
+When \fBtrue\fR, JSON objects will be returned as associative \fBarray\fRs; when \fBfalse\fR, JSON objects will be returned as \fBobject\fRs. When \fBnull\fR, JSON objects will be returned as associative \fBarray\fRs or \fBobject\fRs depending on whether \fBJSON_OBJECT_AS_ARRAY\fR is set in the \fI$flags\fR.
+.RE
+.PP
+\fI$depth\fR
+.RS 4
+.PP
+Maximum nesting depth of the structure being decoded. The value must be greater than \fB0\fR, and less than or equal to \fB2147483647\fR.
+.RE
+.PP
+\fI$flags\fR
+.RS 4
+.PP
+Bitmask of \fBJSON_BIGINT_AS_STRING\fR, \fBJSON_INVALID_UTF8_IGNORE\fR, \fBJSON_INVALID_UTF8_SUBSTITUTE\fR, \fBJSON_OBJECT_AS_ARRAY\fR, \fBJSON_THROW_ON_ERROR\fR. The behaviour of these constants is described on the JSON constants page.
+.RE
+.SH RETURN VALUES
+Returns the value encoded in \fI$json\fR as an appropriate PHP type. Unquoted values \fBtrue\fR, \fBfalse\fR and \fBnull\fR are returned as \fBtrue\fR, \fBfalse\fR and \fBnull\fR respectively. \fBnull\fR is returned if the \fI$json\fR cannot be decoded or if the encoded data is deeper than the nesting limit.
+.SH ERRORS/EXCEPTIONS
+If \fI$depth\fR is outside the allowed range, a \fBValueError\fR is thrown as of PHP 8.0.0, while previously, an error of level \fBE_WARNING\fR was raised.
+.SH CHANGELOG
+7.3.0
+.RS 4
+.PP
+\fBJSON_THROW_ON_ERROR\fR \fI$flags\fR was added.
+.RE
+.PP
+7.2.0
+.RS 4
+.PP
+\fI$associative\fR is nullable now.
+.RE
+.PP
+7.2.0
+.RS 4
+.PP
+\fBJSON_INVALID_UTF8_IGNORE\fR, and \fBJSON_INVALID_UTF8_SUBSTITUTE\fR \fI$flags\fR were added.
+.RE
+.PP
+7.1.0
+.RS 4
+.PP
+An empty JSON key ("") can be encoded to the empty object property instead of using a key with value \fB_empty_\fR.
+.RE
+.SH EXAMPLES
+\fBjson_decode() examples\fR
+.PP
+.RS 4
+.nf
+<?php
+$json = '{"a":1,"b":2,"c":3,"d":4,"e":5}';
+
+var_dump(json_decode($json));
+var_dump(json_decode($json, true));
+
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+object(stdClass)#1 (5) {
+  ["a"]=>
+  int(1)
+  ["b"]=>
+  int(2)
+  ["c"]=>
+  int(3)
+  ["d"]=>
+  int(4)
+  ["e"]=>
+  int(5)
+}
+array(5) {
+  ["a"]=>
+  int(1)
+  ["b"]=>
+  int(2)
+  ["c"]=>
+  int(3)
+  ["d"]=>
+  int(4)
+  ["e"]=>
+  int(5)
+}
+.fi
+.RE
+.PP
+\fBAccessing invalid object properties\fR
+.PP
+Accessing elements within an object that contain characters not permitted under PHP's naming convention (e.g. the hyphen) can be accomplished by encapsulating the element name within braces and the apostrophe.
+.PP
+.RS 4
+.nf
+<?php
+
+$json = '{"foo\-bar": 12345}';
+
+$obj = json_decode($json);
+print $obj\->{'foo\-bar'}; // 12345
+
+?>
+.fi
+.RE
+.PP
+\fBcommon mistakes using json_decode()\fR
+.PP
+.RS 4
+.nf
+<?php
+
+// the following strings are valid JavaScript but not valid JSON
+
+// the name and value must be enclosed in double quotes
+// single quotes are not valid 
+$bad_json = "{ 'bar': 'baz' }";
+json_decode($bad_json); // null
+
+// the name must be enclosed in double quotes
+$bad_json = '{ bar: "baz" }';
+json_decode($bad_json); // null
+
+// trailing commas are not allowed
+$bad_json = '{ bar: "baz", }';
+json_decode($bad_json); // null
+
+?>
+.fi
+.RE
+.PP
+\fB$depth errors\fR
+.PP
+.RS 4
+.nf
+<?php
+// Encode some data with a maximum depth  of 4 (array \-> array \-> array \-> string)
+$json = json_encode(
+    array(
+        1 => array(
+            'English' => array(
+                'One',
+                'January'
+            ),
+            'French' => array(
+                'Une',
+                'Janvier'
+            )
+        )
+    )
+);
+
+// Show the errors for different depths.
+var_dump(json_decode($json, true, 4));
+echo 'Last error: ', json_last_error_msg(), PHP_EOL, PHP_EOL;
+
+var_dump(json_decode($json, true, 3));
+echo 'Last error: ', json_last_error_msg(), PHP_EOL, PHP_EOL;
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+array(1) {
+  [1]=>
+  array(2) {
+    ["English"]=>
+    array(2) {
+      [0]=>
+      string(3) "One"
+      [1]=>
+      string(7) "January"
+    }
+    ["French"]=>
+    array(2) {
+      [0]=>
+      string(3) "Une"
+      [1]=>
+      string(7) "Janvier"
+    }
+  }
+}
+Last error: No error
+
+NULL
+Last error: Maximum stack depth exceeded
+.fi
+.RE
+.PP
+\fBjson_decode() of large integers\fR
+.PP
+.RS 4
+.nf
+<?php
+$json = '{"number": 12345678901234567890}';
+
+var_dump(json_decode($json));
+var_dump(json_decode($json, false, 512, JSON_BIGINT_AS_STRING));
+
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+object(stdClass)#1 (1) {
+  ["number"]=>
+  float(1.2345678901234567E+19)
+}
+object(stdClass)#1 (1) {
+  ["number"]=>
+  string(20) "12345678901234567890"
+}
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+The JSON spec is not JavaScript, but a subset of JavaScript.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+In the event of a failure to decode, \fBjson_last_error()\fR can be used to determine the exact nature of the error.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBjson_encode()\fR
+.IP \(bu 4
+\fBjson_last_error()\fR
+.IP \(bu 4
+\fBjson_last_error_msg()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

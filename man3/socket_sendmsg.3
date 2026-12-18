@@ -1,0 +1,209 @@
+.TH "SOCKET_SENDMSG" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+socket_sendmsg \- Send a message
+.SH SYNOPSIS
+\fBsocket_sendmsg\fR(Socket \fI$socket\fR, array \fI$message\fR, int \fI$flags\fR = 0): int|false
+.SH DESCRIPTION
+The function \fBsocket_sendmsg()\fR sends the message described by \fI$message\fR through the socket \fI$socket\fR, using the \fBsendmsg()\fR system call.
+.SH PARAMETERS
+\fI$socket\fR
+.RS 4
+.PP
+A \fBSocket\fR instance created with \fBsocket_create()\fR, \fBsocket_accept()\fR or \fBsocket_create_pair()\fR.
+.RE
+.PP
+\fI$message\fR
+.RS 4
+.PP
+An associative array which may contain the following elements. All of them are optional, and unrecognized keys are silently ignored. In particular there is no \fIflags\fR element when sending; that key only appears in the array filled in by \fBsocket_recvmsg()\fR.
+.PP
+\fIname\fR
+.RS 4
+.PP
+The address of the remote host, as an array. Its keys are \fIaddr\fR and \fIport\fR for \fBAF_INET\fR; \fIaddr\fR, \fIport\fR, \fIflowinfo\fR and \fIscope_id\fR for \fBAF_INET6\fR; and \fIpath\fR for \fBAF_UNIX\fR. \fIaddr\fR accepts an IP address or a host name, which is then resolved. An optional \fIfamily\fR key selects the address family explicitly; if omitted, the family of \fI$socket\fR is used. A family the socket does not support makes the call fail.
+.RE
+.PP
+\fIiov\fR
+.RS 4
+.PP
+A list of buffers holding the data to send, which are sent in order as a single message. Array keys are ignored and the values are converted to string. When this key is missing or empty, no data is sent and the function returns \fB0\fR.
+.RE
+.PP
+\fIcontrol\fR
+.RS 4
+.PP
+A list of ancillary data messages. Each is an array with the keys \fIlevel\fR, \fItype\fR and \fIdata\fR. Only the pairs below are supported, and their availability depends on the platform.
+.PP
+\fBSupported ancillary data\fR
+.PP
+\fBSOL_SOCKET\fR
+.RS 4
+.PP
+\fItype:\fR
+\fBSCM_RIGHTS\fR
+.PP
+\fIdata:\fR
+A non\-empty list of \fBSocket\fR instances or stream resources, whose file descriptors are sent to the receiving process.
+.RE
+.PP
+\fBSOL_SOCKET\fR
+.RS 4
+.PP
+\fItype:\fR
+\fBSCM_CREDENTIALS\fR
+.PP
+\fIdata:\fR
+An array with the keys \fIpid\fR, \fIuid\fR and \fIgid\fR. Named \fBSCM_CREDS\fR or \fBSCM_CREDS2\fR on some systems.
+.RE
+.PP
+\fBIPPROTO_IPV6\fR
+.RS 4
+.PP
+\fItype:\fR
+\fBIPV6_PKTINFO\fR
+.PP
+\fIdata:\fR
+An array with the keys \fIaddr\fR and \fIifindex\fR.
+.RE
+.PP
+\fBIPPROTO_IPV6\fR
+.RS 4
+.PP
+\fItype:\fR
+\fBIPV6_HOPLIMIT\fR
+.PP
+\fIdata:\fR
+An \fBint\fR.
+.RE
+.PP
+\fBIPPROTO_IPV6\fR
+.RS 4
+.PP
+\fItype:\fR
+\fBIPV6_TCLASS\fR
+.PP
+\fIdata:\fR
+An \fBint\fR.
+.RE
+.RE
+.RE
+.PP
+\fI$flags\fR
+.RS 4
+.PP
+The value of \fI$flags\fR can be any combination of the following flags, joined with the binary OR (\fB|\fR) operator.
+.PP
+\fBPossible values for $flags\fR
+.PP
+\fBMSG_OOB\fR
+.RS 4
+.PP
+Send OOB (out\-of\-band) data.
+.RE
+.PP
+\fBMSG_EOR\fR
+.RS 4
+.PP
+Indicate a record mark. The sent data completes the record.
+.RE
+.PP
+\fBMSG_DONTWAIT\fR
+.RS 4
+.PP
+With this flag set, the function returns even if it would normally have blocked.
+.RE
+.PP
+\fBMSG_DONTROUTE\fR
+.RS 4
+.PP
+Bypass routing, use direct interface.
+.RE
+.RE
+.SH RETURN VALUES
+Returns the number of bytes sent, or \fBfalse\fR on failure.
+.SH ERRORS/EXCEPTIONS
+A \fBValueError\fR is thrown if \fI$flags\fR is outside the range of a signed C \fBint\fR.
+.SH CHANGELOG
+8.0.0
+.RS 4
+.PP
+\fI$socket\fR is a \fBSocket\fR instance now; previously, it was a \fBresource\fR.
+.RE
+.SH EXAMPLES
+\fBSending a message with socket_sendmsg()\fR
+.PP
+.RS 4
+.nf
+<?php
+$server = socket_create(AF_INET, SOCK_DGRAM, SOL_UDP);
+socket_bind($server, '127.0.0.1', 1053);
+
+$client = socket_create(AF_INET, SOCK_DGRAM, SOL_UDP);
+$sent = socket_sendmsg($client, [
+    'name' => ['addr' => '127.0.0.1', 'port' => 1053],
+    'iov'  => ['Hello ', 'world'],
+], 0);
+
+echo "sent: $sent\en";
+
+socket_recvfrom($server, $buffer, 64, 0, $from, $port);
+echo "received: $buffer\en";
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+sent: 11
+received: Hello world
+.fi
+.RE
+.PP
+\fBPassing a file descriptor over a UNIX socket\fR
+.PP
+The \fIcontrol\fR key carries ancillary data. With \fBSCM_RIGHTS\fR, it transfers open file descriptors to the process at the other end of a UNIX socket. This is not available on Windows.
+.PP
+.RS 4
+.nf
+<?php
+socket_create_pair(AF_UNIX, SOCK_STREAM, 0, $pair);
+[$sender, $receiver] = $pair;
+
+$file = fopen(__FILE__, 'r');
+
+socket_sendmsg($sender, [
+    // At least one byte of regular data must accompany the ancillary data.
+    'iov'     => ['fd'],
+    'control' => [
+        ['level' => SOL_SOCKET, 'type' => SCM_RIGHTS, 'data' => [$file]],
+    ],
+], 0);
+
+$message = [
+    'buffer_size' => 16,
+    'controllen'  => socket_cmsg_space(SOL_SOCKET, SCM_RIGHTS, 1),
+];
+socket_recvmsg($receiver, $message, 0);
+
+$received = $message['control'][0]['data'][0];
+echo "first line: ", fgets($received);
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+first line: <?php
+.fi
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBsocket_recvmsg()\fR
+.IP \(bu 4
+\fBsocket_cmsg_space()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

@@ -1,0 +1,312 @@
+.TH "JSON_ENCODE" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+json_encode \- Returns the JSON representation of a value
+.SH SYNOPSIS
+\fBjson_encode\fR(mixed \fI$value\fR, int \fI$flags\fR = 0, int \fI$depth\fR = 512): string|false
+.SH DESCRIPTION
+Returns a string containing the JSON representation of the supplied \fI$value\fR. If the parameter is an \fBarray\fR or \fBobject\fR, it will be serialized recursively.
+.PP
+If a value to be serialized is an object, then by default only publicly visible properties will be included. Alternatively, a class may implement \fBJsonSerializable\fR to control how its values are serialized to JSON.
+.PP
+The encoding is affected by the supplied \fI$flags\fR and additionally the encoding of float values depends on the value of serialize_precision.
+.SH PARAMETERS
+\fI$value\fR
+.RS 4
+.PP
+The \fI$value\fR being encoded. Can be any type except a \fBresource\fR.
+.PP
+All string data must be UTF\-8 encoded.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+PHP implements a superset of JSON as specified in the original RFC 7159.
+.RE
+.RE
+.PP
+\fI$flags\fR
+.RS 4
+.PP
+Bitmask consisting of \fBJSON_FORCE_OBJECT\fR, \fBJSON_HEX_QUOT\fR, \fBJSON_HEX_TAG\fR, \fBJSON_HEX_AMP\fR, \fBJSON_HEX_APOS\fR, \fBJSON_INVALID_UTF8_IGNORE\fR, \fBJSON_INVALID_UTF8_SUBSTITUTE\fR, \fBJSON_NUMERIC_CHECK\fR, \fBJSON_PARTIAL_OUTPUT_ON_ERROR\fR, \fBJSON_PRESERVE_ZERO_FRACTION\fR, \fBJSON_PRETTY_PRINT\fR, \fBJSON_UNESCAPED_LINE_TERMINATORS\fR, \fBJSON_UNESCAPED_SLASHES\fR, \fBJSON_UNESCAPED_UNICODE\fR, \fBJSON_THROW_ON_ERROR\fR. The behaviour of these constants is described on the JSON constants page.
+.RE
+.PP
+\fI$depth\fR
+.RS 4
+.PP
+Set the maximum depth. Must be greater than zero.
+.RE
+.SH RETURN VALUES
+Returns a JSON encoded \fBstring\fR on success or \fBfalse\fR on failure.
+.SH CHANGELOG
+7.3.0
+.RS 4
+.PP
+\fBJSON_THROW_ON_ERROR\fR \fI$flags\fR was added.
+.RE
+.PP
+7.2.0
+.RS 4
+.PP
+\fBJSON_INVALID_UTF8_IGNORE\fR, and \fBJSON_INVALID_UTF8_SUBSTITUTE\fR \fI$flags\fR were added.
+.RE
+.PP
+7.1.0
+.RS 4
+.PP
+\fBJSON_UNESCAPED_LINE_TERMINATORS\fR \fI$flags\fR was added.
+.RE
+.PP
+7.1.0
+.RS 4
+.PP
+serialize_precision is used instead of precision when encoding \fBfloat\fR values.
+.RE
+.SH EXAMPLES
+\fBA json_encode() example\fR
+.PP
+.RS 4
+.nf
+<?php
+$arr = array('a' => 1, 'b' => 2, 'c' => 3, 'd' => 4, 'e' => 5);
+
+echo json_encode($arr);
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+{"a":1,"b":2,"c":3,"d":4,"e":5}
+.fi
+.RE
+.PP
+\fBA json_encode() example showing some flags in use\fR
+.PP
+.RS 4
+.nf
+<?php
+$a = array('<foo>',"'bar'",'"baz"','&blong&', "\exc3\exa9");
+
+echo "Normal: ",  json_encode($a), "\en";
+echo "Tags: ",    json_encode($a, JSON_HEX_TAG), "\en";
+echo "Apos: ",    json_encode($a, JSON_HEX_APOS), "\en";
+echo "Quot: ",    json_encode($a, JSON_HEX_QUOT), "\en";
+echo "Amp: ",     json_encode($a, JSON_HEX_AMP), "\en";
+echo "Unicode: ", json_encode($a, JSON_UNESCAPED_UNICODE), "\en";
+echo "All: ",     json_encode($a, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE), "\en\en";
+
+$b = array();
+
+echo "Empty array output as array: ", json_encode($b), "\en";
+echo "Empty array output as object: ", json_encode($b, JSON_FORCE_OBJECT), "\en\en";
+
+$c = array(array(1,2,3));
+
+echo "Non\-associative array output as array: ", json_encode($c), "\en";
+echo "Non\-associative array output as object: ", json_encode($c, JSON_FORCE_OBJECT), "\en\en";
+
+$d = array('foo' => 'bar', 'baz' => 'long');
+
+echo "Associative array always output as object: ", json_encode($d), "\en";
+echo "Associative array always output as object: ", json_encode($d, JSON_FORCE_OBJECT), "\en\en";
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+Normal: ["<foo>","'bar'","\e"baz\e"","&blong&","\eu00e9"]
+Tags: ["\eu003Cfoo\eu003E","'bar'","\e"baz\e"","&blong&","\eu00e9"]
+Apos: ["<foo>","\eu0027bar\eu0027","\e"baz\e"","&blong&","\eu00e9"]
+Quot: ["<foo>","'bar'","\eu0022baz\eu0022","&blong&","\eu00e9"]
+Amp: ["<foo>","'bar'","\e"baz\e"","\eu0026blong\eu0026","\eu00e9"]
+Unicode: ["<foo>","'bar'","\e"baz\e"","&blong&","é"]
+All: ["\eu003Cfoo\eu003E","\eu0027bar\eu0027","\eu0022baz\eu0022","\eu0026blong\eu0026","é"]
+
+Empty array output as array: []
+Empty array output as object: {}
+
+Non\-associative array output as array: [[1,2,3]]
+Non\-associative array output as object: {"0":{"0":1,"1":2,"2":3}}
+
+Associative array always output as object: {"foo":"bar","baz":"long"}
+Associative array always output as object: {"foo":"bar","baz":"long"}
+.fi
+.RE
+.PP
+\fBJSON_NUMERIC_CHECK option example\fR
+.PP
+.RS 4
+.nf
+<?php
+echo "Strings representing numbers automatically turned into numbers".PHP_EOL;
+$numbers = array('+123123', '\-123123', '1.2e3', '0.00001');
+var_dump(
+ $numbers,
+ json_encode($numbers, JSON_NUMERIC_CHECK)
+);
+echo "Strings containing improperly formatted numbers".PHP_EOL;
+$strings = array('+a33123456789', 'a123');
+var_dump(
+ $strings,
+ json_encode($strings, JSON_NUMERIC_CHECK)
+);
+?>
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+.RS 4
+.nf
+Strings representing numbers automatically turned into numbers
+array(4) {
+  [0]=>
+  string(7) "+123123"
+  [1]=>
+  string(7) "\-123123"
+  [2]=>
+  string(5) "1.2e3"
+  [3]=>
+  string(7) "0.00001"
+}
+string(28) "[123123,\-123123,1200,1.0e\-5]"
+Strings containing improperly formatted numbers
+array(2) {
+  [0]=>
+  string(13) "+a33123456789"
+  [1]=>
+  string(4) "a123"
+}
+string(24) "["+a33123456789","a123"]"
+.fi
+.RE
+.PP
+\fBSequential versus non\-sequential array example\fR
+.PP
+.RS 4
+.nf
+<?php
+echo "Sequential array".PHP_EOL;
+$sequential = array("foo", "bar", "baz", "blong");
+var_dump(
+ $sequential,
+ json_encode($sequential)
+);
+
+echo PHP_EOL."Non\-sequential array".PHP_EOL;
+$nonsequential = array(1=>"foo", 2=>"bar", 3=>"baz", 4=>"blong");
+var_dump(
+ $nonsequential,
+ json_encode($nonsequential)
+);
+
+echo PHP_EOL."Sequential array with one key unset".PHP_EOL;
+unset($sequential[1]);
+var_dump(
+ $sequential,
+ json_encode($sequential)
+);
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+Sequential array
+array(4) {
+  [0]=>
+  string(3) "foo"
+  [1]=>
+  string(3) "bar"
+  [2]=>
+  string(3) "baz"
+  [3]=>
+  string(5) "blong"
+}
+string(27) "["foo","bar","baz","blong"]"
+
+Non\-sequential array
+array(4) {
+  [1]=>
+  string(3) "foo"
+  [2]=>
+  string(3) "bar"
+  [3]=>
+  string(3) "baz"
+  [4]=>
+  string(5) "blong"
+}
+string(43) "{"1":"foo","2":"bar","3":"baz","4":"blong"}"
+
+Sequential array with one key unset
+array(3) {
+  [0]=>
+  string(3) "foo"
+  [2]=>
+  string(3) "baz"
+  [3]=>
+  string(5) "blong"
+}
+string(33) "{"0":"foo","2":"baz","3":"blong"}"
+.fi
+.RE
+.PP
+\fBJSON_PRESERVE_ZERO_FRACTION option example\fR
+.PP
+.RS 4
+.nf
+<?php
+var_dump(json_encode(12.0, JSON_PRESERVE_ZERO_FRACTION));
+var_dump(json_encode(12.0));
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+string(4) "12.0"
+string(2) "12"
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+In the event of a failure to encode, \fBjson_last_error()\fR can be used to determine the exact nature of the error.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+When encoding an array, if the keys are not a continuous numeric sequence starting from 0, all keys are encoded as strings, and specified explicitly for each key\-value pair.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Like the reference JSON encoder, \fBjson_encode()\fR will generate JSON that is a simple value (that is, neither an object nor an array) if given a \fBstring\fR, \fBint\fR, \fBfloat\fR or \fBbool\fR as an input \fI$value\fR. While most decoders will accept these values as valid JSON, some may not, as the specification is ambiguous on this point.
+.PP
+To summarise, always test that your JSON decoder can handle the output you generate from \fBjson_encode()\fR.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBJsonSerializable\fR
+.IP \(bu 4
+\fBjson_decode()\fR
+.IP \(bu 4
+\fBjson_last_error()\fR
+.IP \(bu 4
+\fBjson_last_error_msg()\fR
+.IP \(bu 4
+\fBserialize()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

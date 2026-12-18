@@ -1,0 +1,218 @@
+.TH "MYSQLI::REAL_CONNECT" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+mysqli::real_connect, mysqli_real_connect \- Opens a connection to the MySQL server
+.SH SYNOPSIS
+Object\-oriented style
+.PP
+public \fBmysqli::real_connect\fR(?string \fI$hostname\fR = null, ?string \fI$username\fR = null, #[\eSensitiveParameter] ?string \fI$password\fR = null, ?string \fI$database\fR = null, ?int \fI$port\fR = null, ?string \fI$socket\fR = null, int \fI$flags\fR = 0): bool
+.PP
+Procedural style
+.PP
+\fBmysqli_real_connect\fR(mysqli \fI$mysql\fR, ?string \fI$hostname\fR = null, ?string \fI$username\fR = null, #[\eSensitiveParameter] ?string \fI$password\fR = null, ?string \fI$database\fR = null, ?int \fI$port\fR = null, ?string \fI$socket\fR = null, int \fI$flags\fR = 0): bool
+.SH DESCRIPTION
+Opens a connection to the MySQL database server with optional connection options.
+.PP
+This function differs from \fBmysqli_connect()\fR:
+.IP \(bu 4
+\fBmysqli_real_connect()\fR needs a valid object which has to be created by \fBmysqli_init()\fR.
+.IP \(bu 4
+There is a \fI$flags\fR parameter.
+.SH PARAMETERS
+\fI$mysql\fR
+.RS 4
+.PP
+Procedural style only: A \fBmysqli\fR object returned by \fBmysqli_connect()\fR or \fBmysqli_init()\fR
+.RE
+.PP
+\fI$hostname\fR
+.RS 4
+.PP
+Can be either a host name or an IP address. When passing \fBnull\fR, the value is retrieved from mysqli.default_host. When possible, pipes will be used instead of the TCP/IP protocol. The TCP/IP protocol is used if a host name and port number are provided together e.g. \fBlocalhost:3308\fR.
+.RE
+.PP
+\fI$username\fR
+.RS 4
+.PP
+The MySQL username or \fBnull\fR to assume the username based on the mysqli.default_user ini option.
+.RE
+.PP
+\fI$password\fR
+.RS 4
+.PP
+The MySQL password or \fBnull\fR to assume the password based on the mysqli.default_pw ini option.
+.RE
+.PP
+\fI$database\fR
+.RS 4
+.PP
+The default database to be used when performing queries or \fBnull\fR.
+.RE
+.PP
+\fI$port\fR
+.RS 4
+.PP
+The port number to attempt to connect to the MySQL server or \fBnull\fR to assume the port based on the mysqli.default_port ini option.
+.RE
+.PP
+\fI$socket\fR
+.RS 4
+.PP
+The socket or named pipe that should be used or \fBnull\fR to assume the socket based on the mysqli.default_socket ini option.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Specifying the \fI$socket\fR parameter will not explicitly determine the type of connection to be used when connecting to the MySQL server. How the connection is made to the MySQL database is determined by the \fI$hostname\fR parameter.
+.RE
+.RE
+.PP
+\fI$flags\fR
+.RS 4
+.PP
+With the parameter \fI$flags\fR you can set different connection options:
+.PP
+\fBSupported flags\fR
+.PP
+\fBMYSQLI_CLIENT_COMPRESS\fR
+.RS 4
+.PP
+Use compression protocol
+.RE
+.PP
+\fBMYSQLI_CLIENT_FOUND_ROWS\fR
+.RS 4
+.PP
+Return the number of matched rows, not the number of affected rows
+.RE
+.PP
+\fBMYSQLI_CLIENT_IGNORE_SPACE\fR
+.RS 4
+.PP
+Allow spaces after function names. Makes all function names reserved words.
+.RE
+.PP
+\fBMYSQLI_CLIENT_INTERACTIVE\fR
+.RS 4
+.PP
+Allow \fBinteractive_timeout\fR seconds (instead of \fBwait_timeout\fR seconds) of inactivity before closing the connection
+.RE
+.PP
+\fBMYSQLI_CLIENT_SSL\fR
+.RS 4
+.PP
+Use SSL (encryption)
+.RE
+.PP
+\fBMYSQLI_CLIENT_SSL_DONT_VERIFY_SERVER_CERT\fR
+.RS 4
+.PP
+Like \fBMYSQLI_CLIENT_SSL\fR, but disables validation of the provided SSL certificate. This is only for installations using MySQL Native Driver and MySQL 5.6 or later.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+For security reasons the \fBMULTI_STATEMENT\fR flag is not supported in PHP. If you want to execute multiple queries use the \fBmysqli_multi_query()\fR function.
+.RE
+.RE
+.SH RETURN VALUES
+Returns \fBtrue\fR on success or \fBfalse\fR on failure.
+.SH ERRORS/EXCEPTIONS
+If mysqli error reporting is enabled (\fBMYSQLI_REPORT_ERROR\fR) and the requested operation fails, a warning is generated. If, in addition, the mode is set to \fBMYSQLI_REPORT_STRICT\fR, a \fBmysqli_sql_exception\fR is thrown instead.
+.SH CHANGELOG
+7.4.0
+.RS 4
+.PP
+All parameters are now nullable.
+.RE
+.SH EXAMPLES
+\fBmysqli::real_connect example\fR
+.PP
+Object\-oriented style
+.PP
+.RS 4
+.nf
+<?php
+
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+$mysqli = mysqli_init();
+
+$mysqli\->options(MYSQLI_INIT_COMMAND, 'SET AUTOCOMMIT = 0');
+$mysqli\->options(MYSQLI_OPT_CONNECT_TIMEOUT, 5);
+
+$mysqli\->real_connect('localhost', 'my_user', 'my_password', 'my_db', null, null, MYSQLI_CLIENT_COMPRESS|MYSQLI_CLIENT_FOUND_ROWS);
+
+echo 'Success... ' . $mysqli\->host_info . "\en";
+.fi
+.RE
+.PP
+Object\-oriented style when extending mysqli class
+.PP
+.RS 4
+.nf
+<?php
+
+class foo_mysqli extends mysqli {
+    public function __construct($host, $user, $pass, $db)
+    {
+        parent::__construct();
+
+        parent::options(MYSQLI_INIT_COMMAND, 'SET AUTOCOMMIT = 0');
+        parent::options(MYSQLI_OPT_CONNECT_TIMEOUT, 5);
+
+        parent::real_connect($host, $user, $pass, $db, null, null, MYSQLI_CLIENT_COMPRESS|MYSQLI_CLIENT_FOUND_ROWS);
+    }
+}
+
+$db = new foo_mysqli('localhost', 'my_user', 'my_password', 'my_db');
+
+echo 'Success... ' . $db\->host_info . "\en";
+.fi
+.RE
+.PP
+Procedural style
+.PP
+.RS 4
+.nf
+<?php
+
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+$link = mysqli_init();
+
+mysqli_options($link, MYSQLI_INIT_COMMAND, 'SET AUTOCOMMIT = 0');
+mysqli_options($link, MYSQLI_OPT_CONNECT_TIMEOUT, 5);
+
+mysqli_real_connect($link, 'localhost', 'my_user', 'my_password', 'my_db', null, null, MYSQLI_CLIENT_COMPRESS|MYSQLI_CLIENT_FOUND_ROWS);
+
+echo 'Success... ' . mysqli_get_host_info($link) . "\en";
+.fi
+.RE
+.PP
+The above examples will output:
+.PP
+.RS 4
+.nf
+Success... MySQL host info: localhost via TCP/IP
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+MySQLnd always assumes the server default charset. This charset is sent during connection hand\-shake/authentication, which mysqlnd will use.
+.PP
+Libmysqlclient uses the default charset set in the \fBmy.cnf\fR or by an explicit call to \fBmysqli_options()\fR prior to calling \fBmysqli_real_connect()\fR, but after \fBmysqli_init()\fR.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBmysqli_connect()\fR
+.IP \(bu 4
+\fBmysqli_init()\fR
+.IP \(bu 4
+\fBmysqli_options()\fR
+.IP \(bu 4
+\fBmysqli_ssl_set()\fR
+.IP \(bu 4
+\fBmysqli_close()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

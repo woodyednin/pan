@@ -1,0 +1,157 @@
+.TH "FILTER_INPUT_ARRAY" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+filter_input_array \- Gets external variables and optionally filters them
+.SH SYNOPSIS
+\fBfilter_input_array\fR(int \fI$type\fR, array|int \fI$options\fR = FILTER_DEFAULT, bool \fI$add_empty\fR = true): array|false|null
+.SH DESCRIPTION
+This function is useful for retrieving many values without repetitively calling \fBfilter_input()\fR.
+.SH PARAMETERS
+\fI$type\fR
+.RS 4
+.PP
+One of the \fBINPUT_\fI*\fR\fR constants.
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+The content of the superglobal that is being filtered is the original "raw" content provided by the SAPI, prior to any user modification to the superglobal. To filter a modified superglobal use \fBfilter_var_array()\fR instead.
+.RE
+.RE
+.SH RETURN VALUES
+On success, an \fBarray\fR containing the values of the requested variables.
+.PP
+On failure, \fBfalse\fR is returned. If the input array designated by \fI$type\fR is not populated, \fBnull\fR is returned instead.
+.PP
+Missing entries from the input array are added to the returned \fBarray\fR as \fBnull\fR if \fI$add_empty\fR is \fBtrue\fR, and are omitted entirely if it is \fBfalse\fR. Unlike \fBfilter_input()\fR, the \fBFILTER_NULL_ON_FAILURE\fR flag does not change this: a missing entry is always \fBnull\fR.
+.PP
+An entry of the returned \fBarray\fR will be \fBfalse\fR if the filter fails, unless the \fBFILTER_NULL_ON_FAILURE\fR flag is used, in which case it will be \fBnull\fR. With the \fBFILTER_FORCE_ARRAY\fR flag, that failure value is wrapped in a one element \fBarray\fR like any other result.
+.SH ERRORS/EXCEPTIONS
+Throws a \fBValueError\fR if \fI$type\fR is not one of the \fBINPUT_\fI*\fR\fR constants.
+.PP
+If the input array designated by \fI$type\fR is populated, throws a \fBTypeError\fR if \fI$options\fR is an \fBarray\fR with a key that is not a \fBstring\fR, and a \fBValueError\fR if it has an empty key.
+.PP
+As of PHP 8.5.0, throws a \fBFilter\eFilterFailedException\fR if the \fBFILTER_THROW_ON_FAILURE\fR flag is used for an entry present in the input array and its filter fails, and a \fBValueError\fR if that flag is used together with \fBFILTER_NULL_ON_FAILURE\fR for such an entry.
+.SH CHANGELOG
+8.0.0
+.RS 4
+.PP
+A \fBValueError\fR is now thrown if \fI$type\fR is not one of the \fBINPUT_\fI*\fR\fR constants; previously, the input array was treated as not populated.
+.RE
+.PP
+8.0.0
+.RS 4
+.PP
+If the input array designated by \fI$type\fR is populated, a \fBTypeError\fR is now thrown if \fI$options\fR has a key that is not a \fBstring\fR, and a \fBValueError\fR if it has an empty key; previously, an \fBE_WARNING\fR was emitted and \fBfalse\fR was returned.
+.RE
+.SH EXAMPLES
+\fBA filter_input_array() example\fR
+.PP
+This example assumes a GET request to \fB?email=user@example.com&age=twenty&url=https://example.com\fR. The \fBage\fR entry fails because \fBtwenty\fR is not an integer; a value outside the \fB1\fR to \fB120\fR range would fail the same way.
+.PP
+.RS 4
+.nf
+<?php
+$filters = [
+    'email' => FILTER_VALIDATE_EMAIL,
+    'age'   => [
+        'filter'  => FILTER_VALIDATE_INT,
+        'options' => ['min_range' => 1, 'max_range' => 120],
+    ],
+    'url'   => FILTER_VALIDATE_URL,
+];
+
+$result = filter_input_array(INPUT_GET, $filters);
+
+var_dump($result);
+?>
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+.RS 4
+.nf
+array(3) {
+  ["email"]=>
+  string(16) "user@example.com"
+  ["age"]=>
+  bool(false)
+  ["url"]=>
+  string(19) "https://example.com"
+}
+.fi
+.RE
+.PP
+\fBFiltering POST data with filter_input_array()\fR
+.PP
+This example assumes a POST request with fields \fBusername=<script>alert</script>\fR and \fBcomment=Hello World\fR. No \fBmissing\fR field is submitted: because \fI$add_empty\fR defaults to \fBtrue\fR, it is still present in the result, set to \fBnull\fR.
+.PP
+.RS 4
+.nf
+<?php
+$filters = [
+    'username' => FILTER_SANITIZE_SPECIAL_CHARS,
+    'comment'  => FILTER_SANITIZE_SPECIAL_CHARS,
+    'missing'  => FILTER_VALIDATE_INT,
+];
+
+$result = filter_input_array(INPUT_POST, $filters);
+
+var_dump($result);
+?>
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+.RS 4
+.nf
+array(3) {
+  ["username"]=>
+  string(38) "&#60;script&#62;alert&#60;/script&#62;"
+  ["comment"]=>
+  string(11) "Hello World"
+  ["missing"]=>
+  NULL
+}
+.fi
+.RE
+.PP
+\fBRequesting an input type that is not populated\fR
+.PP
+This example assumes a GET request. Because the request carried no POST fields, the input array designated by \fBINPUT_POST\fR is not populated and \fBnull\fR is returned instead of an \fBarray\fR. This applies to every input type: a request with no query string yields \fBnull\fR for \fBINPUT_GET\fR as well.
+.PP
+.RS 4
+.nf
+<?php
+var_dump(filter_input_array(INPUT_POST, ['a' => FILTER_VALIDATE_INT]));
+?>
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+.RS 4
+.nf
+NULL
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+There is no \fBREQUEST_TIME\fR key in \fBINPUT_SERVER\fR array because it is inserted into the \fI$_SERVER\fR later.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBfilter_input()\fR
+.IP \(bu 4
+\fBfilter_var()\fR
+.IP \(bu 4
+\fBfilter_var_array()\fR
+.IP \(bu 4
+Validation filters \fBFILTER_VALIDATE_\fI*\fR\fR
+.IP \(bu 4
+Sanitization filters \fBFILTER_SANITIZE_\fI*\fR\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

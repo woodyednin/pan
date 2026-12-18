@@ -1,0 +1,243 @@
+.TH "OPENSSL_X509_PARSE" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+openssl_x509_parse \- Parse an X509 certificate and return the information as an array
+.SH SYNOPSIS
+\fBopenssl_x509_parse\fR(OpenSSLCertificate|string \fI$certificate\fR, bool \fI$short_names\fR = true): array|false
+.SH DESCRIPTION
+\fBopenssl_x509_parse()\fR returns information about the supplied \fI$certificate\fR, including fields such as subject name, issuer name, purposes, valid from and valid to dates etc.
+.SH PARAMETERS
+\fI$certificate\fR
+.RS 4
+.PP
+X509 certificate. See Key/Certificate parameters for a list of valid values.
+.RE
+.PP
+\fI$short_names\fR
+.RS 4
+.PP
+\fI$short_names\fR controls how the data is indexed in the array \- if \fI$short_names\fR is \fBtrue\fR (the default) then fields will be indexed with the short name form, otherwise, the long name form will be used \- e.g.: CN is the shortname form of commonName.
+.RE
+.SH RETURN VALUES
+Returns an \fBarray\fR of certificate fields on success, or \fBfalse\fR on failure.
+.PP
+\fBalias\fR is present only when the certificate has an alias. Every other key listed below is always present.
+.PP
+\fBArray returned by openssl_x509_parse()\fR
+.PP
+\fBname\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBstring\fR
+.PP
+\fIDescription:\fR
+Subject distinguished name as a single string, with components separated by slashes. For example, \fB/C=US/O=Example/CN=example.com\fR.
+.RE
+.PP
+\fBsubject\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBarray\fR
+.PP
+\fIDescription:\fR
+Subject distinguished name. Keys are short names such as \fBCN\fR when \fI$short_names\fR is \fBtrue\fR, and long names such as \fBcommonName\fR otherwise. Each value is a UTF\-8 \fBstring\fR, or an \fBarray\fR of UTF\-8 \fBstring\fRs when that component occurs more than once.
+.RE
+.PP
+\fBhash\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBstring\fR
+.PP
+\fIDescription:\fR
+Lowercase hexadecimal hash of the subject name, as used to look up a certificate in an OpenSSL CA directory. This is an 8\-digit value. It is not the certificate fingerprint; see \fBopenssl_x509_fingerprint()\fR.
+.RE
+.PP
+\fBissuer\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBarray\fR
+.PP
+\fIDescription:\fR
+Issuer distinguished name, in the same form as \fBsubject\fR.
+.RE
+.PP
+\fBversion\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBint\fR
+.PP
+\fIDescription:\fR
+Raw version field stored in the certificate. This value is one less than the certificate version usually displayed: a version 1 certificate is \fB0\fR, a version 2 certificate is \fB1\fR, and a version 3 certificate is \fB2\fR.
+.RE
+.PP
+\fBserialNumber\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBstring\fR
+.PP
+\fIDescription:\fR
+Decimal representation of the serial number. Large serial numbers are returned as a hexadecimal string prefixed with \fB0x\fR instead.
+.RE
+.PP
+\fBserialNumberHex\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBstring\fR
+.PP
+\fIDescription:\fR
+Uppercase hexadecimal representation of the serial number.
+.RE
+.PP
+\fBvalidFrom\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBstring\fR
+.PP
+\fIDescription:\fR
+Not\-before time in ASN.1 form, either UTCTime (\fBYYMMDDHHMMSSZ\fR) or GeneralizedTime (\fBYYYYMMDDHHMMSSZ\fR).
+.RE
+.PP
+\fBvalidTo\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBstring\fR
+.PP
+\fIDescription:\fR
+Not\-after time, in the same form as \fBvalidFrom\fR.
+.RE
+.PP
+\fBvalidFrom_time_t\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBint\fR
+.PP
+\fIDescription:\fR
+Not\-before time as a Unix timestamp, or \fB\-1\fR if the time could not be parsed.
+.RE
+.PP
+\fBvalidTo_time_t\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBint\fR
+.PP
+\fIDescription:\fR
+Not\-after time as a Unix timestamp, or \fB\-1\fR if the time could not be parsed.
+.RE
+.PP
+\fBalias\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBstring\fR
+.PP
+\fIDescription:\fR
+Certificate alias (friendly name). Only present when one is set.
+.RE
+.PP
+\fBsignatureTypeSN\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBstring\fR
+.PP
+\fIDescription:\fR
+Short name of the signature algorithm.
+.RE
+.PP
+\fBsignatureTypeLN\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBstring\fR
+.PP
+\fIDescription:\fR
+Long name of the signature algorithm.
+.RE
+.PP
+\fBsignatureTypeNID\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBint\fR
+.PP
+\fIDescription:\fR
+Numeric signature\-algorithm identifier (OpenSSL NID).
+.RE
+.PP
+\fBpurposes\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBarray\fR
+.PP
+\fIDescription:\fR
+Purpose checks, indexed by purpose id. The ids are the \fBX509_PURPOSE_\fI*\fR\fR constants. Each value is an \fBarray\fR described below.
+.RE
+.PP
+\fBextensions\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBarray\fR
+.PP
+\fIDescription:\fR
+Certificate extensions, indexed by short name (for example \fBsubjectAltName\fR) or by OID when the extension has no short name. Each value is text describing that extension, or the raw extension data when it cannot be printed. Which keys are present depends on the certificate. This array does not follow \fI$short_names\fR.
+.RE
+.PP
+Each element of \fBpurposes\fR has the following keys:
+.PP
+\fBPurpose entry\fR
+.PP
+\fB0\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBbool\fR
+.PP
+\fIDescription:\fR
+\fBtrue\fR if the certificate can be used for this purpose as an end\-entity certificate.
+.RE
+.PP
+\fB1\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBbool\fR
+.PP
+\fIDescription:\fR
+\fBtrue\fR if the certificate can be used for this purpose as a CA certificate.
+.RE
+.PP
+\fB2\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBstring\fR
+.PP
+\fIDescription:\fR
+Purpose name. A short name such as \fBsslclient\fR when \fI$short_names\fR is \fBtrue\fR, and a long name such as \fBSSL client\fR otherwise.
+.RE
+.SH CHANGELOG
+8.4.0
+.RS 4
+.PP
+Parsing certificate with no seconds in UTCTime is no longer allowed for any OpenSSL version. It was already disallowed for OpenSSL version 3.3+.
+.RE
+.PP
+8.0.0
+.RS 4
+.PP
+\fI$certificate\fR accepts an \fBOpenSSLCertificate\fR instance now; previously, a \fBresource\fR of type \fBOpenSSL X.509\fR was accepted.
+.RE
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

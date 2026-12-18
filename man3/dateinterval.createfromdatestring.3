@@ -1,0 +1,209 @@
+.TH "DATEINTERVAL::CREATEFROMDATESTRING" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+DateInterval::createFromDateString \- Sets up a DateInterval from the relative parts of the string
+.SH SYNOPSIS
+Object\-oriented style
+.PP
+public static \fBDateInterval::createFromDateString\fR(string \fI$datetime\fR): DateInterval
+.PP
+Procedural style
+.PP
+\fBdate_interval_create_from_date_string\fR(string \fI$datetime\fR): DateInterval|false
+.SH DESCRIPTION
+Uses the date/time parsers as used in the \fBDateTimeImmutable\fR constructor to create a \fBDateInterval\fR from the relative parts of the parsed string.
+.SH PARAMETERS
+\fI$datetime\fR
+.RS 4
+.PP
+A date with relative parts. Specifically, the relative formats supported by the parser used for \fBDateTimeImmutable\fR, \fBDateTime\fR, and \fBstrtotime()\fR will be used to construct the DateInterval.
+.PP
+To use an ISO\-8601 format string like \fBP7D\fR, you must use the \fBDateInterval::__construct\fR.
+.RE
+.SH RETURN VALUES
+Returns \fBDateInterval\fR on success. Procedural style returns \fBfalse\fR on failure.
+.SH ERRORS/EXCEPTIONS
+Object Oriented API only: If an invalid Date/Time string is passed, \fBDateMalformedIntervalStringException\fR is thrown.
+.SH CHANGELOG
+8.4.0
+.RS 4
+.PP
+Now has a tentative return type of \fBDateInterval\fR. Previously it was \fBDateInterval|false\fR.
+.RE
+.PP
+8.3.0
+.RS 4
+.PP
+\fBDateInterval::createFromDateString\fR now throws \fBDateMalformedIntervalStringException\fR if an invalid string is passed. Previously, it returned \fBfalse\fR, and a warning was emitted. \fBdate_interval_create_from_date_string()\fR has not been changed.
+.RE
+.PP
+8.2.0
+.RS 4
+.PP
+Only the \fBfrom_string\fR and \fBdate_string\fR properties will be visible when a \fBDateInterval\fR is created with this method.
+.RE
+.SH EXAMPLES
+\fBParsing valid date intervals\fR
+.PP
+.RS 4
+.nf
+<?php
+// Each set of intervals describes the same duration.
+$i = new DateInterval('P1D');
+$i = DateInterval::createFromDateString('1 day');
+
+$i = new DateInterval('P2W');
+$i = DateInterval::createFromDateString('2 weeks');
+
+$i = new DateInterval('P3M');
+$i = DateInterval::createFromDateString('3 months');
+
+$i = new DateInterval('P4Y');
+$i = DateInterval::createFromDateString('4 years');
+
+$i = new DateInterval('P1Y1D');
+$i = DateInterval::createFromDateString('1 year + 1 day');
+
+$i = new DateInterval('P1DT12H');
+$i = DateInterval::createFromDateString('1 day + 12 hours');
+
+$i = new DateInterval('PT3600S');
+$i = DateInterval::createFromDateString('3600 seconds');
+.fi
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+The intervals in a set that have a time part, such as \fBP1DT12H\fR and \fB1 day + 12 hours\fR, are not interchangeable when they are added to a date/time object and a timezone transition falls within that time part: for an interval created with \fBDateInterval::__construct\fR the time part covers elapsed time, whereas for an interval created with this method it increments or decrements the individual component values. See Date/Time Arithmetic.
+.RE
+.PP
+\fBParsing combinations and negative intervals\fR
+.PP
+.RS 4
+.nf
+<?php
+$i = DateInterval::createFromDateString('62 weeks + 1 day + 2 weeks + 2 hours + 70 minutes');
+echo $i\->format('%d %h %i'), "\en";
+
+$i = DateInterval::createFromDateString('1 year \- 10 days');
+echo $i\->format('%y %d'), "\en";
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+449 2 70
+1 \-10
+.fi
+.RE
+.PP
+\fBParsing special relative date intervals\fR
+.PP
+.RS 4
+.nf
+<?php
+$i = DateInterval::createFromDateString('last day of next month');
+var_dump($i);
+
+$i = DateInterval::createFromDateString('last weekday');
+var_dump($i);
+.fi
+.RE
+.PP
+Output of the above example in PHP 8.2:
+.PP
+.RS 4
+.nf
+object(DateInterval)#1 (2) {
+  ["from_string"]=>
+  bool(true)
+  ["date_string"]=>
+  string(22) "last day of next month"
+}
+object(DateInterval)#2 (2) {
+  ["from_string"]=>
+  bool(true)
+  ["date_string"]=>
+  string(12) "last weekday"
+}
+.fi
+.RE
+.PP
+Output of the above example in PHP 8 is similar to:
+.PP
+.RS 4
+.nf
+object(DateInterval)#1 (16) {
+  ["y"]=>
+  int(0)
+  ["m"]=>
+  int(1)
+  ["d"]=>
+  int(0)
+  ["h"]=>
+  int(0)
+  ["i"]=>
+  int(0)
+  ["s"]=>
+  int(0)
+  ["f"]=>
+  float(0)
+  ["weekday"]=>
+  int(0)
+  ["weekday_behavior"]=>
+  int(0)
+  ["first_last_day_of"]=>
+  int(2)
+  ["invert"]=>
+  int(0)
+  ["days"]=>
+  bool(false)
+  ["special_type"]=>
+  int(0)
+  ["special_amount"]=>
+  int(0)
+  ["have_weekday_relative"]=>
+  int(0)
+  ["have_special_relative"]=>
+  int(0)
+}
+object(DateInterval)#2 (16) {
+  ["y"]=>
+  int(0)
+  ["m"]=>
+  int(0)
+  ["d"]=>
+  int(0)
+  ["h"]=>
+  int(0)
+  ["i"]=>
+  int(0)
+  ["s"]=>
+  int(0)
+  ["f"]=>
+  float(0)
+  ["weekday"]=>
+  int(0)
+  ["weekday_behavior"]=>
+  int(0)
+  ["first_last_day_of"]=>
+  int(0)
+  ["invert"]=>
+  int(0)
+  ["days"]=>
+  bool(false)
+  ["special_type"]=>
+  int(1)
+  ["special_amount"]=>
+  int(\-1)
+  ["have_weekday_relative"]=>
+  int(0)
+  ["have_special_relative"]=>
+  int(1)
+}
+.fi
+.RE
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

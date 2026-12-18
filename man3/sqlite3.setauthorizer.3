@@ -1,0 +1,425 @@
+.TH "SQLITE3::SETAUTHORIZER" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+SQLite3::setAuthorizer \- Configures a callback to be used as an authorizer to limit what a statement can do
+.SH SYNOPSIS
+public \fBSQLite3::setAuthorizer\fR(?callable \fI$callback\fR): bool
+.SH DESCRIPTION
+Sets a callback that will be called by SQLite every time an action is performed (reading, deleting, updating, etc.). This is used when preparing a SQL statement from an untrusted source to ensure that the SQL statements do not try to access data they are not allowed to see, or that they do not try to execute malicious statements that damage the database. For example, an application may allow a user to enter arbitrary SQL queries for evaluation by a database. But the application does not want the user to be able to make arbitrary changes to the database. An authorizer could then be put in place while the user\-entered SQL is being prepared that disallows everything except SELECT statements.
+.PP
+The authorizer callback may be called multiple times for each statement prepared by SQLite. A \fBSELECT\fR or \fBUPDATE\fR query will call the authorizer for every column that would be read or updated.
+.PP
+The authorizer is called with up to five parameters. The first parameter is always given, and is an \fBint\fR (action code) matching a constant from \fBSQLite3\fR. The other parameters are only passed for some actions. The following table describes the second and third parameters according to the action:
+.PP
+\fBList of action codes and parameters\fR
+.PP
+\fBSQLite3::CREATE_INDEX\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+Index Name
+.PP
+\fIThird parameter:\fR
+Table Name
+.RE
+.PP
+\fBSQLite3::CREATE_TABLE\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+Table Name
+.PP
+\fIThird parameter:\fR
+\fBnull\fR
+.RE
+.PP
+\fBSQLite3::CREATE_TEMP_INDEX\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+Index Name
+.PP
+\fIThird parameter:\fR
+Table Name
+.RE
+.PP
+\fBSQLite3::CREATE_TEMP_TABLE\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+Table Name
+.PP
+\fIThird parameter:\fR
+\fBnull\fR
+.RE
+.PP
+\fBSQLite3::CREATE_TEMP_TRIGGER\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+Trigger Name
+.PP
+\fIThird parameter:\fR
+Table Name
+.RE
+.PP
+\fBSQLite3::CREATE_TEMP_VIEW\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+View Name
+.PP
+\fIThird parameter:\fR
+\fBnull\fR
+.RE
+.PP
+\fBSQLite3::CREATE_TRIGGER\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+Trigger Name
+.PP
+\fIThird parameter:\fR
+Table Name
+.RE
+.PP
+\fBSQLite3::CREATE_VIEW\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+View Name
+.PP
+\fIThird parameter:\fR
+\fBnull\fR
+.RE
+.PP
+\fBSQLite3::DELETE\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+Table Name
+.PP
+\fIThird parameter:\fR
+\fBnull\fR
+.RE
+.PP
+\fBSQLite3::DROP_INDEX\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+Index Name
+.PP
+\fIThird parameter:\fR
+Table Name
+.RE
+.PP
+\fBSQLite3::DROP_TABLE\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+Table Name
+.PP
+\fIThird parameter:\fR
+\fBnull\fR
+.RE
+.PP
+\fBSQLite3::DROP_TEMP_INDEX\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+Index Name
+.PP
+\fIThird parameter:\fR
+Table Name
+.RE
+.PP
+\fBSQLite3::DROP_TEMP_TABLE\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+Table Name
+.PP
+\fIThird parameter:\fR
+\fBnull\fR
+.RE
+.PP
+\fBSQLite3::DROP_TEMP_TRIGGER\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+Trigger Name
+.PP
+\fIThird parameter:\fR
+Table Name
+.RE
+.PP
+\fBSQLite3::DROP_TEMP_VIEW\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+View Name
+.PP
+\fIThird parameter:\fR
+\fBnull\fR
+.RE
+.PP
+\fBSQLite3::DROP_TRIGGER\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+Trigger Name
+.PP
+\fIThird parameter:\fR
+Table Name
+.RE
+.PP
+\fBSQLite3::DROP_VIEW\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+View Name
+.PP
+\fIThird parameter:\fR
+\fBnull\fR
+.RE
+.PP
+\fBSQLite3::INSERT\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+Table Name
+.PP
+\fIThird parameter:\fR
+\fBnull\fR
+.RE
+.PP
+\fBSQLite3::PRAGMA\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+Pragma Name
+.PP
+\fIThird parameter:\fR
+First argument passed to the pragma, or \fBnull\fR
+.RE
+.PP
+\fBSQLite3::READ\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+Table Name
+.PP
+\fIThird parameter:\fR
+Column Name
+.RE
+.PP
+\fBSQLite3::SELECT\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+\fBnull\fR
+.PP
+\fIThird parameter:\fR
+\fBnull\fR
+.RE
+.PP
+\fBSQLite3::TRANSACTION\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+Operation
+.PP
+\fIThird parameter:\fR
+\fBnull\fR
+.RE
+.PP
+\fBSQLite3::UPDATE\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+Table Name
+.PP
+\fIThird parameter:\fR
+Column Name
+.RE
+.PP
+\fBSQLite3::ATTACH\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+Filename
+.PP
+\fIThird parameter:\fR
+\fBnull\fR
+.RE
+.PP
+\fBSQLite3::DETACH\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+Database Name
+.PP
+\fIThird parameter:\fR
+\fBnull\fR
+.RE
+.PP
+\fBSQLite3::ALTER_TABLE\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+Database Name
+.PP
+\fIThird parameter:\fR
+Table Name
+.RE
+.PP
+\fBSQLite3::REINDEX\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+Index Name
+.PP
+\fIThird parameter:\fR
+\fBnull\fR
+.RE
+.PP
+\fBSQLite3::ANALYZE\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+Table Name
+.PP
+\fIThird parameter:\fR
+\fBnull\fR
+.RE
+.PP
+\fBSQLite3::CREATE_VTABLE\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+Table Name
+.PP
+\fIThird parameter:\fR
+Module Name
+.RE
+.PP
+\fBSQLite3::DROP_VTABLE\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+Table Name
+.PP
+\fIThird parameter:\fR
+Module Name
+.RE
+.PP
+\fBSQLite3::FUNCTION\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+\fBnull\fR
+.PP
+\fIThird parameter:\fR
+Function Name
+.RE
+.PP
+\fBSQLite3::SAVEPOINT\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+Operation
+.PP
+\fIThird parameter:\fR
+Savepoint Name
+.RE
+.PP
+\fBSQLite3::RECURSIVE\fR
+.RS 4
+.PP
+\fISecond parameter:\fR
+\fBnull\fR
+.PP
+\fIThird parameter:\fR
+\fBnull\fR
+.RE
+.PP
+The 4th parameter will be the name of the database (\fB"main"\fR, \fB"temp"\fR, etc.) if applicable.
+.PP
+The 5th parameter to the authorizer callback is the name of the inner\-most trigger or view that is responsible for the access attempt or \fBnull\fR if this access attempt is directly from top\-level SQL code.
+.PP
+When the callback returns \fBSQLite3::OK\fR, that means the operation requested is accepted. When the callback returns \fBSQLite3::DENY\fR, the call that triggered the authorizer will fail with an error message explaining that access is denied.
+.PP
+If the action code is \fBSQLite3::READ\fR and the callback returns \fBSQLite3::IGNORE\fR then the prepared statement is constructed to substitute a \fBnull\fR value in place of the table column that would have been read if \fBSQLite3::OK\fR had been returned. The \fBSQLite3::IGNORE\fR return can be used to deny an untrusted user access to individual columns of a table.
+.PP
+When a table is referenced by a \fBSELECT\fR but no column values are extracted from that table (for example in a query like \fB"SELECT count(*) FROM table"\fR) then the \fBSQLite3::READ\fR authorizer callback is invoked once for that table with a column name that is an empty string.
+.PP
+If the action code is \fBSQLite3::DELETE\fR and the callback returns \fBSQLite3::IGNORE\fR then the DELETE operation proceeds but the truncate optimization is disabled and all rows are deleted individually.
+.PP
+Only a single authorizer can be in place on a database connection at a time. Each call to \fBSQLite3::setAuthorizer\fR overrides the previous call. Disable the authorizer by installing a \fBnull\fR callback. The authorizer is disabled by default.
+.PP
+The authorizer callback must not do anything that will modify the database connection that invoked the authorizer callback.
+.PP
+Note that the authorizer is only called when a statement is prepared, not when it's executed.
+.PP
+More details can be found in the SQLite3 documentation.
+.SH PARAMETERS
+\fI$callback\fR
+.RS 4
+.PP
+The \fBcallable\fR to be called.
+.PP
+If \fBnull\fR is passed instead, this will disable the current authorizer callback.
+.RE
+.SH RETURN VALUES
+Returns \fBtrue\fR on success or \fBfalse\fR on failure.
+.SH ERRORS/EXCEPTIONS
+This method doesn't throw any error, but if an authorizer is enabled and returns an invalid value, the statement preparation will throw an error (or exception, depending on the use of the \fBSQLite3::enableExceptions\fR method).
+.SH EXAMPLES
+\fBSQLite3::setAuthorizer example\fR
+.PP
+This only allows access to reading, and only some columns of the \fBusers\fR table will be returned. Other columns will be replaced with \fBnull\fR. The \fBSELECT\fR statement itself must be allowed too, because SQLite asks about it before it asks about any column.
+.PP
+.RS 4
+.nf
+<?php
+$db = new SQLite3('data.sqlite');
+$db\->exec('CREATE TABLE users (id, name, password);');
+$db\->exec('INSERT INTO users VALUES (1, \e'Pauline\e', \e'Snails4eva\e');');
+
+$allowed_columns = ['id', 'name'];
+
+$db\->setAuthorizer(function (int $action, ...$args) use ($allowed_columns) {
+    if ($action === SQLite3::SELECT) {
+        return SQLite3::OK;
+    }
+
+    if ($action === SQLite3::READ) {
+        list($table, $column) = $args;
+
+        if ($table === 'users' && in_array($column, $allowed_columns)) {
+            return SQLite3::OK;
+        }
+
+        return SQLite3::IGNORE;
+    }
+
+    return SQLite3::DENY;
+});
+
+print_r($db\->querySingle('SELECT * FROM users WHERE id = 1;', true));
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+Array
+(
+    [id] => 1
+    [name] => Pauline
+    [password] =>
+)
+.fi
+.RE
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

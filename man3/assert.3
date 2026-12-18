@@ -1,0 +1,291 @@
+.TH "ASSERT" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+assert \- Checks an assertion
+.SH SYNOPSIS
+\fBassert\fR(mixed \fI$assertion\fR, Throwable|string|null \fI$description\fR = null): bool
+.SH DESCRIPTION
+\fBassert()\fR allows for the definition of expectations: assertions that take effect in development and testing environments, but are optimised away to have zero cost in production.
+.PP
+Assertions can be used to aid debugging. One use case for them is to act as sanity\-checks for preconditions that should always be \fBtrue\fR and that if they aren't upheld this indicates some programming errors. Another use case is to ensure the presence of certain features like extension functions or certain system limits and features.
+.PP
+As assertions can be configured to be eliminated, they should \fInot\fR be used for normal runtime operations like input parameter checks. As a rule of thumb code should behave as expected even if assertion checking is deactivated.
+.PP
+\fBassert()\fR will check that the expectation given in \fI$assertion\fR holds. If not, and thus the result is \fBfalse\fR, it will take the appropriate action depending on how \fBassert()\fR was configured.
+.PP
+The behaviour of \fBassert()\fR is dictated by the following INI settings:
+.PP
+\fBAssert Configure Options\fR
+.PP
+\fBzend.assertions\fR
+.RS 4
+.PP
+\fIDefault:\fR
+\fB1\fR
+.PP
+\fIDescription:\fR
+.IP \(bu 4
+\fB1\fR: generate and execute code (development mode)
+.IP \(bu 4
+\fB0\fR: generate code but jump around it at runtime
+.IP \(bu 4
+\fB\-1\fR: do not generate code (production mode)
+.RE
+.PP
+\fBassert.active\fR
+.RS 4
+.PP
+\fIDefault:\fR
+\fBtrue\fR
+.PP
+\fIDescription:\fR
+If \fBfalse\fR, \fBassert()\fR does not check the expectation and returns \fBtrue\fR, unconditionally.
+.PP
+\fIChangelog:\fR
+Deprecated as of PHP 8.3.0.
+.RE
+.PP
+\fBassert.callback\fR
+.RS 4
+.PP
+\fIDefault:\fR
+\fBnull\fR
+.PP
+\fIDescription:\fR
+A user defined function to call when an assertion fails. Its signature should be:
+.PP
+\fBassert_callback\fR(string \fI$file\fR, int \fI$line\fR, null \fI$assertion\fR, string \fI$description\fR): void
+.PP
+\fIChangelog:\fR
+Prior to PHP 8.0.0, the signature of the callback should be:
+.PP
+\fBassert_callback\fR(string \fI$file\fR, int \fI$line\fR, string \fI$assertion\fR, string \fI$description\fR): void
+.PP
+Deprecated as of PHP 8.3.0.
+.RE
+.PP
+\fBassert.exception\fR
+.RS 4
+.PP
+\fIDefault:\fR
+\fBtrue\fR
+.PP
+\fIDescription:\fR
+If \fBtrue\fR will throw an \fBAssertionError\fR if the expectation isn't upheld.
+.PP
+\fIChangelog:\fR
+Deprecated as of PHP 8.3.0.
+.RE
+.PP
+\fBassert.bail\fR
+.RS 4
+.PP
+\fIDefault:\fR
+\fBfalse\fR
+.PP
+\fIDescription:\fR
+If \fBtrue\fR will abort execution of the PHP script if the expectation isn't upheld.
+.PP
+\fIChangelog:\fR
+Deprecated as of PHP 8.3.0.
+.RE
+.PP
+\fBassert.warning\fR
+.RS 4
+.PP
+\fIDefault:\fR
+\fBtrue\fR
+.PP
+\fIDescription:\fR
+If \fBtrue\fR, will emit an \fBE_WARNING\fR if the expectation isn't upheld. This INI setting is ineffective if assert.exception is enabled.
+.PP
+\fIChangelog:\fR
+Deprecated as of PHP 8.3.0.
+.RE
+.SH PARAMETERS
+\fI$assertion\fR
+.RS 4
+.PP
+This is any expression that returns a value, which will be executed and the result is used to indicate whether the assertion succeeded or failed.
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+Prior to PHP 8.0.0, if \fI$assertion\fR was a \fBstring\fR it was interpreted as PHP code and executed via \fBeval()\fR. This string would be passed to the callback as the third argument. This behaviour was \fIDEPRECATED\fR in PHP 7.2.0, and \fIREMOVED\fR in PHP 8.0.0.
+.RE
+.RE
+.PP
+\fI$description\fR
+.RS 4
+.PP
+If \fI$description\fR is an instance of \fBThrowable\fR, it will be thrown only if the \fI$assertion\fR is executed and fails.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+As of PHP 8.0.0, this is done \fIprior\fR to calling the potentially defined assertion callback.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+As of PHP 8.0.0, the \fBobject\fR will be thrown regardless of the configuration of assert.exception.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+As of PHP 8.0.0, the assert.bail setting has no effect in this case.
+.RE
+.PP
+If \fI$description\fR is a \fBstring\fR this message will be used if an exception or a warning is emitted. An optional description that will be included in the failure message if the \fI$assertion\fR fails.
+.PP
+If \fI$description\fR is omitted. A default description equal to the source code for the invocation of \fBassert()\fR is created at compile time.
+.RE
+.SH RETURN VALUES
+\fBassert()\fR will always return \fBtrue\fR if at least one of the following is true:
+.IP \(bu 4
+\fBzend.assertions=0\fR
+.IP \(bu 4
+\fBzend.assertions=\-1\fR
+.IP \(bu 4
+\fBassert.active=0\fR
+.PP
+An enabled assertion returns \fBtrue\fR if \fI$assertion\fR is truthy. If the assertion fails, a \fBThrowable\fR supplied as \fI$description\fR is thrown. Otherwise, when assert.exception is enabled, an \fBAssertionError\fR is thrown. A failed assertion returns \fBfalse\fR only if execution continues normally.
+.SH CHANGELOG
+8.3.0
+.RS 4
+.PP
+All \fBassert.\fR INI settings have been deprecated.
+.RE
+.PP
+8.0.0
+.RS 4
+.PP
+\fBassert()\fR will no longer evaluate string arguments, instead they will be treated like any other argument. \fBassert($a == $b)\fR should be used instead of \fBassert('$a == $b')\fR. The \fBassert.quiet_eval\fR \fBphp.ini\fR directive and the \fBASSERT_QUIET_EVAL\fR constant have also been removed, as they would no longer have any effect.
+.RE
+.PP
+8.0.0
+.RS 4
+.PP
+If \fI$description\fR is an instance of \fBThrowable\fR, the object is thrown if the assertion fails, regardless of the value of assert.exception.
+.RE
+.PP
+8.0.0
+.RS 4
+.PP
+If \fI$description\fR is an instance of \fBThrowable\fR, no user callback is called even if it set.
+.RE
+.PP
+8.0.0
+.RS 4
+.PP
+Declaring a function called \fBassert()\fR inside a namespace is no longer allowed, and issues \fBE_COMPILE_ERROR\fR.
+.RE
+.PP
+7.3.0
+.RS 4
+.PP
+Declaring a function called \fBassert()\fR inside a namespace became deprecated. Such declaration now emits an \fBE_DEPRECATED\fR.
+.RE
+.PP
+7.2.0
+.RS 4
+.PP
+Usage of a \fBstring\fR as the \fI$assertion\fR became deprecated. It now emits an \fBE_DEPRECATED\fR notice when both assert.active and zend.assertions are set to \fB1\fR.
+.RE
+.SH EXAMPLES
+\fBassert() example\fR
+.PP
+.RS 4
+.nf
+<?php
+assert(1 > 2);
+echo 'Hi!';
+.fi
+.RE
+.PP
+If assertions are enabled (\fBzend.assertions=1\fR) the above example will output:
+.PP
+.RS 4
+.nf
+Fatal error: Uncaught AssertionError: assert(1 > 2) in example.php:2
+Stack trace:
+#0 example.php(2): assert(false, 'assert(1 > 2)')
+#1 {main}
+  thrown in example.php on line 2
+.fi
+.RE
+.PP
+If assertions are disabled (\fBzend.assertions=0\fR or \fBzend.assertions=\-1\fR) the above example will output:
+.PP
+.RS 4
+.nf
+Hi!
+.fi
+.RE
+.PP
+\fBUsing a custom message\fR
+.PP
+.RS 4
+.nf
+<?php
+assert(1 > 2, "Expected one to be greater than two");
+echo 'Hi!';
+.fi
+.RE
+.PP
+If assertions are enabled the above example will output:
+.PP
+.RS 4
+.nf
+Fatal error: Uncaught AssertionError: Expected one to be greater than two in example.php:2
+Stack trace:
+#0 example.php(2): assert(false, 'Expected one to...')
+#1 {main}
+  thrown in example.php on line 2
+.fi
+.RE
+.PP
+If assertions are disabled the above example will output:
+.PP
+.RS 4
+.nf
+Hi!
+.fi
+.RE
+.PP
+\fBUsing a custom exception class\fR
+.PP
+.RS 4
+.nf
+<?php
+class ArithmeticAssertionError extends AssertionError {}
+
+assert(1 > 2, new ArithmeticAssertionError("Expected one to be greater than two"));
+echo 'Hi!';
+.fi
+.RE
+.PP
+If assertions are enabled the above example will output:
+.PP
+.RS 4
+.nf
+Fatal error: Uncaught ArithmeticAssertionError: Expected one to be greater than two in example.php:4
+Stack trace:
+#0 {main}
+  thrown in example.php on line 4
+.fi
+.RE
+.PP
+If assertions are disabled the above example will output:
+.PP
+.RS 4
+.nf
+Hi!
+.fi
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBassert_options()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

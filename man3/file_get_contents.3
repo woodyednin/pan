@@ -1,0 +1,186 @@
+.TH "FILE_GET_CONTENTS" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+file_get_contents \- Reads entire file into a string
+.SH SYNOPSIS
+\fBfile_get_contents\fR(string \fI$filename\fR, bool \fI$use_include_path\fR = false, ?resource \fI$context\fR = null, int \fI$offset\fR = 0, ?int \fI$length\fR = null): string|false
+.SH DESCRIPTION
+This function is similar to \fBfile()\fR, except that \fBfile_get_contents()\fR returns the file in a \fBstring\fR, starting at the specified \fI$offset\fR up to \fI$length\fR bytes. On failure, \fBfile_get_contents()\fR will return \fBfalse\fR.
+.PP
+\fBfile_get_contents()\fR is the preferred way to read the contents of a file into a string. It will use memory mapping techniques if supported by your OS to enhance performance.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+If you're opening a URI with special characters, such as spaces, you need to encode the URI with \fBurlencode()\fR.
+.RE
+.SH PARAMETERS
+\fI$filename\fR
+.RS 4
+.PP
+Name of the file to read.
+.RE
+.PP
+\fI$use_include_path\fR
+.RS 4
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+The \fBFILE_USE_INCLUDE_PATH\fR constant can be used to trigger include path search. This is not possible if strict typing is enabled, since \fBFILE_USE_INCLUDE_PATH\fR is an \fBint\fR. Use \fBtrue\fR instead.
+.RE
+.RE
+.PP
+\fI$context\fR
+.RS 4
+.PP
+A valid context resource created with \fBstream_context_create()\fR. If you don't need to use a custom context, you can skip this parameter by \fBnull\fR.
+.RE
+.PP
+\fI$offset\fR
+.RS 4
+.PP
+The offset where the reading starts on the original stream. Negative offsets count from the end of the stream.
+.PP
+Seeking (\fI$offset\fR) is not supported with remote files. Attempting to seek on non\-local files may work with small offsets, but this is unpredictable because it works on the buffered stream.
+.RE
+.PP
+\fI$length\fR
+.RS 4
+.PP
+Maximum length of data read. The default is to read until end of file is reached. Note that this parameter is applied to the stream processed by the filters.
+.RE
+.SH RETURN VALUES
+The function returns the read data or \fBfalse\fR on failure.
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+This function may return Boolean \fBfalse\fR, but may also return a non\-Boolean value which evaluates to \fBfalse\fR. Please read the section on Booleans for more information. Use the === operator for testing the return value of this function.
+.RE
+.SH ERRORS/EXCEPTIONS
+Throws a \fBValueError\fR if \fI$length\fR is less than \fB0\fR.
+.PP
+An \fBE_WARNING\fR level error is generated if \fI$filename\fR cannot be found, or if seeking to the specified \fI$offset\fR in the stream fails.
+.PP
+When \fBfile_get_contents()\fR is called on a directory, an \fBE_WARNING\fR level error is generated on Windows, and as of PHP 7.4 on other operating systems as well.
+.SH CHANGELOG
+8.0.0
+.RS 4
+.PP
+Now throws a \fBValueError\fR if \fI$length\fR is less than \fB0\fR. Previously, an \fBE_WARNING\fR was raised and \fBfalse\fR was returned.
+.RE
+.PP
+8.0.0
+.RS 4
+.PP
+\fI$length\fR is nullable now.
+.RE
+.PP
+7.1.0
+.RS 4
+.PP
+Support for negative \fI$offset\fRs has been added.
+.RE
+.SH EXAMPLES
+\fBGet and output the source of the homepage of a website\fR
+.PP
+.RS 4
+.nf
+<?php
+$homepage = file_get_contents('http://www.example.com/');
+echo $homepage;
+?>
+.fi
+.RE
+.PP
+\fBSearching within the include_path\fR
+.PP
+.RS 4
+.nf
+<?php
+// If strict types are enabled i.e. declare(strict_types=1);
+$file = file_get_contents('./people.txt', true);
+// Otherwise
+$file = file_get_contents('./people.txt', FILE_USE_INCLUDE_PATH);
+?>
+.fi
+.RE
+.PP
+\fBReading a section of a file\fR
+.PP
+.RS 4
+.nf
+<?php
+// Read 14 characters starting from the 21st character
+$section = file_get_contents('./people.txt', FALSE, NULL, 20, 14);
+var_dump($section);
+?>
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+.RS 4
+.nf
+string(14) "lle Bjori Ro"
+.fi
+.RE
+.PP
+\fBUsing stream contexts\fR
+.PP
+.RS 4
+.nf
+<?php
+// Create a stream
+$opts = [
+  'http' => [
+    'method' => "GET",
+    'header' => "Accept\-language: en\er\en" .
+                "Cookie: foo=bar",
+  ]
+];
+
+$context = stream_context_create($opts);
+
+// Open the file using the HTTP headers set above
+$file = file_get_contents('http://www.example.com/', false, $context);
+?>
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+This function is binary\-safe.
+.RE
+.PP
+\fBTip:\fR
+.RS 4
+.PP
+A URL can be used as a filename with this function if the fopen wrappers have been enabled. See \fBfopen()\fR for more details on how to specify the filename. See the wrappers for links to information about what abilities the various wrappers have, notes on their usage, and information on any predefined variables they may provide.
+.RE
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+When using SSL, Microsoft IIS will violate the protocol by closing the connection without sending a \fBclose_notify\fR indicator. PHP will report this as "SSL: Fatal Protocol Error" when you reach the end of the data. To work around this, the value of error_reporting should be lowered to a level that does not include warnings. PHP can detect buggy IIS server software when you open the stream using the \fBhttps://\fR wrapper and will suppress the warning. When using \fBfsockopen()\fR to create an \fBssl://\fR socket, the developer is responsible for detecting and suppressing this warning.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBfile()\fR
+.IP \(bu 4
+\fBfgets()\fR
+.IP \(bu 4
+\fBfread()\fR
+.IP \(bu 4
+\fBreadfile()\fR
+.IP \(bu 4
+\fBfile_put_contents()\fR
+.IP \(bu 4
+\fBstream_get_contents()\fR
+.IP \(bu 4
+\fBstream_context_create()\fR
+.IP \(bu 4
+$http_response_header
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

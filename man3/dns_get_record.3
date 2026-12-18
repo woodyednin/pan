@@ -1,0 +1,343 @@
+.TH "DNS_GET_RECORD" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+dns_get_record \- Fetch DNS Resource Records associated with a hostname
+.SH SYNOPSIS
+\fBdns_get_record\fR(string \fI$hostname\fR, int \fI$type\fR = DNS_ANY, array \fI&$authoritative_name_servers\fR = null, array \fI&$additional_records\fR = null, bool \fI$raw\fR = false): array|false
+.SH DESCRIPTION
+Fetch DNS Resource Records associated with the given \fI$hostname\fR.
+.SH PARAMETERS
+\fI$hostname\fR
+.RS 4
+.PP
+\fI$hostname\fR should be a valid DNS hostname such as "\fBwww.example.com\fR". Reverse lookups can be generated using \fBin\-addr.arpa\fR notation, but \fBgethostbyaddr()\fR is more suitable for the majority of reverse lookups.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Per DNS standards, email addresses are given in \fBuser.host\fR format (for example: \fBhostmaster.example.com\fR as opposed to \fBhostmaster@example.com\fR), be sure to check this value and modify if necessary before using it with a functions such as \fBmail()\fR.
+.RE
+.RE
+.PP
+\fI$type\fR
+.RS 4
+.PP
+By default, \fBdns_get_record()\fR will search for any resource records associated with \fI$hostname\fR. To limit the query, use one of the \fBDNS_\fI*\fR\fR constants.
+.RE
+.PP
+\fI$authoritative_name_servers\fR
+.RS 4
+.PP
+Passed by reference and, if given, will be populated with Resource Records for the \fIAuthoritative Name Servers\fR.
+.RE
+.PP
+\fI$additional_records\fR
+.RS 4
+.PP
+Passed by reference and, if given, will be populated with any \fIAdditional Records\fR.
+.RE
+.PP
+\fI$raw\fR
+.RS 4
+.PP
+The \fI$type\fR will be interpreted as a raw DNS type ID (the \fBDNS_\fI*\fR\fR constants cannot be used). The return value will contain a \fBdata\fR key, which needs to be manually parsed.
+.RE
+.SH RETURN VALUES
+This function returns an array of associative arrays, or \fBfalse\fR on failure. Each associative array contains \fIat minimum\fR the following keys:
+.PP
+\fBBasic DNS attributes\fR
+.PP
+\fBhost\fR
+.RS 4
+.PP
+The record in the DNS namespace to which the rest of the associated data refers.
+.RE
+.PP
+\fBclass\fR
+.RS 4
+.PP
+\fBdns_get_record()\fR only returns Internet class records and as such this parameter will always return \fBIN\fR.
+.RE
+.PP
+\fBtype\fR
+.RS 4
+.PP
+String containing the record type. Additional attributes will also be contained in the resulting array dependent on the value of type. See table below.
+.RE
+.PP
+\fBttl\fR
+.RS 4
+.PP
+\fB"Time To Live"\fR remaining for this record. This will \fInot\fR equal the record's original ttl, but will rather equal the original ttl minus whatever length of time has passed since the authoritative name server was queried.
+.RE
+.PP
+\fBOther keys in associative arrays dependent on $type\fR
+.PP
+\fBA\fR
+.RS 4
+.PP
+\fBip\fR: An IPv4 addresses in dotted decimal notation.
+.RE
+.PP
+\fBMX\fR
+.RS 4
+.PP
+\fBpri\fR: Priority of mail exchanger. Lower numbers indicate greater priority. \fBtarget\fR: FQDN of the mail exchanger. See also \fBdns_get_mx()\fR.
+.RE
+.PP
+\fBCNAME\fR
+.RS 4
+.PP
+\fBtarget\fR: FQDN of location in DNS namespace to which the record is aliased.
+.RE
+.PP
+\fBNS\fR
+.RS 4
+.PP
+\fBtarget\fR: FQDN of the name server which is authoritative for this hostname.
+.RE
+.PP
+\fBPTR\fR
+.RS 4
+.PP
+\fBtarget\fR: Location within the DNS namespace to which this record points.
+.RE
+.PP
+\fBTXT\fR
+.RS 4
+.PP
+\fBtxt\fR: Arbitrary string data associated with this record.
+.RE
+.PP
+\fBHINFO\fR
+.RS 4
+.PP
+\fBcpu\fR: IANA number designating the CPU of the machine referenced by this record. \fBos\fR: IANA number designating the Operating System on the machine referenced by this record. See IANA's \fBOperating System Names\fR for the meaning of these values.
+.RE
+.PP
+\fBCAA\fR
+.RS 4
+.PP
+\fBflags\fR: A one\-byte bitfield; currently only bit 0 is defined, meaning 'critical'; other bits are reserved and should be ignored. \fBtag\fR: The CAA tag name (alphanumeric ASCII string). \fBvalue\fR: The CAA tag value (binary string, may use subformats). For additional information see: RFC 6844
+.RE
+.PP
+\fBSOA\fR
+.RS 4
+.PP
+\fBmname\fR: FQDN of the machine from which the resource records originated. \fBrname\fR: Email address of the administrative contact for this domain. \fBserial\fR: Serial # of this revision of the requested domain. \fBrefresh\fR: Refresh interval (seconds) secondary name servers should use when updating remote copies of this domain. \fBretry\fR: Length of time (seconds) to wait after a failed refresh before making a second attempt. \fBexpire\fR: Maximum length of time (seconds) a secondary DNS server should retain remote copies of the zone data without a successful refresh before discarding. \fBminimum\-ttl\fR: Minimum length of time (seconds) a client can continue to use a DNS resolution before it should request a new resolution from the server. Can be overridden by individual resource records.
+.RE
+.PP
+\fBAAAA\fR
+.RS 4
+.PP
+\fBipv6\fR: IPv6 address
+.RE
+.PP
+\fBA6\fR
+.RS 4
+.PP
+\fBmasklen\fR: Length (in bits) to inherit from the target specified by \fI$chain\fR. \fBipv6\fR: Address for this specific record to merge with \fI$chain\fR. \fBchain\fR: Parent record to merge with \fI$ipv6\fR data.
+.RE
+.PP
+\fBSRV\fR
+.RS 4
+.PP
+\fBpri\fR: (Priority) lowest priorities should be used first. \fBweight\fR: Ranking to weight which of commonly prioritized \fI$targets\fR should be chosen at random. \fBtarget\fR and \fBport\fR: hostname and port where the requested service can be found. For additional information see: RFC 2782
+.RE
+.PP
+\fBNAPTR\fR
+.RS 4
+.PP
+\fBorder\fR and \fBpref\fR: Equivalent to \fI$pri\fR and \fI$weight\fR above. \fBflags\fR, \fBservices\fR, \fBregex\fR, and \fBreplacement\fR: Parameters as defined by RFC 2915.
+.RE
+.SH CHANGELOG
+7.0.16, 7.1.2
+.RS 4
+.PP
+Added support for CAA record type.
+.RE
+.SH EXAMPLES
+\fBUsing dns_get_record()\fR
+.PP
+.RS 4
+.nf
+<?php
+$result = dns_get_record("php.net");
+print_r($result);
+?>
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+.RS 4
+.nf
+Array
+(
+    [0] => Array
+        (
+            [host] => php.net
+            [type] => MX
+            [pri] => 5
+            [target] => pair2.php.net
+            [class] => IN
+            [ttl] => 6765
+        )
+
+    [1] => Array
+        (
+            [host] => php.net
+            [type] => A
+            [ip] => 64.246.30.37
+            [class] => IN
+            [ttl] => 8125
+        )
+
+)
+.fi
+.RE
+.PP
+\fBUsing dns_get_record() and DNS_ANY\fR
+.PP
+Since it's very common to want the IP address of a mail server once the MX record has been resolved, \fBdns_get_record()\fR also returns an array in \fI$additional_records\fR which contains associate records. \fI$authoritative_name_servers\fR is returned as well containing a list of authoritative name servers.
+.PP
+.RS 4
+.nf
+<?php
+/* Request "ANY" record for php.net,
+   and create $authns and $addtl arrays
+   containing list of name servers and
+   any additional records which go with
+   them */
+$result = dns_get_record("php.net", DNS_ANY, $authns, $addtl);
+echo "Result = ";
+print_r($result);
+echo "Auth NS = ";
+print_r($authns);
+echo "Additional = ";
+print_r($addtl);
+?>
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+.RS 4
+.nf
+Result = Array
+(
+    [0] => Array
+        (
+            [host] => php.net
+            [type] => MX
+            [pri] => 5
+            [target] => pair2.php.net
+            [class] => IN
+            [ttl] => 6765
+        )
+
+    [1] => Array
+        (
+            [host] => php.net
+            [type] => A
+            [ip] => 64.246.30.37
+            [class] => IN
+            [ttl] => 8125
+        )
+
+)
+Auth NS = Array
+(
+    [0] => Array
+        (
+            [host] => php.net
+            [type] => NS
+            [target] => remote1.easydns.com
+            [class] => IN
+            [ttl] => 10722
+        )
+
+    [1] => Array
+        (
+            [host] => php.net
+            [type] => NS
+            [target] => remote2.easydns.com
+            [class] => IN
+            [ttl] => 10722
+        )
+
+    [2] => Array
+        (
+            [host] => php.net
+            [type] => NS
+            [target] => ns1.easydns.com
+            [class] => IN
+            [ttl] => 10722
+        )
+
+    [3] => Array
+        (
+            [host] => php.net
+            [type] => NS
+            [target] => ns2.easydns.com
+            [class] => IN
+            [ttl] => 10722
+        )
+
+)
+Additional = Array
+(
+    [0] => Array
+        (
+            [host] => pair2.php.net
+            [type] => A
+            [ip] => 216.92.131.5
+            [class] => IN
+            [ttl] => 6766
+        )
+
+    [1] => Array
+        (
+            [host] => remote1.easydns.com
+            [type] => A
+            [ip] => 64.39.29.212
+            [class] => IN
+            [ttl] => 100384
+        )
+
+    [2] => Array
+        (
+            [host] => remote2.easydns.com
+            [type] => A
+            [ip] => 212.100.224.80
+            [class] => IN
+            [ttl] => 81241
+        )
+
+    [3] => Array
+        (
+            [host] => ns1.easydns.com
+            [type] => A
+            [ip] => 216.220.40.243
+            [class] => IN
+            [ttl] => 81241
+        )
+
+    [4] => Array
+        (
+            [host] => ns2.easydns.com
+            [type] => A
+            [ip] => 216.220.40.244
+            [class] => IN
+            [ttl] => 81241
+        )
+
+)
+.fi
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBdns_get_mx()\fR
+.IP \(bu 4
+\fBdns_check_record()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

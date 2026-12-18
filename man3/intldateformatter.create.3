@@ -1,0 +1,204 @@
+.TH "INTLDATEFORMATTER::CREATE" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+IntlDateFormatter::create, datefmt_create, IntlDateFormatter::__construct \- Create a date formatter
+.SH SYNOPSIS
+Object\-oriented style
+.PP
+public static \fBIntlDateFormatter::create\fR(?string \fI$locale\fR, int \fI$dateType\fR = IntlDateFormatter::FULL, int \fI$timeType\fR = IntlDateFormatter::FULL, IntlTimeZone|DateTimeZone|string|null \fI$timezone\fR = null, IntlCalendar|int|null \fI$calendar\fR = null, ?string \fI$pattern\fR = null): ?IntlDateFormatter
+.PP
+Object\-oriented style (constructor)
+.PP
+public \fBIntlDateFormatter::__construct\fR(?string \fI$locale\fR, int \fI$dateType\fR = IntlDateFormatter::FULL, int \fI$timeType\fR = IntlDateFormatter::FULL, IntlTimeZone|DateTimeZone|string|null \fI$timezone\fR = null, IntlCalendar|int|null \fI$calendar\fR = null, ?string \fI$pattern\fR = null)
+.PP
+Procedural style
+.PP
+\fBdatefmt_create\fR(?string \fI$locale\fR, int \fI$dateType\fR = IntlDateFormatter::FULL, int \fI$timeType\fR = IntlDateFormatter::FULL, IntlTimeZone|DateTimeZone|string|null \fI$timezone\fR = null, IntlCalendar|int|null \fI$calendar\fR = null, ?string \fI$pattern\fR = null): ?IntlDateFormatter
+.SH DESCRIPTION
+Create a date formatter.
+.SH PARAMETERS
+\fI$locale\fR
+.RS 4
+.PP
+Locale to use when formatting or parsing or \fBnull\fR to use the value specified in the ini setting intl.default_locale.
+.PP
+Both \fBen_US\fR and \fBen\-US\fR are accepted. The locale may carry ICU keywords, such as \fBfa_IR@calendar=persian\fR, but the \fBcalendar\fR keyword only changes the calendar used when \fI$calendar\fR is \fBIntlDateFormatter::TRADITIONAL\fR.
+.RE
+.PP
+\fI$dateType\fR
+.RS 4
+.PP
+Format of the date determined by one of the IntlDateFormatter constants. The default value is \fBIntlDateFormatter::FULL\fR.
+.RE
+.PP
+\fI$timeType\fR
+.RS 4
+.PP
+Format of the time determined by one of the IntlDateFormatter constants. The default value is \fBIntlDateFormatter::FULL\fR.
+.RE
+.PP
+\fI$timezone\fR
+.RS 4
+.PP
+Time zone ID. The default (and the one used if \fBnull\fR is given) is the one returned by \fBdate_default_timezone_get()\fR or, if applicable, that of the \fBIntlCalendar\fR object passed for the \fI$calendar\fR parameter. This ID must be a valid identifier on ICUʼs database or an ID representing an explicit offset, such as \fBGMT\-05:30\fR.
+.PP
+This can also be an \fBIntlTimeZone\fR or a \fBDateTimeZone\fR object.
+.RE
+.PP
+\fI$calendar\fR
+.RS 4
+.PP
+Calendar to use for formatting or parsing. The default value is \fBnull\fR, which corresponds to \fBIntlDateFormatter::GREGORIAN\fR. This can either be one of the IntlDateFormatter calendar constants or an \fBIntlCalendar\fR. Any \fBIntlCalendar\fR object passed will be clone; it will not be changed by the \fBIntlDateFormatter\fR. This will determine the calendar type used (gregorian, islamic, persian, etc.) and, if \fBnull\fR is given for the \fI$timezone\fR parameter, also the timezone used.
+.PP
+\fBIntlDateFormatter::GREGORIAN\fR always uses the Gregorian calendar, even if the locale has a \fBcalendar\fR keyword. \fBIntlDateFormatter::TRADITIONAL\fR uses the default calendar of the locale: the one given by its \fBcalendar\fR keyword if there is one, otherwise the one ICU defines for the region of the locale (for example persian for \fBfa_IR\fR and buddhist for \fBth_TH\fR, but gregorian for \fBen_US\fR). The latter depends on the ICU version. The calendar types available for a locale are listed by \fBIntlCalendar::getKeywordValuesForLocale\fR.
+.RE
+.PP
+\fI$pattern\fR
+.RS 4
+.PP
+Optional pattern to use when formatting or parsing. If given, it is used instead of the format determined by \fI$dateType\fR and \fI$timeType\fR. Possible patterns are documented at https://unicode\-org.github.io/icu/userguide/format_parse/datetime/.
+.PP
+A pattern holds no time zone: the time it shows, and the name shown by the \fBz\fR letters, are those of the \fI$timezone\fR parameter.
+.RE
+.SH RETURN VALUES
+The created \fBIntlDateFormatter\fR or \fBnull\fR in case of failure.
+.SH ERRORS/EXCEPTIONS
+A \fBValueError\fR is thrown if \fI$locale\fR is invalid.
+.SH CHANGELOG
+8.4.0
+.RS 4
+.PP
+A \fBValueError\fR is thrown if \fI$locale\fR is invalid.
+.RE
+.PP
+8.1.0
+.RS 4
+.PP
+Parameters \fI$dateType\fR and \fI$timeType\fR are now optional.
+.RE
+.SH EXAMPLES
+\fBdatefmt_create() example\fR
+.PP
+.RS 4
+.nf
+<?php
+$fmt = datefmt_create( "en_US" ,IntlDateFormatter::FULL, IntlDateFormatter::FULL,
+    'America/Los_Angeles', IntlDateFormatter::GREGORIAN  );
+echo "First Formatted output is ".datefmt_format( $fmt , 0);
+$fmt = datefmt_create( "de\-DE" ,IntlDateFormatter::FULL, IntlDateFormatter::FULL,
+    'America/Los_Angeles',IntlDateFormatter::GREGORIAN  );
+echo "Second Formatted output is ".datefmt_format( $fmt , 0);
+
+$fmt = datefmt_create( "en_US" ,IntlDateFormatter::FULL, IntlDateFormatter::FULL,
+     'America/Los_Angeles',IntlDateFormatter::GREGORIAN  ,"MM/dd/yyyy");
+echo "First Formatted output with pattern is ".datefmt_format( $fmt , 0);
+$fmt = datefmt_create( "de\-DE" ,IntlDateFormatter::FULL, IntlDateFormatter::FULL,
+     'America/Los_Angeles',IntlDateFormatter::GREGORIAN  ,"MM/dd/yyyy");
+echo "Second Formatted output with pattern is ".datefmt_format( $fmt , 0);
+?>
+.fi
+.RE
+.PP
+\fBOO example\fR
+.PP
+.RS 4
+.nf
+<?php
+$fmt = new IntlDateFormatter( "en_US" ,IntlDateFormatter::FULL, IntlDateFormatter::FULL,
+    'America/Los_Angeles',IntlDateFormatter::GREGORIAN  );
+echo "First Formatted output is ".$fmt\->format(0);
+$fmt = new IntlDateFormatter( "de\-DE" ,IntlDateFormatter::FULL, IntlDateFormatter::FULL,
+    'America/Los_Angeles',IntlDateFormatter::GREGORIAN  );
+echo "Second Formatted output is ".$fmt\->format(0);
+
+$fmt = new IntlDateFormatter( "en_US" ,IntlDateFormatter::FULL, IntlDateFormatter::FULL,
+     'America/Los_Angeles',IntlDateFormatter::GREGORIAN  ,"MM/dd/yyyy");
+echo "First Formatted output with pattern is ".$fmt\->format(0);
+$fmt = new IntlDateFormatter( "de\-DE" ,IntlDateFormatter::FULL, IntlDateFormatter::FULL,
+      'America/Los_Angeles',IntlDateFormatter::GREGORIAN , "MM/dd/yyyy");
+echo "Second Formatted output with pattern is ".$fmt\->format(0);
+?>
+.fi
+.RE
+.PP
+\fBExample of invalid locale handling\fR
+.PP
+.RS 4
+.nf
+<?php
+try {
+    $fmt = new IntlDateFormatter(
+        'invalid_locale',
+        IntlDateFormatter::FULL,
+        IntlDateFormatter::FULL,
+        'dunno',
+        IntlDateFormatter::GREGORIAN,
+    );
+} catch (\eError $e) {
+    // ...
+}
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+First Formatted output is Wednesday, December 31, 1969 4:00:00 PM PT
+Second Formatted output is Mittwoch, 31. Dezember 1969 16:00 Uhr GMT\-08:00
+First Formatted output with pattern is 12/31/1969
+Second Formatted output with pattern is 12/31/1969
+.fi
+.RE
+.PP
+\fBCalendar of the locale and time zone with a pattern\fR
+.PP
+.RS 4
+.nf
+<?php
+$timestamp = 1700000000;
+
+foreach ([IntlDateFormatter::GREGORIAN, IntlDateFormatter::TRADITIONAL] as $calendar) {
+    $formatter = new IntlDateFormatter(
+        'en_US@calendar=persian',
+        IntlDateFormatter::FULL,
+        IntlDateFormatter::FULL,
+        'UTC',
+        $calendar,
+        'yyyy\-MM\-dd'
+    );
+    echo $formatter\->format($timestamp), "\en";
+}
+
+$formatter = new IntlDateFormatter(
+    'en_US',
+    IntlDateFormatter::FULL,
+    IntlDateFormatter::FULL,
+    'Asia/Singapore',
+    null,
+    'yyyy\-MM\-dd HH:mm zzzz'
+);
+echo $formatter\->format(gmmktime(21, 0, 0, 6, 1, 2024)), "\en";
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+2023\-11\-14
+1402\-08\-23
+2024\-06\-02 05:00 Singapore Standard Time
+.fi
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBdatefmt_format()\fR
+.IP \(bu 4
+\fBdatefmt_parse()\fR
+.IP \(bu 4
+\fBdatefmt_get_error_code()\fR
+.IP \(bu 4
+\fBdatefmt_get_error_message()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

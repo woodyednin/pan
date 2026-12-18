@@ -1,0 +1,244 @@
+.TH "HTTP_BUILD_QUERY" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+http_build_query \- Generate URL\-encoded query string
+.SH SYNOPSIS
+\fBhttp_build_query\fR(array|object \fI$data\fR, string \fI$numeric_prefix\fR = "", ?string \fI$arg_separator\fR = null, int \fI$encoding_type\fR = PHP_QUERY_RFC1738): string
+.SH DESCRIPTION
+Generates a URL\-encoded query string from the associative (or indexed) array provided.
+.SH PARAMETERS
+\fI$data\fR
+.RS 4
+.PP
+May be an array or object containing properties.
+.PP
+If \fI$data\fR is an array, it may be a simple one\-dimensional structure, or an array of arrays (which in turn may contain other arrays).
+.PP
+If \fI$data\fR is an object, then only public properties will be incorporated into the result.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+The __toString() magic method is not called when an object is evaluated. To use the string representation of an object in the query string, the object must be explicitly cast to a string.
+.RE
+.RE
+.PP
+\fI$numeric_prefix\fR
+.RS 4
+.PP
+If numeric indices are used in the base array and this parameter is provided, it will be prepended to the numeric index for elements in the base array only.
+.PP
+This is meant to allow for legal variable names when the data is decoded by PHP or another CGI application later on.
+.RE
+.PP
+\fI$arg_separator\fR
+.RS 4
+.PP
+The argument separator. If not set or \fBnull\fR, arg_separator.output is used to separate arguments.
+.RE
+.PP
+\fI$encoding_type\fR
+.RS 4
+.PP
+By default, \fBPHP_QUERY_RFC1738\fR.
+.PP
+If \fI$encoding_type\fR is \fBPHP_QUERY_RFC1738\fR, then encoding is performed per RFC 1738 and the \fBapplication/x\-www\-form\-urlencoded\fR media type, which implies that spaces are encoded as plus (\fB+\fR) signs.
+.PP
+If \fI$encoding_type\fR is \fBPHP_QUERY_RFC3986\fR, then encoding is performed according to RFC 3986, and spaces will be percent encoded (\fB%20\fR).
+.RE
+.SH RETURN VALUES
+Returns a URL\-encoded string.
+.SH CHANGELOG
+8.4.0
+.RS 4
+.PP
+Prior to PHP 8.4.0, \fBBackedEnum\fR properties of \fI$data\fR were converted to objects, rather than their scalar equivalents.
+.RE
+.PP
+8.0.0
+.RS 4
+.PP
+\fI$arg_separator\fR is now nullable.
+.RE
+.SH EXAMPLES
+\fBSimple usage of http_build_query()\fR
+.PP
+.RS 4
+.nf
+<?php
+$data = array(
+    'foo' => 'bar',
+    'baz' => 'boom',
+    'cow' => 'milk',
+    'null' => null,
+    'php' => 'hypertext processor'
+);
+
+echo http_build_query($data) . "\en";
+echo http_build_query($data, '', '&amp;');
+
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+foo=bar&baz=boom&cow=milk&php=hypertext+processor
+foo=bar&amp;baz=boom&amp;cow=milk&amp;php=hypertext+processor
+.fi
+.RE
+.PP
+\fBhttp_build_query() with numerically index elements.\fR
+.PP
+.RS 4
+.nf
+<?php
+$data = array('foo', 'bar', 'baz', null, 'boom', 'cow' => 'milk', 'php' => 'hypertext processor');
+
+echo http_build_query($data) . "\en";
+echo http_build_query($data, 'myvar_');
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+0=foo&1=bar&2=baz&4=boom&cow=milk&php=hypertext+processor
+myvar_0=foo&myvar_1=bar&myvar_2=baz&myvar_4=boom&cow=milk&php=hypertext+processor
+.fi
+.RE
+.PP
+\fBhttp_build_query() with complex arrays\fR
+.PP
+.RS 4
+.nf
+<?php
+$data = array(
+    'user' => array(
+        'name' => 'Bob Smith',
+        'age'  => 47,
+        'sex'  => 'M',
+        'dob'  => '5/12/1956'
+    ),
+    'pastimes' => array('golf', 'opera', 'poker', 'rap'),
+    'children' => array(
+        'bobby' => array('age'=>12, 'sex'=>'M'),
+        'sally' => array('age'=>8, 'sex'=>'F')
+    ),
+    'CEO'
+);
+
+echo http_build_query($data, 'flags_');
+?>
+.fi
+.RE
+.PP
+The above example will output: (word wrapped for readability)
+.PP
+.RS 4
+.nf
+user%5Bname%5D=Bob+Smith&user%5Bage%5D=47&user%5Bsex%5D=M&
+user%5Bdob%5D=5%2F12%2F1956&pastimes%5B0%5D=golf&pastimes%5B1%5D=opera&
+pastimes%5B2%5D=poker&pastimes%5B3%5D=rap&children%5Bbobby%5D%5Bage%5D=12&
+children%5Bbobby%5D%5Bsex%5D=M&children%5Bsally%5D%5Bage%5D=8&
+children%5Bsally%5D%5Bsex%5D=F&flags_0=CEO
+.fi
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Only the numerically indexed element in the base array "CEO" received a prefix. The other numeric indices, found under pastimes, do not require a string prefix to be legal variable names.
+.RE
+.PP
+\fBUsing http_build_query() with an object\fR
+.PP
+.RS 4
+.nf
+<?php
+class parentClass {
+    public    $pub      = 'publicParent';
+    protected $prot     = 'protectedParent';
+    private   $priv     = 'privateParent';
+    public    $pub_bar  = null;
+    protected $prot_bar = null;
+    private   $priv_bar = null;
+
+    public function __construct(){
+        $this\->pub_bar  = new childClass();
+        $this\->prot_bar = new childClass();
+        $this\->priv_bar = new childClass();
+    }
+}
+
+class childClass {
+    public    $pub  = 'publicChild';
+    protected $prot = 'protectedChild';
+    private   $priv = 'privateChild';
+}
+
+$parent = new parentClass();
+
+echo http_build_query($parent);
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+pub=publicParent&pub_bar%5Bpub%5D=publicChild
+.fi
+.RE
+.PP
+\fBUsing http_build_query() with objects containing __toString()\fR
+.PP
+.RS 4
+.nf
+<?php
+class Foo {
+    public $publicProperty = 'visible';
+
+    public function __toString() {
+        return "bar";
+    }
+}
+
+$params = array(
+    'a' => 'b',
+    'foo' => new Foo()
+);
+
+// Without casting, http_build_query reads the public properties
+echo http_build_query($params) . "\en";
+
+// With explicit casting, http_build_query uses the __toString() output
+$params['foo'] = (string) new Foo();
+echo http_build_query($params) . "\en";
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+a=b&foo%5BpublicProperty%5D=visible
+a=b&foo=bar
+.fi
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBparse_str()\fR
+.IP \(bu 4
+\fBparse_url()\fR
+.IP \(bu 4
+\fBurlencode()\fR
+.IP \(bu 4
+\fBarray_walk()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

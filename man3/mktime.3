@@ -1,0 +1,191 @@
+.TH "MKTIME" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+mktime \- Get Unix timestamp for a date
+.SH SYNOPSIS
+\fBmktime\fR(int \fI$hour\fR, ?int \fI$minute\fR = null, ?int \fI$second\fR = null, ?int \fI$month\fR = null, ?int \fI$day\fR = null, ?int \fI$year\fR = null): int|false
+.SH DESCRIPTION
+Returns the Unix timestamp corresponding to the arguments given. This timestamp is a long integer containing the number of seconds between the Unix Epoch (January 1 1970 00:00:00 GMT) and the time specified.
+.PP
+Any optional arguments omitted or \fBnull\fR will be set to the current value according to the local date and time.
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+Please note that the ordering of arguments is in an odd order: \fI$month\fR, \fI$day\fR, \fI$year\fR, and not in the more reasonable order of \fI$year\fR, \fI$month\fR, \fI$day\fR.
+.RE
+.PP
+Calling \fBmktime()\fR without arguments is not supported, and will result in an \fBArgumentCountError\fR. \fBtime()\fR can be used to get the current timestamp.
+.SH PARAMETERS
+\fI$hour\fR
+.RS 4
+.PP
+The number of the hour relative to the start of the day determined by \fI$month\fR, \fI$day\fR and \fI$year\fR. Negative values reference the hour before midnight of the day in question. Values greater than 23 reference the appropriate hour in the following day(s).
+.RE
+.PP
+\fI$minute\fR
+.RS 4
+.PP
+The number of the minute relative to the start of the \fI$hour\fR. Negative values reference the minute in the previous hour. Values greater than 59 reference the appropriate minute in the following hour(s).
+.RE
+.PP
+\fI$second\fR
+.RS 4
+.PP
+The number of seconds relative to the start of the \fI$minute\fR. Negative values reference the second in the previous minute. Values greater than 59 reference the appropriate second in the following minute(s).
+.RE
+.PP
+\fI$month\fR
+.RS 4
+.PP
+The number of the month relative to the end of the previous year. Values 1 to 12 reference the normal calendar months of the year in question. Values less than 1 (including negative values) reference the months in the previous year in reverse order, so 0 is December, \-1 is November, etc. Values greater than 12 reference the appropriate month in the following year(s).
+.RE
+.PP
+\fI$day\fR
+.RS 4
+.PP
+The number of the day relative to the end of the previous month. Values 1 to 28, 29, 30 or 31 (depending upon the month) reference the normal days in the relevant month. Values less than 1 (including negative values) reference the days in the previous month, so 0 is the last day of the previous month, \-1 is the day before that, etc. Values greater than the number of days in the relevant month reference the appropriate day in the following month(s).
+.RE
+.PP
+\fI$year\fR
+.RS 4
+.PP
+The number of the year, may be a two or four digit value, with values between 0\-69 mapping to 2000\-2069 and 70\-100 to 1970\-2000. On systems where time_t is a 32bit signed integer, as most common today, the valid range for \fI$year\fR is somewhere between 1901 and 2038.
+.RE
+.SH RETURN VALUES
+\fBmktime()\fR returns the Unix timestamp of the arguments given, or \fBfalse\fR if the timestamp doesn't fit in a PHP integer.
+.SH CHANGELOG
+8.0.0
+.RS 4
+.PP
+\fI$hour\fR is no longer optional. If you need a Unix timestamp, use \fBtime()\fR.
+.RE
+.PP
+8.0.0
+.RS 4
+.PP
+\fI$minute\fR, \fI$second\fR, \fI$month\fR, \fI$day\fR and \fI$year\fR are nullable now.
+.RE
+.SH EXAMPLES
+\fBmktime() basic example\fR
+.PP
+.RS 4
+.nf
+<?php
+// Set the default timezone to use.
+date_default_timezone_set('UTC');
+
+// Prints: July 1, 2000 is on a Saturday
+echo "July 1, 2000 is on a " . date("l", mktime(0, 0, 0, 7, 1, 2000)) . "\en";
+
+// Prints something like: 2006\-04\-05T01:02:03+00:00
+echo date('c', mktime(1, 2, 3, 4, 5, 2006)) . "\en";
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+.RS 4
+.nf
+July 1, 2000 is on a Saturday
+2006\-04\-05T01:02:03+00:00
+.fi
+.RE
+.PP
+\fBmktime() example\fR
+.PP
+\fBmktime()\fR is useful for doing date arithmetic and validation, as it will automatically calculate the correct value for out\-of\-range input. For example, each of the following lines produces the string "Jan\-01\-1998".
+.PP
+.RS 4
+.nf
+<?php
+date_default_timezone_set('America/New_York');
+
+echo date("c", mktime(0, 0, 0, 12, 32, 1997)) . "\en";
+echo date("c", mktime(0, 0, 0, 13, 1, 1997)) . "\en";
+echo date("c", mktime(0, 0, 0, 1, 1, 1998)) . "\en";
+echo date("c", mktime(0, 0, 0, 1, 1, 98)) . "\en";
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+.RS 4
+.nf
+1998\-01\-01T00:00:00\-05:00
+1998\-01\-01T00:00:00\-05:00
+1998\-01\-01T00:00:00\-05:00
+1998\-01\-01T00:00:00\-05:00
+.fi
+.RE
+.PP
+\fBUsing mktime to find relative dates\fR
+.PP
+.RS 4
+.nf
+<?php
+date_default_timezone_set('Asia/Tokyo');
+
+$tomorrow  = mktime(0, 0, 0, date("m")  , date("d")+1, date("Y"));
+print date('c', $tomorrow) . "\en";
+
+$lastmonth = mktime(0, 0, 0, date("m")\-1, date("d"),   date("Y"));
+print date('c', $lastmonth) . "\en";
+
+$nextyear  = mktime(0, 0, 0, date("m"),   date("d"),   date("Y")+1) . "\en";
+print date('c', $nextyear) . "\en";
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+.RS 4
+.nf
+2025\-09\-30T00:00:00+09:00
+2025\-08\-29T00:00:00+09:00
+2026\-09\-29T00:00:00+09:00
+.fi
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+This can be more reliable than simply adding or subtracting the number of seconds in a day or month to a timestamp because of daylight saving time.
+.RE
+.PP
+\fBLast day of a month\fR
+.PP
+The last day of any given month can be expressed as the "0" day of the next month, not the \-1 day. Both of the following examples will produce the string "Last day in Feb 2000 is: 29".
+.PP
+.RS 4
+.nf
+<?php
+
+$lastday = mktime(0, 0, 0, 3, 0, 2000);
+echo 'Last day in Feb 2000 is: ', date('d', $lastday) . "\en";
+
+$lastday = mktime(0, 0, 0, 4, \-31, 2000);
+echo 'Last day in Feb 2000 is: ', date('d', $lastday) . "\en";
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+Last day in Feb 2000 is: 29
+Last day in Feb 2000 is: 29
+.fi
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+The \fBDateTimeImmutable\fR class
+.IP \(bu 4
+\fBcheckdate()\fR
+.IP \(bu 4
+\fBgmmktime()\fR
+.IP \(bu 4
+\fBdate()\fR
+.IP \(bu 4
+\fBtime()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

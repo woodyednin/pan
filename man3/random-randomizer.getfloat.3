@@ -1,0 +1,223 @@
+.TH "RANDOM\eRANDOMIZER::GETFLOAT" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+Random\eRandomizer::getFloat \- Get a uniformly selected float
+.SH SYNOPSIS
+public \fBRandom\eRandomizer::getFloat\fR(float \fI$min\fR, float \fI$max\fR, Random\eIntervalBoundary \fI$boundary\fR = Random\eIntervalBoundary::ClosedOpen): float
+.SH DESCRIPTION
+Returns a uniformly selected, equidistributed float from a requested interval.
+.PP
+Due to the limited precision, not all real numbers can be exactly represented as a floating point number. If a number cannot be represented exactly, it is rounded to the nearest representable exact value. Furthermore, floats are not equally dense across the whole number line. Because floats use a binary exponent, the distance between two neighboring floats doubles at each power of two. In other words: There are the same number of representable floats between \fB1.0\fR and \fB2.0\fR as they are between \fB2.0\fR and \fB4.0\fR, \fB4.0\fR and \fB8.0\fR, \fB8.0\fR and \fB16.0\fR, and so on.
+.PP
+Randomly sampling an arbitrary number within the requested interval, for example by dividing two integers, might result in a biased distribution for this reason. The necessary rounding will cause some floats to be returned more often than others, especially around powers of two when the density of floats changes.
+.PP
+\fBRandom\eRandomizer::getFloat\fR implements an algorithm that will return a uniformly selected float from the largest possible set of exactly representable and equidistributed floats within the requested interval. The distance between the selectable floats (“step size”) matches the distance between the floats with the lowest density, i.e. the distance between floats at interval boundary with the larger absolute value. This means that not all representable floats within a given interval may be returned if the interval crosses one or more powers of two. Stepping will start from the interval boundary with the larger absolute value to ensure the steps align with the exactly representable floats.
+.PP
+Closed interval boundaries will always be included in the set of selectable floats. Thus, if the size of the interval is not an exact multiple of the step size and the boundary with the smaller absolute value is a closed boundary, the distance between that boundary and its nearest selectable float will be smaller than the step size.
+.PP
+\fBCaution:\fR
+.RS 4
+.PP
+Post\-processing the returned floats is likely going to break the uniform equidistribution, because the intermediate floats within a mathematical operation are experiencing implicit rounding. The requested interval should match the desired interval as closely as possible and rounding should only be performed as an explicit operation right before displaying the selected number to a user.
+.RE
+.SS Explanation of the Algorithm Using Example Values
+To give an example of how the algorithm works, consider a floating point representation that uses a 3\-bit mantissa. This representation is capable of representing 8 different floating point values between consecutive powers of two. This means that between \fB1.0\fR and \fB2.0\fR all steps of size \fB0.125\fR are exactly representable and between \fB2.0\fR and \fB4.0\fR all steps of size \fB0.25\fR are exactly representable. In reality PHP’s floats use a 52\-bit mantissa and can represent 252 different values between each power of two. This means that
+.IP \(bu 4
+\fB1.0\fR
+.IP \(bu 4
+\fB1.125\fR
+.IP \(bu 4
+\fB1.25\fR
+.IP \(bu 4
+\fB1.375\fR
+.IP \(bu 4
+\fB1.5\fR
+.IP \(bu 4
+\fB1.625\fR
+.IP \(bu 4
+\fB1.75\fR
+.IP \(bu 4
+\fB1.875\fR
+.IP \(bu 4
+\fB2.0\fR
+.IP \(bu 4
+\fB2.25\fR
+.IP \(bu 4
+\fB2.5\fR
+.IP \(bu 4
+\fB2.75\fR
+.IP \(bu 4
+\fB3.0\fR
+.IP \(bu 4
+\fB3.25\fR
+.IP \(bu 4
+\fB3.5\fR
+.IP \(bu 4
+\fB3.75\fR
+.IP \(bu 4
+\fB4.0\fR
+.PP
+are the exactly representable floats between \fB1.0\fR and \fB4.0\fR.
+.PP
+Now consider that \fB$randomizer\->getFloat(1.625, 2.5, IntervalBoundary::ClosedOpen)\fR is called, i.e. a random float starting at \fB1.625\fR until, but not including, \fB2.5\fR is requested. The algorithm first determines the step size at the boundary with the larger absolute value (\fB2.5\fR). The step size at that boundary is \fB0.25\fR.
+.PP
+Note that the size of the requested interval is \fB0.875\fR, which is not an exact multiple of \fB0.25\fR. If the algorithm would start stepping at the lower bound \fB1.625\fR, it would encounter \fB2.125\fR, which is not exactly representable and would experience implicit rounding. Thus the algorithm starts stepping at the upper boundary \fB2.5\fR. The selectable values are:
+.IP \(bu 4
+\fB2.25\fR
+.IP \(bu 4
+\fB2.0\fR
+.IP \(bu 4
+\fB1.75\fR
+.IP \(bu 4
+\fB1.625\fR
+.PP
+\fB2.5\fR is not included, because the upper boundary of the requested interval is an open boundary. \fB1.625\fR is included, even though its distance to the nearest value \fB1.75\fR is \fB0.125\fR, which is smaller than the previously determined step size of \fB0.25\fR. The reason for that is that the requested interval is closed at the lower boundary (\fB1.625\fR) and closed boundaries are always included.
+.PP
+Finally the algorithm uniformly selects one of the four selectable values at random and returns it.
+.SS Why Dividing Two Integers Does Not Work
+In the previous example, there are eight representable floating point numbers between each sub\-interval delimited by a power of two. To give an example why dividing two integers would not work well to generate a random float, consider that there are 16 equidistributed floating point numbers in the right\-open interval from \fB0.0\fR until, but not including, \fB1.0\fR. Half of them are the eight exactly representable values between \fB0.5\fR and \fB1.0\fR, the other half are the values between \fB0.0\fR and \fB1.0\fR that the step size of \fB0.0625\fR. These can easily be generated by dividing a random integer between \fB0\fR and \fB15\fR by \fB16\fR to obtain one of:
+.IP \(bu 4
+\fB0.0\fR
+.IP \(bu 4
+\fB0.0625\fR
+.IP \(bu 4
+\fB0.125\fR
+.IP \(bu 4
+\fB0.1875\fR
+.IP \(bu 4
+\fB0.25\fR
+.IP \(bu 4
+\fB0.3125\fR
+.IP \(bu 4
+\fB0.375\fR
+.IP \(bu 4
+\fB0.4375\fR
+.IP \(bu 4
+\fB0.5\fR
+.IP \(bu 4
+\fB0.5625\fR
+.IP \(bu 4
+\fB0.625\fR
+.IP \(bu 4
+\fB0.6875\fR
+.IP \(bu 4
+\fB0.75\fR
+.IP \(bu 4
+\fB0.8125\fR
+.IP \(bu 4
+\fB0.875\fR
+.IP \(bu 4
+\fB0.9375\fR
+.PP
+This random float could be scaled to right\-open interval from \fB1.625\fR until, but not including, \fB2.5\fR by multiplying it with the size of the interval (\fB0.875\fR) and adding the minimum \fB1.625\fR. This so\-called affine transformation would result in the values:
+.IP \(bu 4
+\fB1.625\fR rounded to \fB1.625\fR
+.IP \(bu 4
+\fB1.679\fR rounded to \fB1.625\fR
+.IP \(bu 4
+\fB1.734\fR rounded to \fB1.75\fR
+.IP \(bu 4
+\fB1.789\fR rounded to \fB1.75\fR
+.IP \(bu 4
+\fB1.843\fR rounded to \fB1.875\fR
+.IP \(bu 4
+\fB1.898\fR rounded to \fB1.875\fR
+.IP \(bu 4
+\fB1.953\fR rounded to \fB2.0\fR
+.IP \(bu 4
+\fB2.007\fR rounded to \fB2.0\fR
+.IP \(bu 4
+\fB2.062\fR rounded to \fB2.0\fR
+.IP \(bu 4
+\fB2.117\fR rounded to \fB2.0\fR
+.IP \(bu 4
+\fB2.171\fR rounded to \fB2.25\fR
+.IP \(bu 4
+\fB2.226\fR rounded to \fB2.25\fR
+.IP \(bu 4
+\fB2.281\fR rounded to \fB2.25\fR
+.IP \(bu 4
+\fB2.335\fR rounded to \fB2.25\fR
+.IP \(bu 4
+\fB2.390\fR rounded to \fB2.5\fR
+.IP \(bu 4
+\fB2.445\fR rounded to \fB2.5\fR
+.PP
+Note how the upper boundary of \fB2.5\fR would be returned, despite being an open boundary and thus being excluded. Also note how \fB2.0\fR and \fB2.25\fR are twice as likely to be returned compared to the other values.
+.SH PARAMETERS
+\fI$min\fR
+.RS 4
+.PP
+The lower bound of the interval.
+.RE
+.PP
+\fI$max\fR
+.RS 4
+.PP
+The upper bound of the interval.
+.RE
+.PP
+\fI$boundary\fR
+.RS 4
+.PP
+Specifies whether the interval boundaries are possible return values.
+.RE
+.SH RETURN VALUES
+A uniformly selected, equidistributed float from the interval specified by \fI$min\fR, \fI$max\fR, and \fI$boundary\fR. Whether \fI$min\fR and \fI$max\fR are possible return values depends on the value of \fI$boundary\fR.
+.SH ERRORS/EXCEPTIONS
+.IP \(bu 4
+If the value of \fI$min\fR is not finite (\fBis_finite()\fR), a \fBValueError\fR will be thrown.
+.IP \(bu 4
+If the value of \fI$max\fR is not finite (\fBis_finite()\fR), a \fBValueError\fR will be thrown.
+.IP \(bu 4
+If the requested interval does not contain any values, a \fBValueError\fR will be thrown.
+.IP \(bu 4
+Any \fBThrowable\fRs thrown by the \fBRandom\eEngine::generate\fR method of the underlying \fBRandom\eRandomizer::$engine\fR.
+.SH EXAMPLES
+\fBRandom\eRandomizer::getFloat example\fR
+.PP
+.RS 4
+.nf
+<?php
+$randomizer = new \eRandom\eRandomizer();
+
+// Note that the latitude granularity is double the
+// longitude’s granularity.
+//
+// For the latitude the value may be both \-90 and 90.
+// For the longitude the value may be 180, but not \-180, because
+// \-180 and 180 refer to the same longitude.
+printf(
+    "Lat: %+.6f Lng: %+.6f",
+    $randomizer\->getFloat(\-90, 90, \eRandom\eIntervalBoundary::ClosedClosed),
+    $randomizer\->getFloat(\-180, 180, \eRandom\eIntervalBoundary::OpenClosed),
+);
+?>
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+.RS 4
+.nf
+Lat: +69.244304 Lng: \-53.548951
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+This method implements the γ\-section algorithm as published in Drawing Random Floating\-Point Numbers from an Interval. Frédéric Goualard, ACM Trans. Model. Comput. Simul., 32:3, 2022 to obtain the desired behavioral properties.
+.RE
+.PP
+\fBCaution:\fR
+.RS 4
+.PP
+Underflow is intentionally left unhandled in the γ\-section algorithm. This may result in incorrect values being returned for intervals with boundaries in the subnormal range of floating point numbers, i.e. for boundaries with an absolute value smaller than approximately \fB2\-1020\fR (about \fB8.9e\-308\fR).
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBRandom\eRandomizer::nextFloat\fR
+.IP \(bu 4
+\fBRandom\eRandomizer::getInt\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

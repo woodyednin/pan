@@ -1,0 +1,621 @@
+.TH "DATETIMEINTERFACE::FORMAT" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+DateTimeInterface::format, DateTimeImmutable::format, DateTime::format, date_format \- Returns date formatted according to given format
+.SH SYNOPSIS
+Object\-oriented style
+.PP
+public \fBDateTimeInterface::format\fR(string \fI$format\fR): string
+.PP
+public \fBDateTimeImmutable::format\fR(string \fI$format\fR): string
+.PP
+public \fBDateTime::format\fR(string \fI$format\fR): string
+.PP
+Procedural style
+.PP
+\fBdate_format\fR(DateTimeInterface \fI$object\fR, string \fI$format\fR): string
+.SH DESCRIPTION
+Returns date formatted according to given format.
+.SH PARAMETERS
+\fI$object\fR
+.RS 4
+.PP
+Procedural style only: A \fBDateTime\fR object returned by \fBdate_create()\fR
+.RE
+.PP
+\fI$format\fR
+.RS 4
+.PP
+The format of the outputted date \fBstring\fR. See the formatting options below. There are also several predefined date constants that may be used instead, so for example \fBDATE_RSS\fR contains the format string \fB'D, d M Y H:i:s'\fR.
+.PP
+\fBThe following characters are recognized in the $format parameter string\fR
+.PP
+\fBDay\fR
+.RS 4
+.PP
+\fIDescription:\fR
+\-\-\-
+.PP
+\fIExample returned values:\fR
+\-\-\-
+.RE
+.PP
+\fBd\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Day of the month, 2 digits with leading zeros
+.PP
+\fIExample returned values:\fR
+\fB01\fR to \fB31\fR
+.RE
+.PP
+\fBD\fR
+.RS 4
+.PP
+\fIDescription:\fR
+A textual representation of a day, three letters
+.PP
+\fIExample returned values:\fR
+\fBMon\fR through \fBSun\fR
+.RE
+.PP
+\fBj\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Day of the month without leading zeros
+.PP
+\fIExample returned values:\fR
+\fB1\fR to \fB31\fR
+.RE
+.PP
+\fBl (lowercase 'L')\fR
+.RS 4
+.PP
+\fIDescription:\fR
+A full textual representation of the day of the week
+.PP
+\fIExample returned values:\fR
+\fBSunday\fR through \fBSaturday\fR
+.RE
+.PP
+\fBN\fR
+.RS 4
+.PP
+\fIDescription:\fR
+ISO 8601 numeric representation of the day of the week
+.PP
+\fIExample returned values:\fR
+\fB1\fR (for Monday) through \fB7\fR (for Sunday)
+.RE
+.PP
+\fBS\fR
+.RS 4
+.PP
+\fIDescription:\fR
+English ordinal suffix for the day of the month, 2 characters
+.PP
+\fIExample returned values:\fR
+\fBst\fR, \fBnd\fR, \fBrd\fR or \fBth\fR. Works well with \fBj\fR
+.RE
+.PP
+\fBw\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Numeric representation of the day of the week
+.PP
+\fIExample returned values:\fR
+\fB0\fR (for Sunday) through \fB6\fR (for Saturday)
+.RE
+.PP
+\fBz\fR
+.RS 4
+.PP
+\fIDescription:\fR
+The day of the year (starting from 0)
+.PP
+\fIExample returned values:\fR
+\fB0\fR through \fB365\fR
+.RE
+.PP
+\fBWeek\fR
+.RS 4
+.PP
+\fIDescription:\fR
+\-\-\-
+.PP
+\fIExample returned values:\fR
+\-\-\-
+.RE
+.PP
+\fBW\fR
+.RS 4
+.PP
+\fIDescription:\fR
+ISO 8601 week number of year, weeks starting on Monday
+.PP
+\fIExample returned values:\fR
+Example: \fB42\fR (the 42nd week in the year)
+.RE
+.PP
+\fBMonth\fR
+.RS 4
+.PP
+\fIDescription:\fR
+\-\-\-
+.PP
+\fIExample returned values:\fR
+\-\-\-
+.RE
+.PP
+\fBF\fR
+.RS 4
+.PP
+\fIDescription:\fR
+A full textual representation of a month, such as January or March
+.PP
+\fIExample returned values:\fR
+\fBJanuary\fR through \fBDecember\fR
+.RE
+.PP
+\fBm\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Numeric representation of a month, with leading zeros
+.PP
+\fIExample returned values:\fR
+\fB01\fR through \fB12\fR
+.RE
+.PP
+\fBM\fR
+.RS 4
+.PP
+\fIDescription:\fR
+A short textual representation of a month, three letters
+.PP
+\fIExample returned values:\fR
+\fBJan\fR through \fBDec\fR
+.RE
+.PP
+\fBn\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Numeric representation of a month, without leading zeros
+.PP
+\fIExample returned values:\fR
+\fB1\fR through \fB12\fR
+.RE
+.PP
+\fBt\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Number of days in the given month
+.PP
+\fIExample returned values:\fR
+\fB28\fR through \fB31\fR
+.RE
+.PP
+\fBYear\fR
+.RS 4
+.PP
+\fIDescription:\fR
+\-\-\-
+.PP
+\fIExample returned values:\fR
+\-\-\-
+.RE
+.PP
+\fBL\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Whether it's a leap year
+.PP
+\fIExample returned values:\fR
+\fB1\fR if it is a leap year, \fB0\fR otherwise.
+.RE
+.PP
+\fBo\fR
+.RS 4
+.PP
+\fIDescription:\fR
+ISO 8601 week\-numbering year. This has the same value as \fBY\fR, except that if the ISO week number (\fBW\fR) belongs to the previous or next year, that year is used instead.
+.PP
+\fIExample returned values:\fR
+Examples: \fB1999\fR or \fB2003\fR
+.RE
+.PP
+\fBX\fR
+.RS 4
+.PP
+\fIDescription:\fR
+An expanded full numeric representation of a year, at least 4 digits, with \fB\-\fR for years BCE, and \fB+\fR for years CE.
+.PP
+\fIExample returned values:\fR
+Examples: \fB\-0055\fR, \fB+0787\fR, \fB+1999\fR, \fB+10191\fR
+.RE
+.PP
+\fBx\fR
+.RS 4
+.PP
+\fIDescription:\fR
+An expanded full numeric representation if required, or a standard full numeral representation if possible (like \fBY\fR). At least four digits. Years BCE are prefixed with a \fB\-\fR. Years beyond (and including) \fB10000\fR are prefixed by a \fB+\fR.
+.PP
+\fIExample returned values:\fR
+Examples: \fB\-0055\fR, \fB0787\fR, \fB1999\fR, \fB+10191\fR
+.RE
+.PP
+\fBY\fR
+.RS 4
+.PP
+\fIDescription:\fR
+A full numeric representation of a year, at least 4 digits, with \fB\-\fR for years BCE.
+.PP
+\fIExample returned values:\fR
+Examples: \fB\-0055\fR, \fB0787\fR, \fB1999\fR, \fB2003\fR, \fB10191\fR
+.RE
+.PP
+\fBy\fR
+.RS 4
+.PP
+\fIDescription:\fR
+A two digit representation of a year
+.PP
+\fIExample returned values:\fR
+Examples: \fB99\fR or \fB03\fR
+.RE
+.PP
+\fBTime\fR
+.RS 4
+.PP
+\fIDescription:\fR
+\-\-\-
+.PP
+\fIExample returned values:\fR
+\-\-\-
+.RE
+.PP
+\fBa\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Lowercase Ante meridiem and Post meridiem
+.PP
+\fIExample returned values:\fR
+\fBam\fR or \fBpm\fR
+.RE
+.PP
+\fBA\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Uppercase Ante meridiem and Post meridiem
+.PP
+\fIExample returned values:\fR
+\fBAM\fR or \fBPM\fR
+.RE
+.PP
+\fBB\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Swatch Internet time
+.PP
+\fIExample returned values:\fR
+\fB000\fR through \fB999\fR
+.RE
+.PP
+\fBg\fR
+.RS 4
+.PP
+\fIDescription:\fR
+12\-hour format of an hour without leading zeros
+.PP
+\fIExample returned values:\fR
+\fB1\fR through \fB12\fR
+.RE
+.PP
+\fBG\fR
+.RS 4
+.PP
+\fIDescription:\fR
+24\-hour format of an hour without leading zeros
+.PP
+\fIExample returned values:\fR
+\fB0\fR through \fB23\fR
+.RE
+.PP
+\fBh\fR
+.RS 4
+.PP
+\fIDescription:\fR
+12\-hour format of an hour with leading zeros
+.PP
+\fIExample returned values:\fR
+\fB01\fR through \fB12\fR
+.RE
+.PP
+\fBH\fR
+.RS 4
+.PP
+\fIDescription:\fR
+24\-hour format of an hour with leading zeros
+.PP
+\fIExample returned values:\fR
+\fB00\fR through \fB23\fR
+.RE
+.PP
+\fBi\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Minutes with leading zeros
+.PP
+\fIExample returned values:\fR
+\fB00\fR to \fB59\fR
+.RE
+.PP
+\fBs\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Seconds with leading zeros
+.PP
+\fIExample returned values:\fR
+\fB00\fR through \fB59\fR
+.RE
+.PP
+\fBu\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Microseconds. Note that \fBdate()\fR will always generate \fB000000\fR since it takes an \fBint\fR parameter, whereas \fBDateTimeInterface::format\fR does support microseconds if an object of type \fBDateTimeInterface\fR was created with microseconds.
+.PP
+\fIExample returned values:\fR
+Example: \fB654321\fR
+.RE
+.PP
+\fBv\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Milliseconds. Same note applies as for \fBu\fR.
+.PP
+\fIExample returned values:\fR
+Example: \fB654\fR
+.RE
+.PP
+\fBTimezone\fR
+.RS 4
+.PP
+\fIDescription:\fR
+\-\-\-
+.PP
+\fIExample returned values:\fR
+\-\-\-
+.RE
+.PP
+\fBe\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Timezone identifier
+.PP
+\fIExample returned values:\fR
+Examples: \fBUTC\fR, \fBGMT\fR, \fBAtlantic/Azores\fR
+.RE
+.PP
+\fBI (capital i)\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Whether or not the date is in daylight saving time
+.PP
+\fIExample returned values:\fR
+\fB1\fR if Daylight Saving Time, \fB0\fR otherwise.
+.RE
+.PP
+\fBO\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Difference to Greenwich time (GMT) without colon between hours and minutes
+.PP
+\fIExample returned values:\fR
+Example: \fB+0200\fR
+.RE
+.PP
+\fBP\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Difference to Greenwich time (GMT) with colon between hours and minutes
+.PP
+\fIExample returned values:\fR
+Example: \fB+02:00\fR
+.RE
+.PP
+\fBp\fR
+.RS 4
+.PP
+\fIDescription:\fR
+The same as \fBP\fR, but returns \fBZ\fR instead of \fB+00:00\fR (available as of PHP 8.0.0)
+.PP
+\fIExample returned values:\fR
+Examples: \fBZ\fR or \fB+02:00\fR
+.RE
+.PP
+\fBT\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Timezone abbreviation, if known; otherwise the GMT offset.
+.PP
+\fIExample returned values:\fR
+Examples: \fBEST\fR, \fBMDT\fR, \fB+05\fR
+.RE
+.PP
+\fBZ\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Timezone offset in seconds. The offset for timezones west of UTC is always negative, and for those east of UTC is always positive.
+.PP
+\fIExample returned values:\fR
+\fB\-43200\fR through \fB50400\fR
+.RE
+.PP
+\fBFull Date/Time\fR
+.RS 4
+.PP
+\fIDescription:\fR
+\-\-\-
+.PP
+\fIExample returned values:\fR
+\-\-\-
+.RE
+.PP
+\fBc\fR
+.RS 4
+.PP
+\fIDescription:\fR
+ISO 8601 date. Only compatible with the non\-expanded format (up to year 9999). Later dates will result in an invalid string. For later dates and expanded format, see \fBx\fR and \fBX\fR.
+.PP
+\fIExample returned values:\fR
+2004\-02\-12T15:19:21+00:00
+.RE
+.PP
+\fBr\fR
+.RS 4
+.PP
+\fIDescription:\fR
+RFC 2822/RFC 5322 formatted date
+.PP
+\fIExample returned values:\fR
+Example: \fBThu, 21 Dec 2000 16:01:07 +0200\fR
+.RE
+.PP
+\fBU\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Seconds since the Unix Epoch (January 1 1970 00:00:00 GMT)
+.PP
+\fIExample returned values:\fR
+See also \fBtime()\fR
+.RE
+.PP
+Unrecognized characters in the format string will be printed as\-is. The \fBZ\fR format will always return \fB0\fR when using \fBgmdate()\fR.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Since this function only accepts \fBint\fR timestamps the \fBu\fR format character is only useful when using the \fBdate_format()\fR function with user based timestamps created with \fBdate_create()\fR.
+.RE
+.RE
+.SH RETURN VALUES
+Returns the formatted date string on success.
+.SH CHANGELOG
+8.2.0
+.RS 4
+.PP
+The format characters \fBX\fR and \fBx\fR have been added.
+.RE
+.PP
+8.0.0
+.RS 4
+.PP
+The format character \fBp\fR has been added.
+.RE
+.SH EXAMPLES
+\fBDateTimeInterface::format() example\fR
+.PP
+Object\-oriented style
+.PP
+.RS 4
+.nf
+<?php
+$date = new DateTimeImmutable('2000\-01\-01');
+echo $date\->format('Y\-m\-d H:i:s');
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+2000\-01\-01 00:00:00
+.fi
+.RE
+.PP
+Procedural style
+.PP
+.RS 4
+.nf
+<?php
+$date = date_create('2000\-01\-01');
+echo date_format($date, 'Y\-m\-d H:i:s');
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+2000\-01\-01 00:00:00
+.fi
+.RE
+.PP
+\fBMore examples\fR
+.PP
+.RS 4
+.nf
+<?php
+// set the default timezone to use.
+date_default_timezone_set('UTC');
+
+// now
+$date = new DateTimeImmutable();
+
+// Prints something like: Wednesday
+echo $date\->format('l'), "\en";
+
+// Prints something like: Wednesday 19th of October 2022 08:40:48 AM
+echo $date\->format('l jS \eo\ef F Y h:i:s A'), "\en";
+
+/* use the constants in the format parameter */
+// prints something like: Wed, 19 Oct 2022 08:40:48 +0000
+echo $date\->format(DateTimeInterface::RFC2822), "\en";
+?>
+.fi
+.RE
+.PP
+You can prevent a recognized character in the format string from being expanded by escaping it with a preceding backslash. If the character with a backslash is already a special sequence, you may need to also escape the backslash.
+.PP
+\fBEscaping characters while formatting\fR
+.PP
+.RS 4
+.nf
+<?php
+$date = new DateTimeImmutable();
+
+// prints something like: Wednesday the 19th
+echo $date\->format('l \et\eh\ee jS');
+?>
+.fi
+.RE
+.PP
+To format dates in other languages, \fBIntlDateFormatter::format\fR can be used instead of \fBDateTimeInterface::format\fR.
+.SH NOTES
+This method does not use locales. All output is in English.
+.SH SEE ALSO
+.IP \(bu 4
+\fBIntlDateFormatter::format\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

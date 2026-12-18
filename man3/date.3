@@ -1,0 +1,141 @@
+.TH "DATE" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+date \- Format a Unix timestamp
+.SH SYNOPSIS
+\fBdate\fR(string \fI$format\fR, ?int \fI$timestamp\fR = null): string
+.SH DESCRIPTION
+Returns a string formatted according to the given format string using the given integer \fI$timestamp\fR (Unix timestamp) or the current time if no timestamp is given. In other words, \fI$timestamp\fR is optional and defaults to the value of \fBtime()\fR.
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+Unix timestamps do not handle timezones. Use the \fBDateTimeImmutable\fR class, and its \fBDateTimeInterface::format\fR formatting method to format date/time information with a timezone attached.
+.RE
+.SH PARAMETERS
+\fI$format\fR
+.RS 4
+.PP
+Format accepted by \fBDateTimeInterface::format\fR.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+\fBdate()\fR will always generate \fB000000\fR as microseconds since it takes an \fBint\fR parameter, whereas \fBDateTimeInterface::format\fR does support microseconds if an object of type \fBDateTimeInterface\fR was created with microseconds.
+.RE
+.RE
+.PP
+\fI$timestamp\fR
+.RS 4
+.PP
+The optional \fI$timestamp\fR parameter is an \fBint\fR Unix timestamp that defaults to the current local time if \fI$timestamp\fR is omitted or \fBnull\fR. In other words, it defaults to the value of \fBtime()\fR.
+.RE
+.SH RETURN VALUES
+Returns a formatted date string.
+.SH ERRORS/EXCEPTIONS
+Every call to a date/time function will generate an \fBE_WARNING\fR if the time zone is not valid. See also \fBdate_default_timezone_set()\fR
+.SH CHANGELOG
+8.0.0
+.RS 4
+.PP
+\fI$timestamp\fR is nullable now.
+.RE
+.SH EXAMPLES
+\fBdate() examples\fR
+.PP
+.RS 4
+.nf
+<?php
+// set the default timezone to use.
+date_default_timezone_set('UTC');
+
+
+// Prints something like: Monday
+echo date("l") . "\en";
+
+// Prints something like: Monday 8th of August 2005 03:12:46 PM
+echo date('l jS \eof F Y h:i:s A') . "\en";
+
+// Prints: July 1, 2000 is on a Saturday
+echo "July 1, 2000 is on a " . date("l", mktime(0, 0, 0, 7, 1, 2000)) . "\en";
+
+/* use the constants in the format parameter */
+// prints something like: Wed, 25 Sep 2013 15:28:57 \-0700
+echo date(DATE_RFC2822) . "\en";
+
+// prints something like: 2000\-07\-01T00:00:00+00:00
+echo date(DATE_ATOM, mktime(0, 0, 0, 7, 1, 2000));
+.fi
+.RE
+.PP
+You can prevent a recognized character in the format string from being expanded by escaping it with a preceding backslash. If the character with a backslash is already a special sequence, you may need to also escape the backslash.
+.PP
+\fBEscaping characters in date()\fR
+.PP
+.RS 4
+.nf
+<?php
+// prints something like: Wednesday the 15th
+echo date('l \et\eh\ee jS');
+.fi
+.RE
+.PP
+Some examples of \fBdate()\fR formatting. Note that you should escape any other characters, as any which currently have a special meaning will produce undesirable results, and other characters may be assigned meaning in future PHP versions. When escaping, be sure to use single quotes to prevent characters like \en from becoming newlines.
+.PP
+\fBdate() Formatting\fR
+.PP
+.RS 4
+.nf
+<?php
+// Assuming today is March 10th, 2001, 5:16:18 pm, and that we are in the
+// Mountain Standard Time (MST) Time Zone
+date_default_timezone_set("America/Phoenix");
+
+echo date("F j, Y, g:i a") . "\en";                 // March 10, 2001, 5:16 pm
+echo date("m.d.y") . "\en";                         // 03.10.01
+echo date("j, n, Y") . "\en";                       // 10, 3, 2001
+echo date("Ymd") . "\en";                           // 20010310
+echo date('h\-i\-s, j\-m\-y, it is w Day') . "\en";     // 05\-16\-18, 10\-03\-01, 1631 1618 6 Satpm01
+echo date('\ei\et \ei\es \et\eh\ee jS \ed\ea\ey.') . "\en";   // it is the 10th day.
+echo date("D M j G:i:s T Y") . "\en";               // Sat Mar 10 17:16:18 MST 2001
+echo date('H:m:s \em \ei\es\e \em\eo\en\et\eh') . "\en";     // 17:03:18 m is month
+echo date("H:i:s") . "\en";                         // 17:16:18
+echo date("Y\-m\-d H:i:s") . "\en";                   // 2001\-03\-10 17:16:18 (the MySQL DATETIME format)
+.fi
+.RE
+.PP
+To format dates in other languages, \fBIntlDateFormatter::format\fR can be used instead of \fBdate()\fR.
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+To generate a timestamp from a string representation of the date, you may be able to use \fBstrtotime()\fR. Additionally, some databases have functions to convert their date formats into timestamps (such as MySQL's UNIX_TIMESTAMP function).
+.RE
+.PP
+\fBTip:\fR
+.RS 4
+.PP
+Timestamp of the start of the request is available in \fI$_SERVER['REQUEST_TIME']\fR.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBDateTimeImmutable::__construct\fR
+.IP \(bu 4
+\fBDateTimeInterface::format\fR
+.IP \(bu 4
+\fBgmdate()\fR
+.IP \(bu 4
+\fBidate()\fR
+.IP \(bu 4
+\fBgetdate()\fR
+.IP \(bu 4
+\fBgetlastmod()\fR
+.IP \(bu 4
+\fBmktime()\fR
+.IP \(bu 4
+\fBIntlDateFormatter::format\fR
+.IP \(bu 4
+\fBtime()\fR
+.IP \(bu 4
+Predefined DateTime Constants
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

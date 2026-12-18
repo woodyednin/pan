@@ -1,0 +1,98 @@
+.TH "CRYPT" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+crypt \- One\-way string hashing
+.SH SYNOPSIS
+\fBcrypt\fR(#[\eSensitiveParameter] string \fI$string\fR, string \fI$salt\fR): string
+.SH DESCRIPTION
+\fBcrypt()\fR will return a hashed string using the standard Unix DES\-based algorithm or alternative algorithms. \fBpassword_verify()\fR is compatible with \fBcrypt()\fR. Therefore, password hashes created by \fBcrypt()\fR can be used with \fBpassword_verify()\fR.
+.PP
+Prior to PHP 8.0.0, the \fI$salt\fR parameter was optional. However, \fBcrypt()\fR creates a weak hash without the \fI$salt\fR, and raises an \fBE_NOTICE\fR error without it. Make sure to specify a strong enough salt for better security.
+.PP
+\fBpassword_hash()\fR uses a strong hash, generates a strong salt, and applies proper rounds automatically. \fBpassword_hash()\fR is a simple \fBcrypt()\fR wrapper and compatible with existing password hashes. Use of \fBpassword_hash()\fR is encouraged.
+.PP
+The hash type is triggered by the salt argument. If no salt is provided, PHP will auto\-generate either a standard two character (DES) or a twelve character (MD5) salt, depending on the availability of MD5 crypt(). PHP sets a constant named \fBCRYPT_SALT_LENGTH\fR which indicates the longest valid salt allowed by the available hashes.
+.PP
+The standard DES\-based \fBcrypt()\fR returns the salt as the first two characters of the output. It also only uses the first eight characters of \fI$string\fR, so longer strings that start with the same eight characters will generate the same result (when the same salt is used).
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+None of the algorithms listed below are suitable for hashing new passwords. \fBCRYPT_STD_DES\fR, \fBCRYPT_EXT_DES\fR and \fBCRYPT_MD5\fR are far too fast to resist offline cracking; md5crypt was declared end of life for that reason (CVE\-2012\-3287). The runtime of \fBCRYPT_SHA256\fR and \fBCRYPT_SHA512\fR grows with the square of the length of \fI$string\fR, so unbounded input can be used to exhaust CPU (CVE\-2016\-20013). Use \fBpassword_hash()\fR instead, which selects a suitable algorithm and cost automatically.
+.RE
+.PP
+The following hash types are supported:
+.IP \(bu 4
+\fBCRYPT_STD_DES\fR \- Standard DES\-based hash with a two character salt from the alphabet "./0\-9A\-Za\-z". Using invalid characters in the salt will cause crypt() to fail.
+.IP \(bu 4
+\fBCRYPT_EXT_DES\fR \- Extended DES\-based hash. The "salt" is a 9\-character string consisting of an underscore followed by 4 characters of iteration count and 4 characters of salt. Each of these 4\-character strings encode 24 bits, least significant character first. The values \fB0\fR to \fB63\fR are encoded as \fB./0\-9A\-Za\-z\fR. Using invalid characters in the salt will cause crypt() to fail.
+.IP \(bu 4
+\fBCRYPT_MD5\fR \- MD5 hashing with a twelve character salt starting with $1$
+.IP \(bu 4
+\fBCRYPT_BLOWFISH\fR \- Blowfish hashing with a salt as follows: "$2a$", "$2x$" or "$2y$", a two digit cost parameter, "$", and 22 characters from the alphabet "./0\-9A\-Za\-z". Using characters outside of this range in the salt will cause crypt() to return a zero\-length string. The two digit cost parameter is the base\-2 logarithm of the iteration count for the underlying Blowfish\-based hashing algorithm and must be in range 04\-31, values outside this range will cause crypt() to fail. "$2x$" hashes are potentially weak; "$2a$" hashes are compatible and mitigate this weakness. For new hashes, "$2y$" should be used.
+.IP \(bu 4
+\fBCRYPT_SHA256\fR \- SHA\-256 hash with a sixteen character salt prefixed with $5$. If the salt string starts with 'rounds=<N>$', the numeric value of N is used to indicate how many times the hashing loop should be executed, much like the cost parameter on Blowfish. The default number of rounds is 5000, there is a minimum of 1000 and a maximum of 999,999,999. Any selection of N outside this range will be truncated to the nearest limit.
+.IP \(bu 4
+\fBCRYPT_SHA512\fR \- SHA\-512 hash with a sixteen character salt prefixed with $6$. If the salt string starts with 'rounds=<N>$', the numeric value of N is used to indicate how many times the hashing loop should be executed, much like the cost parameter on Blowfish. The default number of rounds is 5000, there is a minimum of 1000 and a maximum of 999,999,999. Any selection of N outside this range will be truncated to the nearest limit.
+.SH PARAMETERS
+\fI$string\fR
+.RS 4
+.PP
+The string to be hashed.
+.PP
+\fBCaution:\fR
+.RS 4
+.PP
+Using the \fBCRYPT_BLOWFISH\fR algorithm, will result in the \fI$string\fR parameter being truncated to a maximum length of 72 bytes.
+.RE
+.RE
+.PP
+\fI$salt\fR
+.RS 4
+.PP
+A salt string to base the hashing on. If not provided, the behaviour is defined by the algorithm implementation and can lead to unexpected results.
+.RE
+.SH RETURN VALUES
+Returns the hashed string or a string that is shorter than 13 characters and is guaranteed to differ from the salt on failure.
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+When validating passwords, a string comparison function that isn't vulnerable to timing attacks should be used to compare the output of \fBcrypt()\fR to the previously known hash. PHP provides \fBhash_equals()\fR for this purpose.
+.RE
+.SH CHANGELOG
+8.0.0
+.RS 4
+.PP
+The \fI$salt\fR is no longer optional.
+.RE
+.SH EXAMPLES
+\fBcrypt() examples\fR
+.PP
+.RS 4
+.nf
+<?php
+$user_input = 'rasmuslerdorf';
+$hashed_password = '$6$rounds=1000000$NJy4rIPjpOaU$0ACEYGg/aKCY3v8O8AfyiO7CTfZQ8/W231Qfh2tRLmfdvFD6XfHk12u6hMr9cYIA4hnpjLNSTRtUwYr9km9Ij/';
+
+// Validate an existing crypt() hash in a way that is compatible with non\-PHP software.
+if (hash_equals($hashed_password, crypt($user_input, $hashed_password))) {
+   echo "Password verified!";
+}
+?>
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+There is no decrypt function, since \fBcrypt()\fR uses a one\-way algorithm.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBhash_equals()\fR
+.IP \(bu 4
+\fBpassword_hash()\fR
+.IP \(bu 4
+The Unix man page for your crypt function for more information
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

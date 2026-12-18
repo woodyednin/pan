@@ -1,0 +1,261 @@
+.TH "PDOSTATEMENT::FETCH" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+PDOStatement::fetch \- Fetches the next row from a result set
+.SH SYNOPSIS
+public \fBPDOStatement::fetch\fR(int \fI$mode\fR = PDO::FETCH_DEFAULT, int \fI$cursorOrientation\fR = PDO::FETCH_ORI_NEXT, int \fI$cursorOffset\fR = 0): mixed
+.SH DESCRIPTION
+Fetches a row from a result set associated with a \fBPDOStatement\fR instance. The \fI$mode\fR parameter determines how PDO returns the row.
+.SH PARAMETERS
+\fI$mode\fR
+.RS 4
+.PP
+Controls how the next row will be returned to the caller. This value must be one of the \fBPDO::FETCH_\fI*\fR\fR constants, defaulting to value of \fBPDO::ATTR_DEFAULT_FETCH_MODE\fR (which defaults to \fBPDO::FETCH_BOTH\fR).
+.IP \(bu 4
+\fBPDO::FETCH_ASSOC\fR: returns an array indexed by column name as returned in the result set.
+.IP \(bu 4
+\fBPDO::FETCH_NAMED\fR: returns an array with the same form as \fBPDO::FETCH_ASSOC\fR, except that if there are multiple columns with the same name, the value referred to by that key will be an array of all the values in the row that had that column name.
+.IP \(bu 4
+\fBPDO::FETCH_NUM\fR: returns an array indexed by column number as returned in the result set, starting at column 0.
+.IP \(bu 4
+\fBPDO::FETCH_BOTH\fR: returns an array indexed by both column name and 0\-indexed column number as returned in the result set. This is effectively a combination of \fBPDO::FETCH_NUM\fR and \fBPDO::FETCH_ASSOC\fR.
+.IP \(bu 4
+\fBPDO::FETCH_BOUND\fR: returns \fBtrue\fR and assigns the values of the columns in the result set to the PHP variables to which they were bound with the \fBPDOStatement::bindColumn\fR method.
+.IP \(bu 4
+\fBPDO::FETCH_OBJ\fR: returns an instance of \fBstdClass\fR with property names that correspond to the column names returned in the result set.
+.IP \(bu 4
+\fBPDO::FETCH_CLASS\fR: returns a new instance of the requested class. Unless the class was set with \fBPDOStatement::setFetchMode\fR, this mode must be combined with \fBPDO::FETCH_CLASSTYPE\fR, in which case the class to instantiate is determined by the value of the first column.
+.IP "" 4
+By default, the object is initialized by mapping the columns of the result set to properties in the class. This occurs \fIprior\fR to calling the constructor, allowing properties to be populated regardless of their visibility or whether they are marked as \fBreadonly\fR, as long as the constructor does not initialize them itself. If a property does not exist in the class, the magic __set() method will be invoked if it exists; otherwise, a dynamic public property will be created.
+.IP "" 4
+It is possible to change this behaviour by using the \fBPDO::FETCH_PROPS_LATE\fR flag to call the constructor \fIbefore\fR the properties are populated.
+.IP "" 4
+\fBCaution:\fR
+.RS 4
+.IP "" 4
+The column values are \fInot\fR passed as arguments to the constructor, regardless of whether \fBPDO::FETCH_PROPS_LATE\fR is used. Only arguments given to \fBPDOStatement::setFetchMode\fR are passed.
+.RE
+.IP \(bu 4
+\fBPDO::FETCH_INTO\fR: updates an existing instance of the requested class, mapping the columns of the result set to named properties in the class.
+.IP \(bu 4
+\fBPDO::FETCH_LAZY\fR: combines \fBPDO::FETCH_BOTH\fR and \fBPDO::FETCH_OBJ\fR, and returns a \fBPDORow\fR object which creates the object property names as they are accessed.
+.RE
+.PP
+\fI$cursorOrientation\fR
+.RS 4
+.PP
+For a \fBPDOStatement\fR object representing a scrollable cursor, this value determines which row will be returned to the caller. This value must be one of the \fBPDO::FETCH_ORI_\fI*\fR\fR constants, defaulting to \fBPDO::FETCH_ORI_NEXT\fR. To request a scrollable cursor for the \fBPDOStatement\fR object, the \fBPDO::ATTR_CURSOR\fR attribute must be set to \fBPDO::CURSOR_SCROLL\fR when the SQL statement is prepared with \fBPDO::prepare\fR.
+.RE
+.PP
+\fI$cursorOffset\fR
+.RS 4
+.PP
+If the value of the \fI$cursorOrientation\fR parameter is \fBPDO::FETCH_ORI_ABS\fR, this value specifies the absolute number of the row in the result set that shall be fetched.
+.PP
+If the value of the \fI$cursorOrientation\fR parameter is \fBPDO::FETCH_ORI_REL\fR, this value specifies the row to fetch relative to the cursor position before \fBPDOStatement::fetch\fR was called.
+.RE
+.SH RETURN VALUES
+The return value of this function on success depends on the fetch type. In all cases, \fBfalse\fR is returned on failure or if there are no more rows.
+.SH ERRORS/EXCEPTIONS
+Emits an error with level \fBE_WARNING\fR if the attribute \fBPDO::ATTR_ERRMODE\fR is set to \fBPDO::ERRMODE_WARNING\fR.
+.PP
+Throws a \fBPDOException\fR if the attribute \fBPDO::ATTR_ERRMODE\fR is set to \fBPDO::ERRMODE_EXCEPTION\fR.
+.SH EXAMPLES
+\fBFetching rows using different fetch styles\fR
+.PP
+.RS 4
+.nf
+<?php
+$db = new PDO('sqlite::memory:');
+$db\->exec("CREATE TABLE fruit (name VARCHAR(100), colour VARCHAR(100))");
+$db\->exec("INSERT INTO fruit (name, colour) VALUES
+                             ('apple', 'red'),
+                             ('banana', 'yellow'),
+                             ('orange', 'orange'),
+                             ('kiwi', 'green')");
+$sth = $db\->prepare("SELECT name, colour FROM fruit");
+$sth\->execute();
+
+/* Exercise PDOStatement::fetch styles */
+echo "PDO::FETCH_ASSOC: ";
+echo "Return next row as an array indexed by column name\en";
+$result = $sth\->fetch(PDO::FETCH_ASSOC);
+var_dump($result);
+echo "\en";
+
+echo "PDO::FETCH_BOTH: ";
+echo "Return next row as an array indexed by both column name and number\en";
+$result = $sth\->fetch(PDO::FETCH_BOTH);
+var_dump($result);
+echo "\en";
+
+echo "PDO::FETCH_LAZY: ";
+echo "Return next row as a PDORow object with column names as properties\en";
+$result = $sth\->fetch(PDO::FETCH_LAZY);
+var_dump($result);
+echo "\en";
+
+echo "PDO::FETCH_OBJ: ";
+echo "Return next row as an stdClass object with column names as properties\en";
+$result = $sth\->fetch(PDO::FETCH_OBJ);
+var_dump($result);
+echo "\en";
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+PDO::FETCH_ASSOC: Return next row as an array indexed by column name
+array(2) {
+  ["name"]=>
+  string(5) "apple"
+  ["colour"]=>
+  string(3) "red"
+}
+
+PDO::FETCH_BOTH: Return next row as an array indexed by both column name and number
+array(4) {
+  ["name"]=>
+  string(6) "banana"
+  [0]=>
+  string(6) "banana"
+  ["colour"]=>
+  string(6) "yellow"
+  [1]=>
+  string(6) "yellow"
+}
+
+PDO::FETCH_LAZY: Return next row as a PDORow object with column names as properties
+object(PDORow)#3 (3) {
+  ["queryString"]=>
+  string(30) "SELECT name, colour FROM fruit"
+  ["name"]=>
+  string(6) "orange"
+  ["colour"]=>
+  string(6) "orange"
+}
+
+PDO::FETCH_OBJ: Return next row as an stdClass object with column names as properties
+object(stdClass)#4 (2) {
+  ["name"]=>
+  string(4) "kiwi"
+  ["colour"]=>
+  string(5) "green"
+}
+.fi
+.RE
+.PP
+\fBFetching rows with a scrollable cursor\fR
+.PP
+.RS 4
+.nf
+<?php
+function readDataForwards($dbh) {
+    $sql = 'SELECT hand, won, bet FROM mynumbers ORDER BY BET';
+    $stmt = $dbh\->prepare($sql, array(PDO::ATTR_CURSOR => PDO::CURSOR_SCROLL));
+    $stmt\->execute();
+    while ($row = $stmt\->fetch(PDO::FETCH_NUM, PDO::FETCH_ORI_NEXT)) {
+        $data = $row[0] . "\et" . $row[1] . "\et" . $row[2] . "\en";
+        print $data;
+    }
+}
+function readDataBackwards($dbh) {
+    $sql = 'SELECT hand, won, bet FROM mynumbers ORDER BY bet';
+    $stmt = $dbh\->prepare($sql, array(PDO::ATTR_CURSOR => PDO::CURSOR_SCROLL));
+    $stmt\->execute();
+    $row = $stmt\->fetch(PDO::FETCH_NUM, PDO::FETCH_ORI_LAST);
+    do {
+        $data = $row[0] . "\et" . $row[1] . "\et" . $row[2] . "\en";
+        print $data;
+    } while ($row = $stmt\->fetch(PDO::FETCH_NUM, PDO::FETCH_ORI_PRIOR));
+}
+
+print "Reading forwards:\en";
+readDataForwards($conn);
+
+print "Reading backwards:\en";
+readDataBackwards($conn);
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+Reading forwards:
+21    10    5
+16    0     5
+19    20    10
+
+Reading backwards:
+19    20    10
+16    0     5
+21    10    5
+.fi
+.RE
+.PP
+\fBConstruction order\fR
+.PP
+When objects are fetched via \fBPDO::FETCH_CLASS\fR, the object properties are assigned first, and then the constructor of the class is invoked. However, when \fBPDO::FETCH_PROPS_LATE\fR is also given, this order is reversed, i.e. first the constructor is called, and afterwards the properties are assigned.
+.PP
+.RS 4
+.nf
+<?php
+class Person
+{
+    private $name;
+
+    public function __construct()
+    {
+        $this\->tell();
+    }
+
+    public function tell()
+    {
+        if (isset($this\->name)) {
+            echo "I am {$this\->name}.\en";
+        } else {
+            echo "I don't have a name yet.\en";
+        }
+    }
+}
+
+$sth = $dbh\->query("SELECT * FROM people");
+$sth\->setFetchMode(PDO::FETCH_CLASS, 'Person');
+$person = $sth\->fetch();
+$person\->tell();
+$sth\->setFetchMode(PDO::FETCH_CLASS|PDO::FETCH_PROPS_LATE, 'Person');
+$person = $sth\->fetch();
+$person\->tell();
+?>
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+.RS 4
+.nf
+I am Alice.
+I am Alice.
+I don't have a name yet.
+I am Bob.
+.fi
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBPDO::prepare\fR
+.IP \(bu 4
+\fBPDOStatement::execute\fR
+.IP \(bu 4
+\fBPDOStatement::fetchAll\fR
+.IP \(bu 4
+\fBPDOStatement::fetchColumn\fR
+.IP \(bu 4
+\fBPDOStatement::fetchObject\fR
+.IP \(bu 4
+\fBPDOStatement::setFetchMode\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

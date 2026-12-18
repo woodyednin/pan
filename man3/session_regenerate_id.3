@@ -1,0 +1,145 @@
+.TH "SESSION_REGENERATE_ID" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+session_regenerate_id \- Update the current session id with a newly generated one
+.SH SYNOPSIS
+\fBsession_regenerate_id\fR(bool \fI$delete_old_session\fR = false): bool
+.SH DESCRIPTION
+\fBsession_regenerate_id()\fR will replace the current session id with a new one, and keep the current session information.
+.PP
+When session.use_trans_sid is enabled, output must be started after \fBsession_regenerate_id()\fR call. Otherwise, old session ID is used.
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+Currently, session_regenerate_id does not handle an unstable network well, e.g. Mobile and WiFi network. Therefore, you may experience a lost session by calling session_regenerate_id.
+.PP
+You should not destroy old session data immediately, but should use destroy time\-stamp and control access to old session ID. Otherwise, concurrent access to page may result in inconsistent state, or you may have lost session, or it may cause client (browser) side race condition and may create many session ID needlessly. Immediate session data deletion disables session hijack attack detection and prevention also.
+.RE
+.SH PARAMETERS
+\fI$delete_old_session\fR
+.RS 4
+.PP
+Whether to delete the old associated session file or not. You should not delete old session if you need to avoid races caused by deletion or detect/avoid session hijack attacks.
+.RE
+.SH RETURN VALUES
+Returns \fBtrue\fR on success or \fBfalse\fR on failure.
+.PP
+Returns \fBfalse\fR if there is no active session, if headers have already been sent, if the old session data cannot be destroyed or written, if the save handler closed the session, or if the new session cookie cannot be sent.
+.SH ERRORS/EXCEPTIONS
+Throws an \fBError\fR if the save handler fails to open the new session, to create a new session ID, or to read the new session data.
+.SH EXAMPLES
+\fBA session_regenerate_id() example\fR
+.PP
+.RS 4
+.nf
+<?php
+// NOTE: This code is not fully working code, but an example!
+
+session_start();
+
+// Check destroyed time\-stamp
+if (isset($_SESSION['destroyed'])
+    && $_SESSION['destroyed'] < time() \- 300) {
+    // Should not happen usually. This could be attack or due to unstable network.
+    // Remove all authentication status of this users session.
+    remove_all_authentication_flag_from_active_sessions($_SESSION['userid']);
+    throw(new DestroyedSessionAccessException);
+}
+
+$old_sessionid = session_id();
+
+// Set destroyed timestamp
+$_SESSION['destroyed'] = time(); // session_regenerate_id() saves old session data
+
+// Simply calling session_regenerate_id() may result in lost session, etc.
+// See next example.
+session_regenerate_id();
+
+// New session does not need destroyed timestamp
+unset($_SESSION['destroyed']);
+
+$new_sessionid = session_id();
+
+echo "Old Session: $old_sessionid<br />";
+echo "New Session: $new_sessionid<br />";
+
+print_r($_SESSION);
+?>
+.fi
+.RE
+.PP
+Current session module does not handle unstable network well. You should manage session ID to avoid lost session by session_regenerate_id.
+.PP
+\fBAvoiding lost session by session_regenerate_id()\fR
+.PP
+.RS 4
+.nf
+<?php
+// NOTE: This code is not fully working code, but an example!
+// my_session_start() and my_session_regenerate_id() avoid lost sessions by
+// unstable network. In addition, this code may prevent exploiting stolen
+// session by attackers.
+
+function my_session_start() {
+    session_start();
+    if (isset($_SESSION['destroyed'])) {
+       if ($_SESSION['destroyed'] < time()\-300) {
+           // Should not happen usually. This could be attack or due to unstable network.
+           // Remove all authentication status of this users session.
+           remove_all_authentication_flag_from_active_sessions($_SESSION['userid']);
+           throw(new DestroyedSessionAccessException);
+       }
+       if (isset($_SESSION['new_session_id'])) {
+           // Not fully expired yet. Could be lost cookie by unstable network.
+           // Try again to set proper session ID cookie.
+           // NOTE: Do not try to set session ID again if you would like to remove
+           // authentication flag.
+           session_write_close();
+           session_id($_SESSION['new_session_id']);
+           // New session ID should exist
+           session_start();
+           return;
+       }
+   }
+}
+
+function my_session_regenerate_id() {
+    // New session ID is required to set proper session ID
+    // when session ID is not set due to unstable network.
+    $new_session_id = session_create_id();
+    $_SESSION['new_session_id'] = $new_session_id;
+    
+    // Set destroy timestamp
+    $_SESSION['destroyed'] = time();
+    
+    // Write and close current session;
+    session_write_close();
+
+    // Start session with new session ID
+    session_id($new_session_id);
+    ini_set('session.use_strict_mode', 0);
+    session_start();
+    ini_set('session.use_strict_mode', 1);
+    
+    // New session does not need them
+    unset($_SESSION['destroyed']);
+    unset($_SESSION['new_session_id']);
+}
+?>
+.fi
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBsession_id()\fR
+.IP \(bu 4
+\fBsession_create_id()\fR
+.IP \(bu 4
+\fBsession_start()\fR
+.IP \(bu 4
+\fBsession_destroy()\fR
+.IP \(bu 4
+\fBsession_reset()\fR
+.IP \(bu 4
+\fBsession_name()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

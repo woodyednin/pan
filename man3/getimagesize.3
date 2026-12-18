@@ -1,0 +1,211 @@
+.TH "GETIMAGESIZE" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+getimagesize \- Get the size of an image
+.SH SYNOPSIS
+\fBgetimagesize\fR(string \fI$filename\fR, array \fI&$image_info\fR = null): array|false
+.SH DESCRIPTION
+The \fBgetimagesize()\fR function will determine the size of any supported given image file and return the dimensions along with the file type and a \fBheight/width\fR text string to be used inside a normal HTML \fBIMG\fR tag and the correspondent HTTP content type.
+.PP
+\fBgetimagesize()\fR can also return some more information in \fI$image_info\fR parameter.
+.PP
+\fBCaution:\fR
+.RS 4
+.PP
+This function expects \fI$filename\fR to be a valid image file. If a non\-image file is supplied, it may be incorrectly detected as an image and the function will return successfully, but the array may contain nonsensical values.
+.PP
+Do not use \fBgetimagesize()\fR to check that a given file is a valid image. Use a purpose\-built solution such as the Fileinfo extension instead.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Note that JPC and JP2 are capable of having components with different bit depths. In this case, the value for "bits" is the highest bit depth encountered. Also, JP2 files may contain \fBmultiple JPEG 2000 codestreams\fR. In this case, \fBgetimagesize()\fR returns the values for the first codestream it encounters in the root of the file.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+SVG images are only recognized if the libxml extension is loaded. The root \fBsvg\fR element must have \fBwidth\fR and \fBheight\fR attributes, each an integer optionally followed by a unit, such as \fB5cm\fR. Otherwise, \fBfalse\fR is returned.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+The information about icons are retrieved from the icon with the highest bitrate.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+GIF images consist of one or more frames, where each frame may only occupy part of the image. The size of the image which is reported by \fBgetimagesize()\fR is the overall size (read from the logical screen descriptor).
+.RE
+.SH PARAMETERS
+\fI$filename\fR
+.RS 4
+.PP
+This parameter specifies the file you wish to retrieve information about. It can reference a local file or (configuration permitting) a remote file using one of the supported streams.
+.RE
+.PP
+\fI$image_info\fR
+.RS 4
+.PP
+This optional parameter allows you to extract some extended information from the image file. Currently, this will return the different JPG APP markers as an associative array. Some programs use these APP markers to embed text information in images. A very common one is to embed IPTC information in the APP13 marker. You can use the \fBiptcparse()\fR function to parse the binary APP13 marker into something readable.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+The \fI$image_info\fR only supports JFIF files.
+.RE
+.RE
+.SH RETURN VALUES
+Returns an array with up to 9 elements. Not all image types will include the \fBchannels\fR and \fBbits\fR elements.
+.PP
+Index 0 and 1 contains respectively the width and the height of the image.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Some formats may contain no image or may contain multiple images. In these cases, \fBgetimagesize()\fR might not be able to properly determine the image size. \fBgetimagesize()\fR will return zero for width and height in these cases.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+\fBgetimagesize()\fR is agnostic of any image metadata. If e.g. the Exif \fBOrientation\fR flag is set to a value which rotates the image by 90 or 270 degrees, index 0 and 1 are swapped, i.e. the contain the height and width, respectively.
+.RE
+.PP
+Index 2 is one of the \fBIMAGETYPE_\fI*\fR\fR constants indicating the type of the image.
+.PP
+Index 3 is a text string with the correct \fBheight="yyy" width="xxx"\fR string that can be used directly in an IMG tag. It is omitted if the width or the height is not expressed in pixels.
+.PP
+\fBmime\fR is the corresponding MIME type of the image. This information can be used to deliver images with the correct HTTP \fBContent\-type\fR header:
+.PP
+\fBgetimagesize() and MIME types\fR
+.PP
+.RS 4
+.nf
+<?php
+$size = getimagesize($filename);
+$fp = fopen($filename, "rb");
+if ($size && $fp) {
+    header("Content\-type: {$size['mime']}");
+    fpassthru($fp);
+    exit;
+} else {
+    // error
+}
+?>
+.fi
+.RE
+.PP
+\fBwidth_unit\fR and \fBheight_unit\fR are the units in which index 0 and 1 are expressed. They are \fB"px"\fR unless the image states otherwise, as SVG images can, and they may differ from each other.
+.PP
+\fBchannels\fR will be 3 for RGB pictures and 4 for CMYK pictures.
+.PP
+\fBbits\fR is the number of bits for each color.
+.PP
+For some image types, the presence of \fBchannels\fR and \fBbits\fR values can be a bit confusing. As an example, GIF always uses 3 channels per pixel, but the number of bits per pixel cannot be calculated for an animated GIF with a global color table.
+.PP
+On failure, \fBfalse\fR is returned.
+.SH ERRORS/EXCEPTIONS
+If accessing the \fI$filename\fR image is impossible \fBgetimagesize()\fR will generate an error of level \fBE_WARNING\fR. On read error, \fBgetimagesize()\fR will generate an error of level \fBE_NOTICE\fR.
+.PP
+As of PHP 8.0.0, a \fBValueError\fR is thrown if \fI$filename\fR is empty.
+.SH CHANGELOG
+8.5.0
+.RS 4
+.PP
+Added support for HEIF/HEIC images.
+.RE
+.PP
+8.5.0
+.RS 4
+.PP
+Added support for SVG images, if the libxml extension is loaded.
+.RE
+.PP
+8.5.0
+.RS 4
+.PP
+The returned array now contains the \fBwidth_unit\fR and \fBheight_unit\fR elements.
+.RE
+.PP
+8.2.0
+.RS 4
+.PP
+Now returns the actual image dimensions, bits and channels of AVIF images; previously, the dimensions were reported as \fB0x0\fR, and bits and channels were not reported at all.
+.RE
+.PP
+8.0.0
+.RS 4
+.PP
+A \fBValueError\fR is now thrown if \fI$filename\fR is empty; previously an \fBE_WARNING\fR was raised and the function returned \fBfalse\fR.
+.RE
+.PP
+7.1.0
+.RS 4
+.PP
+Added WebP support.
+.RE
+.SH EXAMPLES
+\fBgetimagesize() example\fR
+.PP
+.RS 4
+.nf
+<?php
+list($width, $height, $type, $attr) = getimagesize("img/flag.jpg");
+echo "<img src=\e"img/flag.jpg\e" $attr alt=\e"getimagesize() example\e" />";
+?>
+.fi
+.RE
+.PP
+\fBgetimagesize (URL)\fR
+.PP
+.RS 4
+.nf
+<?php
+$size = getimagesize("http://www.example.com/gifs/logo.gif");
+
+// if the file name has space in it, encode it properly
+$size = getimagesize("http://www.example.com/gifs/lo%20go.gif");
+
+?>
+.fi
+.RE
+.PP
+\fBgetimagesize() returning IPTC\fR
+.PP
+.RS 4
+.nf
+<?php
+$size = getimagesize("testimg.jpg", $info);
+if (isset($info["APP13"])) {
+    $iptc = iptcparse($info["APP13"]);
+    var_dump($iptc);
+}
+?>
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+This function does not require the GD image library.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBgetimagesizefromstring()\fR
+.IP \(bu 4
+\fBimage_type_to_mime_type()\fR
+.IP \(bu 4
+\fBexif_imagetype()\fR
+.IP \(bu 4
+\fBexif_read_data()\fR
+.IP \(bu 4
+\fBexif_thumbnail()\fR
+.IP \(bu 4
+\fBimagesx()\fR
+.IP \(bu 4
+\fBimagesy()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

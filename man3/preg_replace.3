@@ -1,0 +1,235 @@
+.TH "PREG_REPLACE" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+preg_replace \- Perform a regular expression search and replace
+.SH SYNOPSIS
+\fBpreg_replace\fR(string|array \fI$pattern\fR, string|array \fI$replacement\fR, string|array \fI$subject\fR, int \fI$limit\fR = \-1, int \fI&$count\fR = null): string|array|null
+.SH DESCRIPTION
+Searches \fI$subject\fR for matches to \fI$pattern\fR and replaces them with \fI$replacement\fR.
+.PP
+To match an exact string, rather than a pattern, consider using \fBstr_replace()\fR or \fBstr_ireplace()\fR instead of this function.
+.SH PARAMETERS
+\fI$pattern\fR
+.RS 4
+.PP
+The pattern to search for. It can be either a string or an array with strings.
+.PP
+Several PCRE modifiers are also available.
+.RE
+.PP
+\fI$replacement\fR
+.RS 4
+.PP
+The string or an array with strings to replace. If this parameter is a string and the \fI$pattern\fR parameter is an array, all patterns will be replaced by that string. If both \fI$pattern\fR and \fI$replacement\fR parameters are arrays, each \fI$pattern\fR will be replaced by the \fI$replacement\fR counterpart. If there are fewer elements in the \fI$replacement\fR array than in the \fI$pattern\fR array, any extra \fI$pattern\fRs will be replaced by an empty string.
+.PP
+\fI$replacement\fR may contain references of the form \fB\e\fIn\fR\fR or \fB$\fIn\fR\fR, with the latter form being the preferred one. Every such reference will be replaced by the text captured by the \fIn\fR'th parenthesized pattern. \fIn\fR can be from 0 to 99, and \fB\e0\fR or \fB$0\fR refers to the text matched by the whole pattern. Opening parentheses are counted from left to right (starting from 1) to obtain the number of the capturing subpattern. Note that backslashes in \fBstring\fR literals may require to be escaped.
+.PP
+When working with a replacement pattern where a backreference is immediately followed by another number (i.e.: placing a literal number immediately after a matched pattern), you cannot use the familiar \fB\e1\fR notation for your backreference. \fB\e11\fR, for example, would confuse \fBpreg_replace()\fR since it does not know whether you want the \fB\e1\fR backreference followed by a literal \fB1\fR, or the \fB\e11\fR backreference followed by nothing. In this case the solution is to use \fB${1}1\fR. This creates an isolated \fB$1\fR backreference, leaving the \fB1\fR as a literal.
+.RE
+.PP
+\fI$subject\fR
+.RS 4
+.PP
+The string or an array with strings to search and replace.
+.PP
+If \fI$subject\fR is an array, then the search and replace is performed on every entry of \fI$subject\fR, and the return value is an array as well.
+.PP
+If the \fI$subject\fR array is associative, keys will be preserved in the returned value.
+.RE
+.PP
+\fI$limit\fR
+.RS 4
+.PP
+The maximum possible replacements for each pattern in each \fI$subject\fR string. Defaults to \fB\-1\fR (no limit).
+.RE
+.PP
+\fI$count\fR
+.RS 4
+.PP
+If specified, this variable will be filled with the number of replacements done.
+.RE
+.SH RETURN VALUES
+\fBpreg_replace()\fR returns an array if the \fI$subject\fR parameter is an array, or a string otherwise.
+.PP
+If matches are found, the new \fI$subject\fR will be returned, otherwise \fI$subject\fR will be returned unchanged or \fBnull\fR if an error occurred.
+.SH ERRORS/EXCEPTIONS
+Using the "\ee" modifier is an error; an \fBE_WARNING\fR is emitted in this case.
+.PP
+If the regex pattern passed does not compile to a valid regex, an \fBE_WARNING\fR is emitted.
+.SH EXAMPLES
+\fBUsing backreferences followed by numeric literals\fR
+.PP
+.RS 4
+.nf
+<?php
+$string = 'April 15, 2003';
+$pattern = '/(\ew+) (\ed+), (\ed+)/i';
+$replacement = '${1}1,$3';
+echo preg_replace($pattern, $replacement, $string);
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+April1,2003
+.fi
+.RE
+.PP
+\fBUsing indexed arrays with preg_replace()\fR
+.PP
+.RS 4
+.nf
+<?php
+$string = 'The quick brown fox jumps over the lazy dog.';
+$patterns = array();
+$patterns[0] = '/quick/';
+$patterns[1] = '/brown/';
+$patterns[2] = '/fox/';
+$replacements = array();
+$replacements[2] = 'bear';
+$replacements[1] = 'black';
+$replacements[0] = 'slow';
+echo preg_replace($patterns, $replacements, $string);
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+The bear black slow jumps over the lazy dog.
+.fi
+.RE
+.PP
+By ksorting patterns and replacements, we should get what we wanted.
+.PP
+.RS 4
+.nf
+<?php
+$string = 'The quick brown fox jumps over the lazy dog.';
+$patterns = array();
+$patterns[0] = '/quick/';
+$patterns[1] = '/brown/';
+$patterns[2] = '/fox/';
+$replacements = array();
+$replacements[2] = 'bear';
+$replacements[1] = 'black';
+$replacements[0] = 'slow';
+ksort($patterns);
+ksort($replacements);
+echo preg_replace($patterns, $replacements, $string);
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+The slow black bear jumps over the lazy dog.
+.fi
+.RE
+.PP
+\fBReplacing several values\fR
+.PP
+.RS 4
+.nf
+<?php
+$patterns = array ('/(19|20)(\ed{2})\-(\ed{1,2})\-(\ed{1,2})/',
+                   '/^\es*{(\ew+)}\es*=/');
+$replace = array ('\e3/\e4/\e1\e2', '$\e1 =');
+echo preg_replace($patterns, $replace, '{startDate} = 1999\-5\-27');
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+$startDate = 5/27/1999
+.fi
+.RE
+.PP
+\fBStrip whitespace\fR
+.PP
+This example strips excess whitespace from a string.
+.PP
+.RS 4
+.nf
+<?php
+$str = 'foo   o';
+$str = preg_replace('/\es\es+/', ' ', $str);
+// This will be 'foo o' now
+echo $str;
+?>
+.fi
+.RE
+.PP
+\fBUsing the $count parameter\fR
+.PP
+.RS 4
+.nf
+<?php
+$count = 0;
+
+echo preg_replace(array('/\ed/', '/\es/'), '*', 'xp 4 to', \-1 , $count);
+echo "\en";
+echo $count; //3
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+xp***to
+3
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+When using arrays with \fI$pattern\fR and \fI$replacement\fR, the keys are processed in the order they appear in the array. This is \fInot necessarily\fR the same as the numerical index order. If you use indexes to identify which \fI$pattern\fR should be replaced by which \fI$replacement\fR, you should perform a \fBksort()\fR on each array prior to calling \fBpreg_replace()\fR.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+When both \fI$pattern\fR and \fI$replacement\fR are arrays, matching rules will operate sequentially. That is, the second \fI$pattern\fR/\fI$replacement\fR pair will operate on the string that results from the first \fI$pattern\fR/\fI$replacement\fR pair, not the original string. If you want to simulate replacements operating in parallel, such as swapping two values, replace one pattern by an intermediary placeholder, then in a later pair replace that intermediary placeholder with the desired replacement.
+.PP
+.RS 4
+.nf
+<?php
+$p = array('/a/', '/b/', '/c/');
+$r = array('b', 'c', 'd');
+print_r(preg_replace($p, $r, 'a'));
+// prints d
+?>
+.fi
+.RE
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+PCRE Patterns
+.IP \(bu 4
+\fBpreg_quote()\fR
+.IP \(bu 4
+\fBpreg_filter()\fR
+.IP \(bu 4
+\fBpreg_match()\fR
+.IP \(bu 4
+\fBpreg_replace_callback()\fR
+.IP \(bu 4
+\fBpreg_split()\fR
+.IP \(bu 4
+\fBpreg_last_error()\fR
+.IP \(bu 4
+\fBstr_replace()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

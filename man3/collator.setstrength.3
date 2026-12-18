@@ -1,0 +1,176 @@
+.TH "COLLATOR::SETSTRENGTH" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+Collator::setStrength, collator_set_strength \- Set collation strength
+.SH SYNOPSIS
+Object\-oriented style
+.PP
+public \fBCollator::setStrength\fR(int \fI$strength\fR): true
+.PP
+Procedural style
+.PP
+\fBcollator_set_strength\fR(Collator \fI$object\fR, int \fI$strength\fR): true
+.SH DESCRIPTION
+The ICU Collation Service supports many levels of comparison (named "Levels", but also known as "Strengths"). Having these categories enables ICU to sort strings precisely according to local conventions. However, by allowing the levels to be selectively employed, searching for a string in text can be performed with various matching conditions.
+.IP 1. 4
+\fIPrimary Level\fR: Typically, this is used to denote differences between base characters (for example, "a" < "b"). It is the strongest difference. For example, dictionaries are divided into different sections by base character. This is also called the \fBlevel 1\fR strength.
+.IP 2. 4
+\fISecondary Level\fR: Accents in the characters are considered secondary differences (for example, "as" < "às" < "at"). Other differences between letters can also be considered secondary differences, depending on the language. A secondary difference is ignored when there is a primary difference anywhere in the strings. This is also called the \fBlevel 2\fR strength.
+.IP "" 4
+\fBNote:\fR
+.RS 4
+.IP "" 4
+Note: In some languages (such as Danish), certain accented letters are considered to be separate base characters. In most languages, however, an accented letter only has a secondary difference from the unaccented version of that letter.
+.RE
+.IP 3. 4
+\fITertiary Level\fR: Upper and lower case differences in characters are distinguished at the tertiary level (for example, "ao" < "Ao" < "aò"). In addition, a variant of a letter differs from the base form on the tertiary level (such as "a" and "𝒶"). Another example is the difference between large and small Kana. A tertiary difference is ignored when there is a primary or secondary difference anywhere in the strings. This is also called the \fBlevel 3\fR strength.
+.IP 4. 4
+\fIQuaternary Level\fR: When punctuation is ignored (see Ignoring Punctuations ) at levels 1\-3, an additional level can be used to distinguish words with and without punctuation (for example, "ab" < "a\-b" < "aB"). This difference is ignored when there is a primary, secondary or tertiary difference. This is also known as the \fBlevel 4\fR strength. The quaternary level should only be used if ignoring punctuation is required or when processing Japanese text (see Hiragana processing).
+.IP 5. 4
+\fIIdentical Level\fR: When all other levels are equal, the identical level is used as a tiebreaker. The Unicode code point values of the NFD form of each string are compared at this level, just in case there is no difference at levels 1\-4. For example, Hebrew cantillation marks are only distinguished at this level. This level should be used sparingly, as only code point values differences between two strings is an extremely rare occurrence. Using this level substantially decreases the performance for both incremental comparison and sort key generation (as well as increasing the sort key length). It is also known as \fBlevel 5\fR strength.
+.PP
+For example, people may choose to ignore accents or ignore accents and case when searching for text. Almost all characters are distinguished by the first three levels, and in most locales the default value is thus Tertiary. However, if Alternate is set to be Shifted, then the Quaternary strength can be used to break ties among whitespace, punctuation, and symbols that would otherwise be ignored. If very fine distinctions among characters are required, then the Identical strength can be used (for example, Identical Strength distinguishes between the Mathematical Bold Small A and the Mathematical Italic Small A.). However, using levels higher than Tertiary the Identical strength result in significantly longer sort keys, and slower string comparison performance for equal strings.
+.SH PARAMETERS
+\fI$object\fR
+.RS 4
+.PP
+\fBCollator\fR object.
+.RE
+.PP
+\fI$strength\fR
+.RS 4
+.PP
+Strength to set.
+.PP
+Possible values are:
+.IP \(bu 4
+\fBCollator::PRIMARY\fR
+.IP \(bu 4
+\fBCollator::SECONDARY\fR
+.IP \(bu 4
+\fBCollator::TERTIARY\fR
+.IP \(bu 4
+\fBCollator::QUATERNARY\fR
+.IP \(bu 4
+\fBCollator::IDENTICAL\fR
+.IP \(bu 4
+\fBCollator::DEFAULT_STRENGTH\fR
+.RE
+.SH RETURN VALUES
+Always returns \fBtrue\fR.
+.SH EXAMPLES
+\fBcollator_set_strength() example\fR
+.PP
+.RS 4
+.nf
+<?php
+$arr  = array( 'aò', 'Ao', 'ao' );
+$coll = collator_create( 'en_US' );
+
+// Sort array using default strength.
+collator_sort( $coll, $arr );
+var_export( $arr );
+echo PHP_EOL;
+
+// Sort array using primary strength.
+collator_set_strength( $coll, Collator::PRIMARY );
+collator_sort( $coll, $arr );
+var_export( $arr );
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+array (
+  0 => 'ao',
+  1 => 'Ao',
+  2 => 'aò',
+)
+array (
+  0 => 'ao',
+  1 => 'Ao',
+  2 => 'aò',
+)
+.fi
+.RE
+.PP
+\fBSetting strength via the Unicode locale extension key ks\fR
+.PP
+Collation strength can also be set at \fBCollator\fR construction time using the Unicode locale extension key \fBks\fR in the locale identifier. The mapping between \fBks\fR values and \fBCollator\fR constants is:
+.PP
+\fBks\-level1\fR
+.RS 4
+.PP
+\fBCollator::PRIMARY\fR
+.RE
+.PP
+\fBks\-level2\fR
+.RS 4
+.PP
+\fBCollator::SECONDARY\fR
+.RE
+.PP
+\fBks\-level3\fR
+.RS 4
+.PP
+\fBCollator::TERTIARY\fR
+.RE
+.PP
+\fBks\-level4\fR
+.RS 4
+.PP
+\fBCollator::QUATERNARY\fR
+.RE
+.PP
+\fBks\-identic\fR
+.RS 4
+.PP
+\fBCollator::IDENTICAL\fR
+.RE
+.PP
+\fBCollator::DEFAULT_STRENGTH\fR has no \fBks\-*\fR equivalent and must be set programmatically via \fBcollator_set_strength()\fR.
+.PP
+.RS 4
+.nf
+<?php
+
+$textStyle  = "\eu{263A}\eu{FE0E}"; // U+263A + U+FE0E (text presentation selector)
+$emojiStyle = "\eu{263A}\eu{FE0F}"; // U+263A + U+FE0F (emoji presentation selector)
+
+// Default collator (TERTIARY strength): variation selectors are ignored.
+$collDefault = new Collator('en_US');
+var_dump($collDefault\->compare($textStyle, $emojiStyle) === 0); // bool(true)
+
+// Identical strength via setStrength().
+$coll1 = new Collator('en_US');
+$coll1\->setStrength(Collator::IDENTICAL);
+var_dump($coll1\->compare($textStyle, $emojiStyle) === 0); // bool(false)
+
+// Equivalent: identical strength via the ks locale extension key.
+$coll2 = new Collator('en_US\-u\-ks\-identic');
+var_dump($coll2\->compare($textStyle, $emojiStyle) === 0); // bool(false)
+
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+bool(true)
+bool(false)
+bool(false)
+.fi
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+Collator constants
+.IP \(bu 4
+\fBcollator_get_strength()\fR
+.IP \(bu 4
+\fBcollator_create()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

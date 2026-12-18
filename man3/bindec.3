@@ -1,0 +1,195 @@
+.TH "BINDEC" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+bindec \- Binary to decimal
+.SH SYNOPSIS
+\fBbindec\fR(string \fI$binary_string\fR): int|float
+.SH DESCRIPTION
+Returns the decimal equivalent of the binary number represented by the \fI$binary_string\fR argument.
+.PP
+\fBbindec()\fR converts a binary number to an \fBint\fR or, if needed for size reasons, \fBfloat\fR.
+.PP
+\fBbindec()\fR interprets all \fI$binary_string\fR values as unsigned integers. This is because \fBbindec()\fR sees the most significant bit as another order of magnitude rather than as the sign bit.
+.SH PARAMETERS
+\fI$binary_string\fR
+.RS 4
+.PP
+The binary string to convert. Any invalid characters in \fI$binary_string\fR are silently ignored. As of PHP 7.4.0 supplying any invalid characters is deprecated. A leading \fB0b\fR or \fB0B\fR prefix, and leading or trailing whitespace (such as spaces, tabs and newlines), are accepted and are not treated as invalid characters. Whitespace between the prefix and the digits is treated as invalid characters.
+.RE
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+The parameter must be a string. Using other data types will produce unexpected results.
+.RE
+.SH RETURN VALUES
+The decimal value of \fI$binary_string\fR
+.SH CHANGELOG
+8.6.0
+.RS 4
+.PP
+An \fBE_NOTICE\fR is now emitted when the number is larger than \fBPHP_INT_MAX\fR, as precision is lost during the conversion.
+.RE
+.PP
+7.4.0
+.RS 4
+.PP
+Passing invalid characters will now generate a deprecation notice. The result will still be computed as if the invalid characters did not exist.
+.RE
+.SH EXAMPLES
+\fBbindec() example\fR
+.PP
+.RS 4
+.nf
+<?php
+echo bindec('110011') . "\en";
+echo bindec('000110011') . "\en";
+
+echo bindec('111');
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+51
+51
+7
+.fi
+.RE
+.PP
+\fBbindec() interprets input as unsigned integers\fR
+.PP
+.RS 4
+.nf
+<?php
+/*
+ * The lesson from this example is in the output
+ * rather than the PHP code itself.
+ */
+
+$magnitude_lower = pow(2, (PHP_INT_SIZE * 8) \- 2);
+p($magnitude_lower \- 1);
+p($magnitude_lower, 'See the rollover?  Watch it next time around...');
+
+p(PHP_INT_MAX, 'PHP_INT_MAX');
+p(~PHP_INT_MAX, 'interpreted to be one more than PHP_INT_MAX');
+
+if (PHP_INT_SIZE == 4) {
+    $note = 'interpreted to be the largest unsigned integer';
+} else {
+    $note = 'interpreted to be the largest unsigned integer
+              (18446744073709551615) but skewed by float precision';
+}
+p(\-1, $note);
+
+
+function p($input, $note = '') {
+    echo "input:        $input\en";
+
+    $format = '%0' . (PHP_INT_SIZE * 8) . 'b';
+    $bin = sprintf($format, $input);
+    echo "binary:       $bin\en";
+
+    ini_set('precision', 20);  // For readability on 64 bit boxes.
+    $dec = bindec($bin);
+    echo 'bindec():     ' . $dec . "\en";
+
+    if ($note) {
+        echo "NOTE:         $note\en";
+    }
+
+    echo "\en";
+}
+?>
+.fi
+.RE
+.PP
+Output of the above example on 32 bit machines:
+.PP
+.RS 4
+.nf
+input:        1073741823
+binary:       00111111111111111111111111111111
+bindec():     1073741823
+
+input:        1073741824
+binary:       01000000000000000000000000000000
+bindec():     1073741824
+NOTE:         See the rollover?  Watch it next time around...
+
+input:        2147483647
+binary:       01111111111111111111111111111111
+bindec():     2147483647
+NOTE:         PHP_INT_MAX
+
+input:        \-2147483648
+binary:       10000000000000000000000000000000
+
+Notice: Input number is larger than PHP_INT_MAX, precision has been lost in conversion in script on line 31
+bindec():     2147483648
+NOTE:         interpreted to be one more than PHP_INT_MAX
+
+input:        \-1
+binary:       11111111111111111111111111111111
+
+Notice: Input number is larger than PHP_INT_MAX, precision has been lost in conversion in script on line 31
+bindec():     4294967295
+NOTE:         interpreted to be the largest unsigned integer
+.fi
+.RE
+.PP
+Output of the above example on 64 bit machines:
+.PP
+.RS 4
+.nf
+input:        4611686018427387903
+binary:       0011111111111111111111111111111111111111111111111111111111111111
+bindec():     4611686018427387903
+
+input:        4611686018427387904
+binary:       0100000000000000000000000000000000000000000000000000000000000000
+bindec():     4611686018427387904
+NOTE:         See the rollover?  Watch it next time around...
+
+input:        9223372036854775807
+binary:       0111111111111111111111111111111111111111111111111111111111111111
+bindec():     9223372036854775807
+NOTE:         PHP_INT_MAX
+
+input:        \-9223372036854775808
+binary:       1000000000000000000000000000000000000000000000000000000000000000
+
+Notice: Input number is larger than PHP_INT_MAX, precision has been lost in conversion in script on line 31
+bindec():     9223372036854775808
+NOTE:         interpreted to be one more than PHP_INT_MAX
+
+input:        \-1
+binary:       1111111111111111111111111111111111111111111111111111111111111111
+
+Notice: Input number is larger than PHP_INT_MAX, precision has been lost in conversion in script on line 31
+bindec():     18446744073709551616
+NOTE:         interpreted to be the largest unsigned integer
+              (18446744073709551615) but skewed by float precision
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+The function can convert numbers that are too large to fit into the platforms \fBint\fR type, larger values are returned as \fBfloat\fR in that case.
+.PP
+As of PHP 8.6.0, an \fBE_NOTICE\fR is emitted when the number is larger than \fBPHP_INT_MAX\fR.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBdecbin()\fR
+.IP \(bu 4
+\fBoctdec()\fR
+.IP \(bu 4
+\fBhexdec()\fR
+.IP \(bu 4
+\fBbase_convert()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

@@ -1,0 +1,201 @@
+.TH "INTLDATEFORMATTER::FORMAT" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+IntlDateFormatter::format, datefmt_format \- Format the date/time value as a string
+.SH SYNOPSIS
+Object\-oriented style
+.PP
+public \fBIntlDateFormatter::format\fR(IntlCalendar|DateTimeInterface|array|string|int|float \fI$datetime\fR): string|false
+.PP
+Procedural style
+.PP
+\fBdatefmt_format\fR(IntlDateFormatter \fI$formatter\fR, IntlCalendar|DateTimeInterface|array|string|int|float \fI$datetime\fR): string|false
+.SH DESCRIPTION
+Formats the time value as a string.
+.SH PARAMETERS
+\fI$formatter\fR
+.RS 4
+.PP
+The date formatter resource.
+.RE
+.PP
+\fI$datetime\fR
+.RS 4
+.PP
+Value to format. This may be a \fBDateTimeInterface\fR object, an \fBIntlCalendar\fR object, a \fBnumeric\fR type representing a (possibly fractional) number of seconds since epoch or an \fBarray\fR in the format output by \fBlocaltime()\fR.
+.PP
+If a \fBDateTime\fR or an \fBIntlCalendar\fR object is passed, its timezone is not considered. The object will be formatted using the formaterʼs configured timezone. If one wants to use the timezone of the object to be formatted, \fBIntlDateFormatter::setTimeZone()\fR must be called before with the objectʼs timezone. Alternatively, the static function \fBIntlDateFormatter::formatObject()\fR may be used instead.
+.RE
+.SH RETURN VALUES
+The formatted string or, if an error occurred, \fBfalse\fR.
+.SH CHANGELOG
+7.1.5
+.RS 4
+.PP
+Support for providing general \fBDateTimeInterface\fR objects to the \fI$datetime\fR parameter was added. Formerly, only proper \fBDateTime\fR objects were supported.
+.RE
+.PP
+PECL intl 3.0.0
+.RS 4
+.PP
+Support for providing \fBIntlCalendar\fR objects to the \fI$datetime\fR parameter was added.
+.RE
+.SH EXAMPLES
+\fBdatefmt_format() example\fR
+.PP
+.RS 4
+.nf
+<?php
+$fmt = datefmt_create(
+    'en_US',
+    IntlDateFormatter::FULL,
+    IntlDateFormatter::FULL,
+    'America/Los_Angeles',
+    IntlDateFormatter::GREGORIAN
+);
+echo 'First Formatted output is ' . datefmt_format($fmt, 0);
+
+$fmt = datefmt_create(
+    'de\-DE',
+    IntlDateFormatter::FULL,
+    IntlDateFormatter::FULL,
+    'America/Los_Angeles',
+    IntlDateFormatter::GREGORIAN
+);
+echo 'Second Formatted output is ' . datefmt_format($fmt, 0);
+
+$fmt = datefmt_create(
+    'en_US',
+    IntlDateFormatter::FULL,
+    IntlDateFormatter::FULL,
+    'America/Los_Angeles',
+    IntlDateFormatter::GREGORIAN,
+    'MM/dd/yyyy'
+);
+echo 'First Formatted output with pattern is ' . datefmt_format($fmt, 0);
+
+$fmt = datefmt_create(
+    'de\-DE',
+    IntlDateFormatter::FULL,
+    IntlDateFormatter::FULL,
+    'America/Los_Angeles',
+    IntlDateFormatter::GREGORIAN,
+    'MM/dd/yyyy'
+);
+echo "Second Formatted output with pattern is " . datefmt_format($fmt, 0);
+?>
+.fi
+.RE
+.PP
+\fBOO example\fR
+.PP
+.RS 4
+.nf
+<?php
+$fmt = new IntlDateFormatter(
+    'en_US',
+    IntlDateFormatter::FULL,
+    IntlDateFormatter::FULL,
+    'America/Los_Angeles',
+    IntlDateFormatter::GREGORIAN
+);
+echo 'First Formatted output is ' . $fmt\->format(0);
+
+$fmt = new IntlDateFormatter(
+    'de\-DE',
+    IntlDateFormatter::FULL,
+    IntlDateFormatter::FULL,
+    'America/Los_Angeles',
+    IntlDateFormatter::GREGORIAN
+);
+echo 'Second Formatted output is ' . $fmt\->format(0);
+
+$fmt = new IntlDateFormatter(
+    'en_US',
+    IntlDateFormatter::FULL,
+    IntlDateFormatter::FULL,
+    'America/Los_Angeles',
+    IntlDateFormatter::GREGORIAN,
+    'MM/dd/yyyy'
+);
+echo 'First Formatted output with pattern is ' . $fmt\->format(0);
+
+$fmt = new IntlDateFormatter(
+    'de\-DE',
+    IntlDateFormatter::FULL,
+    IntlDateFormatter::FULL,
+    'America/Los_Angeles',
+    IntlDateFormatter::GREGORIAN,
+    'MM/dd/yyyy'
+);
+echo 'Second Formatted output with pattern is ' . $fmt\->format(0);
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+First Formatted output is Wednesday, December 31, 1969 4:00:00 PM PT
+Second Formatted output is Mittwoch, 31. Dezember 1969 16:00 Uhr GMT\-08:00
+First Formatted output with pattern is 12/31/1969
+Second Formatted output with pattern is 12/31/1969
+.fi
+.RE
+.PP
+\fBWith IntlCalendar object\fR
+.PP
+.RS 4
+.nf
+<?php
+$timezones = iterator_to_array(IntlTimeZone::createEnumeration('FR'));
+$tz = reset($timezones);
+$formatter = IntlDateFormatter::create(
+    'fr_FR',
+    IntlDateFormatter::FULL,
+    IntlDateFormatter::FULL,
+    $tz,
+    IntlDateFormatter::GREGORIAN
+);
+
+$cal = IntlCalendar::createInstance($tz, '@calendar=islamic\-civil');
+$cal\->set(IntlCalendar::FIELD_MONTH, 8); //9th month, Ramadan
+$cal\->set(IntlCalendar::FIELD_DAY_OF_MONTH, 1); //1st day
+$cal\->clear(IntlCalendar::FIELD_HOUR_OF_DAY);
+$cal\->clear(IntlCalendar::FIELD_MINUTE);
+$cal\->clear(IntlCalendar::FIELD_SECOND);
+$cal\->clear(IntlCalendar::FIELD_MILLISECOND);
+
+echo "In this islamic year, Ramadan started/will start on:\en\et",
+        $formatter\->format($cal), "\en";
+
+//Itʼs the formatterʼs timezone that is used:
+$formatter\->setTimeZone('Asia/Tokyo');
+echo "After changing timezone:\en\et",
+        $formatter\->format($cal), "\en";
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+In this islamic year, Ramadan started/will start on:
+    mardi 9 juillet 2013 19:00:00 heure avancée d’Europe centrale
+After changing timezone:
+    mercredi 10 juillet 2013 02:00:00 heure normale du Japon
+.fi
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBdatefmt_create()\fR
+.IP \(bu 4
+\fBdatefmt_parse()\fR
+.IP \(bu 4
+\fBdatefmt_get_error_code()\fR
+.IP \(bu 4
+\fBdatefmt_get_error_message()\fR
+.IP \(bu 4
+\fBdatefmt_format_object()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

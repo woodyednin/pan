@@ -1,0 +1,158 @@
+.TH "PDO\eSQLITE::CREATEAGGREGATE" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+Pdo\eSqlite::createAggregate \- Registers an aggregating user\-defined function for use in SQL statements
+.SH SYNOPSIS
+public \fBPdo\eSqlite::createAggregate\fR(string \fI$name\fR, callable \fI$step\fR, callable \fI$finalize\fR, int \fI$numArgs\fR = \-1): bool
+.SH DESCRIPTION
+This method is similar to \fBPdo\eSqlite::createFunction\fR except that it registers functions that can be used to calculate a result aggregated across all the rows of a query.
+.PP
+The key difference between this method and \fBPdo\eSqlite::createFunction\fR is that two functions are required to manage the aggregate.
+.PP
+\fBTip:\fR
+.RS 4
+.PP
+By using this method it is possible to override native SQL functions.
+.RE
+.SH PARAMETERS
+\fI$name\fR
+.RS 4
+.PP
+The name of the function used in SQL statements.
+.RE
+.PP
+\fI$step\fR
+.RS 4
+.PP
+Callback function called for each row of the result set. The callback should accumulate the result and store it in the aggregation context.
+.PP
+This function need to be defined as:
+.PP
+\fBstep\fR(mixed \fI$context\fR, int \fI$rownumber\fR, mixed \fI$value\fR, mixed \fI...$values\fR): mixed
+.PP
+\fI$context\fR
+.RS 4
+.PP
+\fBnull\fR for the first row; on subsequent rows it will have the value that was previously returned from the step function; you should use this to maintain the aggregate state.
+.RE
+.PP
+\fI$rownumber\fR
+.RS 4
+.PP
+The current row number.
+.RE
+.PP
+\fI$value\fR
+.RS 4
+.PP
+The first argument passed to the aggregate.
+.RE
+.PP
+\fI$values\fR
+.RS 4
+.PP
+Further arguments passed to the aggregate.
+.RE
+.PP
+The return value of this function will be used as the \fI$context\fR argument in the next call of the step or finalize functions.
+.RE
+.PP
+\fI$finalize\fR
+.RS 4
+.PP
+Callback function to aggregate the "stepped" data from each row. Once all the rows have been processed, this function will be called, and it should then take the data from the aggregation context and return the result. This callback function should return a type understood by SQLite (i.e. scalar type).
+.PP
+This function need to be defined as:
+.PP
+\fBfini\fR(mixed \fI$context\fR, int \fI$rowcount\fR): mixed
+.PP
+\fI$context\fR
+.RS 4
+.PP
+Holds the return value from the very last call to the step function.
+.RE
+.PP
+\fI$rowcount\fR
+.RS 4
+.PP
+Holds the number of rows over which the aggregate was performed.
+.RE
+.PP
+The return value of this function will be used as the return value for the aggregate.
+.RE
+.PP
+\fI$numArgs\fR
+.RS 4
+.PP
+Hint to the SQLite parser if the callback function accepts a predetermined number of arguments.
+.RE
+.SH RETURN VALUES
+Returns \fBtrue\fR on success or \fBfalse\fR on failure.
+.SH EXAMPLES
+\fBPdo\eSqlite::createAggregate example\fR
+.PP
+In this example we will create a custom aggregate function named \fBmax_length\fR that can be used in SQL queries.
+.PP
+In this example, we are creating an aggregating function, named \fBmax_length\fR, that will calculate the length of the longest string in one of the columns of the table. For each row, the \fBmax_len_step\fR function is called and passed a \fB$context\fR parameter. The context parameter is just like any other PHP variable and be set to hold an \fBarray\fR or even an \fBobject\fR. In this example, we are using it to hold the maximum length we have seen so far; if the \fI$string\fR has a length longer than the current maximum, we update the context to hold this new maximum length.
+.PP
+After all the rows have been processed, SQLite calls the \fBmax_len_finalize\fR function to determine the aggregate result. It is possible to perform some kind of calculation based on the data in \fB$context\fR. In this basic example the result was calculated as the query progressed, thus so the context value can be directly returned.
+.PP
+.RS 4
+.nf
+<?php
+$data = [
+   'one',
+   'two',
+   'three',
+   'four',
+   'five',
+   'six',
+   'seven',
+   'eight',
+   'nine',
+   'ten',
+];
+$db = new Pdo\eSqlite('sqlite::memory:');
+$db\->exec("CREATE TABLE strings(a)");
+$insert = $db\->prepare('INSERT INTO strings VALUES (?)');
+foreach ($data as $str) {
+    $insert\->execute(array($str));
+}
+$insert = null;
+
+function max_len_step($context, $row_number, $string)
+{
+    if (strlen($string) > $context) {
+        $context = strlen($string);
+    }
+    return $context;
+}
+
+function max_len_finalize($context, $row_count)
+{
+    return $context === null ? 0 : $context;
+}
+
+$db\->createAggregate('max_len', 'max_len_step', 'max_len_finalize');
+
+var_dump($db\->query('SELECT max_len(a) from strings')\->fetchAll());
+
+?>
+.fi
+.RE
+.PP
+\fBTip:\fR
+.RS 4
+.PP
+It is NOT recommended for you to store a copy of the values in the context and then process them at the end, as you would cause SQLite to use a lot of memory to process the query \- just think of how much memory you would need if a million rows were stored in memory, each containing a string 32 bytes in length.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBPdo\eSqlite::createFunction\fR
+.IP \(bu 4
+\fBPdo\eSqlite::createCollation\fR
+.IP \(bu 4
+\fBsqlite_create_function()\fR
+.IP \(bu 4
+\fBsqlite_create_aggregate()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

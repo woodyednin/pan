@@ -1,0 +1,184 @@
+.TH "UNSERIALIZE" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+unserialize \- Creates a PHP value from a stored representation
+.SH SYNOPSIS
+\fBunserialize\fR(string \fI$data\fR, array \fI$options\fR = []): mixed
+.SH DESCRIPTION
+\fBunserialize()\fR takes a single serialized variable and converts it back into a PHP value.
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+Do not pass untrusted user input to \fBunserialize()\fR regardless of the \fI$options\fR value of \fBallowed_classes\fR. Unserialization can result in code being loaded and executed due to object instantiation and autoloading, and a malicious user may be able to exploit this. Use a safe, standard data interchange format such as JSON (via \fBjson_decode()\fR and \fBjson_encode()\fR) if you need to pass serialized data to the user.
+.PP
+If you need to unserialize externally\-stored serialized data, consider using \fBhash_hmac()\fR for data validation. Make sure data is not modified by anyone but you.
+.RE
+.SH PARAMETERS
+\fI$data\fR
+.RS 4
+.PP
+The serialized string.
+.PP
+If the variable being unserialized is an object, after successfully reconstructing the object PHP will automatically attempt to call the __unserialize() or __wakeup() methods (if one exists).
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+\fBunserialize_callback_func directive\fR
+.PP
+The callback specified in the unserialize_callback_func directive is called when an undefined class is unserialized. If no callback is specified, the object will be instantiated as \fB__PHP_Incomplete_Class\fR.
+.RE
+.RE
+.PP
+\fI$options\fR
+.RS 4
+.PP
+Any options to be provided to \fBunserialize()\fR, as an associative array.
+.PP
+\fBValid options\fR
+.PP
+\fBallowed_classes\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBarray|bool\fR
+.PP
+\fIDescription:\fR
+Either an \fBarray\fR of class names which should be accepted, \fBfalse\fR to accept no classes, or \fBtrue\fR to accept all classes. If this option is defined and \fBunserialize()\fR encounters an object of a class that isn't to be accepted, then the object will be instantiated as \fB__PHP_Incomplete_Class\fR instead.
+.PP
+Omitting this option is the same as defining it as \fBtrue\fR: PHP will attempt to instantiate objects of any class.
+.PP
+This option does not affect Enumerations.
+.RE
+.PP
+\fBmax_depth\fR
+.RS 4
+.PP
+\fIType:\fR
+\fBint\fR
+.PP
+\fIDescription:\fR
+The maximum depth of structures permitted during unserialization, and is intended to prevent stack overflows. The default depth limit is \fB4096\fR and can be disabled by setting \fBmax_depth\fR to \fB0\fR.
+.RE
+.RE
+.SH RETURN VALUES
+The converted value is returned, and can be a \fBbool\fR, \fBint\fR, \fBfloat\fR, \fBstring\fR, \fBarray\fR or \fBobject\fR.
+.PP
+In case the passed string is not unserializeable, \fBfalse\fR is returned and \fBE_WARNING\fR is issued.
+.SH ERRORS/EXCEPTIONS
+Objects may throw \fBThrowable\fRs in their unserialization handlers.
+.PP
+As of PHP 8.4.0, if the \fBallowed_classes\fR element of \fI$options\fR is neither an \fBarray\fR of class names nor a \fBbool\fR, \fBunserialize()\fR throws \fBTypeError\fR and \fBValueError\fR.
+.SH CHANGELOG
+8.4.0
+.RS 4
+.PP
+Now throws \fBTypeError\fR and \fBValueError\fR if the \fBallowed_classes\fR element of \fI$options\fR is neither an \fBarray\fR of class names nor a \fBbool\fR.
+.RE
+.PP
+8.4.0
+.RS 4
+.PP
+Unserializing strings using the uppercase \fB"S"\fR tag is now deprecated; use the lowercase \fB"s"\fR tag instead.
+.RE
+.PP
+8.3.0
+.RS 4
+.PP
+Now emits \fBE_WARNING\fR when the input string has unconsumed data.
+.RE
+.PP
+8.3.0
+.RS 4
+.PP
+Now emits \fBE_WARNING\fR when the passed string is not unserializeable; previously \fBE_NOTICE\fR was emitted.
+.RE
+.PP
+7.4.0
+.RS 4
+.PP
+Added the \fBmax_depth\fR element of \fI$options\fR to set the maximum depth of structures permitted during unserialization.
+.RE
+.PP
+7.1.0
+.RS 4
+.PP
+The \fBallowed_classes\fR element of \fI$options\fR is now strictly typed, i.e. if anything other than an \fBarray\fR or a \fBbool\fR is given, \fBunserialize()\fR returns \fBfalse\fR and issues an \fBE_WARNING\fR.
+.RE
+.SH EXAMPLES
+\fBunserialize() example\fR
+.PP
+.RS 4
+.nf
+<?php
+// Here, we use unserialize() to load session data to the
+// $session_data array from the string selected from a database.
+// This example complements the one described with serialize().
+
+$conn = odbc_connect("webdb", "php", "chicken");
+$stmt = odbc_prepare($conn, "SELECT data FROM sessions WHERE id = ?");
+$sqldata = array($_SERVER['PHP_AUTH_USER']);
+if (!odbc_execute($stmt, $sqldata) || !odbc_fetch_into($stmt, $tmp)) {
+    // if the execute or fetch fails, initialize to empty array
+    $session_data = array();
+} else {
+    // we should now have the serialized data in $tmp[0].
+    $session_data = unserialize($tmp[0]);
+    if (!is_array($session_data)) {
+        // something went wrong, initialize to empty array
+        $session_data = array();
+    }
+}
+?>
+.fi
+.RE
+.PP
+\fBunserialize_callback_func example\fR
+.PP
+.RS 4
+.nf
+<?php
+$serialized_object='O:1:"a":1:{s:5:"value";s:3:"100";}';
+
+ini_set('unserialize_callback_func', 'mycallback'); // set your callback_function
+
+function mycallback($classname)
+{
+    // just include a file containing your class definition
+    // you get $classname to figure out which class definition is required
+    var_dump($classname);
+}
+
+unserialize($serialized_object);
+?>
+.fi
+.RE
+.SH NOTES
+\fBWarning:\fR
+.RS 4
+.PP
+\fBfalse\fR is returned both in the case of an error and if unserializing the serialized \fBfalse\fR value. It is possible to catch this special case by comparing \fI$data\fR with \fBserialize(false)\fR or by catching the issued \fBE_WARNING\fR.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBjson_encode()\fR
+.IP \(bu 4
+\fBjson_decode()\fR
+.IP \(bu 4
+\fBhash_hmac()\fR
+.IP \(bu 4
+\fBserialize()\fR
+.IP \(bu 4
+Autoloading Classes
+.IP \(bu 4
+unserialize_callback_func
+.IP \(bu 4
+unserialize_max_depth
+.IP \(bu 4
+__wakeup()
+.IP \(bu 4
+__serialize()
+.IP \(bu 4
+__unserialize()
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

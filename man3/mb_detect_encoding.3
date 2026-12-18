@@ -1,0 +1,162 @@
+.TH "MB_DETECT_ENCODING" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+mb_detect_encoding \- Detect character encoding
+.SH SYNOPSIS
+\fBmb_detect_encoding\fR(string \fI$string\fR, array|string|null \fI$encodings\fR = null, bool \fI$strict\fR = false): string|false
+.SH DESCRIPTION
+Detects the most likely character encoding for \fBstring\fR \fI$string\fR from a list of candidates.
+.PP
+As of PHP 8.1 this function uses heuristics to detect which of the valid text encodings in the specified list is most likely to be correct and may not be in order of \fI$encodings\fR provided.
+.PP
+Automatic detection of the intended character encoding can never be entirely reliable; without some additional information, it is similar to decoding an encrypted string without the key. It is always preferable to use an indication of character encoding stored or transmitted with the data, such as a "Content\-Type" HTTP header.
+.PP
+This function is most useful with multibyte encodings, where not all sequences of bytes form a valid string. If the input string contains such a sequence, that encoding will be rejected.
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+\fBThe result is not accurate\fR
+.PP
+The name of this function is misleading, it performs "guessing" rather than "detection".
+.PP
+The guesses are far from accurate, and therefore you cannot use this function to accurately detect the correct character encoding.
+.RE
+.SH PARAMETERS
+\fI$string\fR
+.RS 4
+.PP
+The \fBstring\fR being inspected.
+.RE
+.PP
+\fI$encodings\fR
+.RS 4
+.PP
+A list of character encodings to try. The list may be specified as an array of strings, or a single string separated by commas.
+.PP
+If \fI$encodings\fR is omitted or \fBnull\fR, the current detect_order (set with the mbstring.detect_order configuration option, or \fBmb_detect_order()\fR function) will be used.
+.RE
+.PP
+\fI$strict\fR
+.RS 4
+.PP
+Controls the behaviour when \fI$string\fR is not valid in any of the listed \fI$encodings\fR. If \fI$strict\fR is set to \fBfalse\fR, the closest matching encoding will be returned; if \fI$strict\fR is set to \fBtrue\fR, \fBfalse\fR will be returned.
+.PP
+The default value for \fI$strict\fR can be set with the mbstring.strict_detection configuration option.
+.RE
+.SH RETURN VALUES
+The detected character encoding, or \fBfalse\fR if the string is not valid in any of the listed encodings.
+.SH CHANGELOG
+8.2.0
+.RS 4
+.PP
+\fBmb_detect_encoding()\fR will no longer return the following non text encodings: \fB"Base64"\fR, \fB"QPrint"\fR, \fB"UUencode"\fR, \fB"HTML entities"\fR, \fB"7 bit"\fR and \fB"8 bit"\fR.
+.RE
+.SH EXAMPLES
+\fBmb_detect_encoding() example\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$str = "\ex95\exB6\ex8E\ex9A\ex83\ex52\ex81\ex5B\ex83\ex68";
+
+// Detect character encoding with current detect_order
+var_dump(mb_detect_encoding($str));
+
+// "auto" is expanded according to mbstring.language
+var_dump(mb_detect_encoding($str, "auto"));
+
+// Specify "encodings" parameter by list separated by comma
+var_dump(mb_detect_encoding($str, "JIS, eucjp\-win, sjis\-win"));
+
+// Use array to specify "encodings" parameter
+$encodings = [
+  "ASCII",
+  "JIS",
+  "EUC\-JP"
+];
+var_dump(mb_detect_encoding($str, $encodings));
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+string(5) "ASCII"
+string(5) "ASCII"
+string(8) "SJIS\-win"
+string(5) "ASCII"
+.fi
+.RE
+.PP
+\fBEffect of $strict parameter\fR
+.PP
+.RS 4
+.nf
+<?php
+// 'áéóú' encoded in ISO\-8859\-1
+$str = "\exE1\exE9\exF3\exFA";
+
+// The string is not valid ASCII or UTF\-8, but UTF\-8 is considered a closer match
+var_dump(mb_detect_encoding($str, ['ASCII', 'UTF\-8'], false));
+var_dump(mb_detect_encoding($str, ['ASCII', 'UTF\-8'], true));
+
+// If a valid encoding is found, the strict parameter does not change the result
+var_dump(mb_detect_encoding($str, ['ASCII', 'UTF\-8', 'ISO\-8859\-1'], false));
+var_dump(mb_detect_encoding($str, ['ASCII', 'UTF\-8', 'ISO\-8859\-1'], true));
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+string(5) "UTF\-8"
+bool(false)
+string(10) "ISO\-8859\-1"
+string(10) "ISO\-8859\-1"
+.fi
+.RE
+.PP
+In some cases, the same sequence of bytes may form a valid string in multiple character encodings, and it is impossible to know which interpretation was intended. For instance, among many others, the byte sequence "\exC4\exA2" could be:
+.IP \(bu 4
+"Ä¢" (U+00C4 LATIN CAPITAL LETTER A WITH DIAERESIS followed by U+00A2 CENT SIGN) encoded in any of ISO\-8859\-1, ISO\-8859\-15, or Windows\-1252
+.IP \(bu 4
+"ФЂ" (U+0424 CYRILLIC CAPITAL LETTER EF followed by U+0402 CYRILLIC CAPITAL LETTER DJE) encoded in ISO\-8859\-5
+.IP \(bu 4
+"Ģ" (U+0122 LATIN CAPITAL LETTER G WITH CEDILLA) encoded in UTF\-8
+.PP
+\fBEffect of order when multiple encodings match\fR
+.PP
+.RS 4
+.nf
+<?php
+$str = "\exC4\exA2";
+
+// The string is valid in all three encodings, but the first one listed may not always be the one returned
+var_dump(mb_detect_encoding($str, ['UTF\-8']));
+var_dump(mb_detect_encoding($str, ['UTF\-8', 'ISO\-8859\-1', 'ISO\-8859\-5'])); // as of php8.1 this returns ISO\-8859\-1 instead of UTF\-8
+var_dump(mb_detect_encoding($str, ['ISO\-8859\-1', 'ISO\-8859\-5', 'UTF\-8']));
+var_dump(mb_detect_encoding($str, ['ISO\-8859\-5', 'UTF\-8', 'ISO\-8859\-1']));
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+string(5) "UTF\-8"
+string(10) "ISO\-8859\-1"
+string(10) "ISO\-8859\-1"
+string(10) "ISO\-8859\-5"
+.fi
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBmb_detect_order()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

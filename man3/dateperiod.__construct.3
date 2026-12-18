@@ -1,0 +1,204 @@
+.TH "DATEPERIOD::__CONSTRUCT" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+DatePeriod::__construct \- Creates a new DatePeriod object
+.SH SYNOPSIS
+public \fBDatePeriod::__construct\fR(DateTimeInterface \fI$start\fR, DateInterval \fI$interval\fR, int \fI$recurrences\fR, int \fI$options\fR = 0)
+.PP
+public \fBDatePeriod::__construct\fR(DateTimeInterface \fI$start\fR, DateInterval \fI$interval\fR, DateTimeInterface \fI$end\fR, int \fI$options\fR = 0)
+.SH DESCRIPTION
+\fBWarning:\fR
+.RS 4
+.PP
+The following constructor variant has been deprecated:
+.PP
+public \fBDatePeriod::__construct\fR(string \fI$isostr\fR, int \fI$options\fR = 0)
+.PP
+This variant of the constructor is deprecated as of PHP 8.4.0, use \fBDatePeriod::createFromISO8601String\fR instead.
+.RE
+.PP
+Creates a new DatePeriod object.
+.PP
+\fBDatePeriod\fR objects can be used as an iterator to generate a number of \fBDateTimeImmutable\fR or \fBDateTime\fR object from a \fI$start\fR date, a \fI$interval\fR, and an \fI$end\fR date or the number of \fI$recurrences\fR.
+.PP
+The class of returned objects is equivalent to the \fBDateTimeImmutable\fR or \fBDateTime\fR ancestor class of the \fI$start\fR object.
+.SH PARAMETERS
+\fI$start\fR
+.RS 4
+.PP
+The start date of the period. Included by default in the result set.
+.RE
+.PP
+\fI$interval\fR
+.RS 4
+.PP
+The interval between recurrences within the period.
+.RE
+.PP
+\fI$recurrences\fR
+.RS 4
+.PP
+The number of recurrences. The number of returned results is one higher than this, as the start date is included in the result set by default. Must be greater than \fB0\fR.
+.RE
+.PP
+\fI$end\fR
+.RS 4
+.PP
+The end date of the period. Excluded by default from the result set.
+.RE
+.PP
+\fI$isostr\fR
+.RS 4
+.PP
+A subset of the ISO 8601 repeating interval specification.
+.PP
+Examples of some ISO 8601 interval specification features that PHP does not support are:
+.IP 1. 4
+zero occurrences (\fBR0/\fR)
+.IP 2. 4
+time offsets other than UTC (\fBZ\fR), such as \fB+02:00\fR.
+.RE
+.PP
+\fI$options\fR
+.RS 4
+.PP
+A bit field which can be used to control certain behaviour with start\- and end\- dates.
+.PP
+With \fBDatePeriod::EXCLUDE_START_DATE\fR you exclude the start date from the set of recurring dates within the period.
+.PP
+With \fBDatePeriod::INCLUDE_END_DATE\fR you include the end date in the set of recurring dates within the period.
+.RE
+.SH ERRORS/EXCEPTIONS
+Throws an \fBDateMalformedPeriodStringException\fR when the \fI$isostr\fR cannot be parsed as a valid ISO 8601 period. Prior to PHP 8.3, this was \fBException\fR.
+.SH CHANGELOG
+8.4.0
+.RS 4
+.PP
+The signature using \fI$isostr\fR has been deprecated, use \fBDatePeriod::createFromISO8601String\fR instead.
+.RE
+.PP
+8.3.0
+.RS 4
+.PP
+Now throws \fBDateMalformedPeriodStringException\fR instead of \fBException\fR.
+.RE
+.PP
+8.2.0
+.RS 4
+.PP
+The \fBDatePeriod::INCLUDE_END_DATE\fR constant has been added.
+.RE
+.PP
+7.2.19, 7.3.6, 7.4.0
+.RS 4
+.PP
+\fI$recurrences\fR must be greater than \fB0\fR now.
+.RE
+.SH EXAMPLES
+\fBDatePeriod example\fR
+.PP
+.RS 4
+.nf
+<?php
+$start = new DateTime('2012\-07\-01');
+$interval = new DateInterval('P7D');
+$end = new DateTime('2012\-07\-31');
+$recurrences = 4;
+$iso = 'R4/2012\-07\-01T00:00:00Z/P7D';
+
+// All of these periods are equivalent.
+$period = new DatePeriod($start, $interval, $recurrences);
+$period = new DatePeriod($start, $interval, $end);
+$period = new DatePeriod($iso);
+
+// By iterating over the DatePeriod object, all of the
+// recurring dates within that period are printed.
+foreach ($period as $date) {
+    echo $date\->format('Y\-m\-d')."\en";
+}
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+Deprecated: Calling DatePeriod::__construct(string $isostr, int $options = 0) is deprecated, use DatePeriod::createFromISO8601String() instead in script on line 11
+2012\-07\-01
+2012\-07\-08
+2012\-07\-15
+2012\-07\-22
+2012\-07\-29
+.fi
+.RE
+.PP
+\fBDatePeriod example with DatePeriod::EXCLUDE_START_DATE\fR
+.PP
+.RS 4
+.nf
+<?php
+$start = new DateTime('2012\-07\-01');
+$interval = new DateInterval('P7D');
+$end = new DateTime('2012\-07\-31');
+
+$period = new DatePeriod($start, $interval, $end,
+                         DatePeriod::EXCLUDE_START_DATE);
+
+// By iterating over the DatePeriod object, all of the
+// recurring dates within that period are printed.
+// Note that, in this case, 2012\-07\-01 is not printed.
+foreach ($period as $date) {
+    echo $date\->format('Y\-m\-d')."\en";
+}
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+2012\-07\-08
+2012\-07\-15
+2012\-07\-22
+2012\-07\-29
+.fi
+.RE
+.PP
+\fBDatePeriod example showing all last Thursdays in a year\fR
+.PP
+.RS 4
+.nf
+<?php
+$begin = new DateTime('2021\-12\-31');
+$end = new DateTime('2022\-12\-31 23:59:59');
+
+$interval = DateInterval::createFromDateString('last thursday of next month');
+$period = new DatePeriod($begin, $interval, $end, DatePeriod::EXCLUDE_START_DATE);
+
+foreach ($period as $dt) {
+    echo $dt\->format('l Y\-m\-d'), "\en";
+}
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+Thursday 2022\-01\-27
+Thursday 2022\-02\-24
+Thursday 2022\-03\-31
+Thursday 2022\-04\-28
+Thursday 2022\-05\-26
+Thursday 2022\-06\-30
+Thursday 2022\-07\-28
+Thursday 2022\-08\-25
+Thursday 2022\-09\-29
+Thursday 2022\-10\-27
+Thursday 2022\-11\-24
+Thursday 2022\-12\-29
+.fi
+.RE
+.SH NOTES
+Unbound numbers of repetitions as specified by ISO 8601 section 4.5 "Recurring time interval" are not supported, i.e. neither passing \fB"R/..."\fR as \fI$isostr\fR nor passing \fBnull\fR as \fI$end\fR would work.
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

@@ -1,0 +1,161 @@
+.TH "IMAGETTFTEXT" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+imagettftext \- Write text to the image using TrueType fonts
+.SH SYNOPSIS
+\fBimagettftext\fR(GdImage \fI$image\fR, float \fI$size\fR, float \fI$angle\fR, int \fI$x\fR, int \fI$y\fR, int \fI$color\fR, string \fI$font_filename\fR, string \fI$text\fR, array \fI$options\fR = []): array|false
+.SH DESCRIPTION
+Writes the given \fI$text\fR into the image using TrueType fonts.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Prior to PHP 8.0.0, \fBimagefttext()\fR was an extended variant of \fBimagettftext()\fR which additionally supported the \fI$extrainfo\fR. As of PHP 8.0.0, \fBimagettftext()\fR is an alias of \fBimagefttext()\fR.
+.RE
+.SH PARAMETERS
+\fI$image\fR
+.RS 4
+.PP
+A \fBGdImage\fR object, returned by one of the image creation functions, such as \fBimagecreatetruecolor()\fR.
+.RE
+.PP
+\fI$size\fR
+.RS 4
+.PP
+The font size in points.
+.RE
+.PP
+\fI$angle\fR
+.RS 4
+.PP
+The angle in degrees, with 0 degrees being left\-to\-right reading text. Higher values represent a counter\-clockwise rotation. For example, a value of 90 would result in bottom\-to\-top reading text.
+.RE
+.PP
+\fI$x\fR
+.RS 4
+.PP
+The coordinates given by \fI$x\fR and \fI$y\fR will define the basepoint of the first character (roughly the lower\-left corner of the character). This is different from the \fBimagestring()\fR, where \fI$x\fR and \fI$y\fR define the upper\-left corner of the first character. For example, "top left" is 0, 0.
+.RE
+.PP
+\fI$y\fR
+.RS 4
+.PP
+The y\-ordinate. This sets the position of the fonts baseline, not the very bottom of the character.
+.RE
+.PP
+\fI$color\fR
+.RS 4
+.PP
+The color index. Using the negative of a color index has the effect of turning off antialiasing. See \fBimagecolorallocate()\fR.
+.RE
+.PP
+\fI$fontfile\fR
+.RS 4
+.PP
+The path to the TrueType font you wish to use.
+.PP
+Depending on which version of the GD library PHP is using, \fIwhen \fI$fontfile\fR does not begin with a leading \fB/\fR then \fB.ttf\fR will be appended\fR to the filename and the library will attempt to search for that filename along a library\-defined font path.
+.PP
+When using versions of the GD library lower than 2.0.18, a \fBspace\fR character, rather than a semicolon, was used as the 'path separator' for different font files. Unintentional use of this feature will result in the warning message: \fBWarning: Could not find/open font\fR. For these affected versions, the only solution is moving the font to a path which does not contain spaces.
+.PP
+In many cases where a font resides in the same directory as the script using it the following trick will alleviate any include problems.
+.PP
+.RS 4
+.nf
+<?php
+// Set the environment variable for GD
+putenv('GDFONTPATH=' . realpath('.'));
+
+// Name the font to be used (note the lack of the .ttf extension)
+$font = 'SomeFont';
+?>
+.fi
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Note that open_basedir does \fInot\fR apply to \fI$fontfile\fR.
+.RE
+.RE
+.PP
+\fI$text\fR
+.RS 4
+.PP
+The text string in UTF\-8 encoding.
+.PP
+May include decimal numeric character references (of the form: \fB&#8364;\fR) to access characters in a font beyond position 127. The hexadecimal format (like \fB&#xA9;\fR) is supported. Strings in UTF\-8 encoding can be passed directly.
+.PP
+Named entities, such as \fB&copy;\fR, are not supported. Consider using \fBhtml_entity_decode()\fR to decode these named entities into UTF\-8 strings.
+.PP
+If a character is used in the string which is not supported by the font, a hollow rectangle will replace the character.
+.RE
+.PP
+\fI$options\fR
+.RS 4
+.PP
+An array with \fBlinespacing\fR key holding a \fBfloat\fR value.
+.RE
+.SH RETURN VALUES
+Returns an array with 8 elements representing four points making the bounding box of the text. The order of the points is lower left, lower right, upper right, upper left. The points are relative to the text regardless of the angle, so "upper left" means in the top left\-hand corner when you see the text horizontally. Returns \fBfalse\fR on error.
+.SH CHANGELOG
+8.0.0
+.RS 4
+.PP
+The \fI$options\fR has been added.
+.RE
+.SH EXAMPLES
+\fBimagettftext() example\fR
+.PP
+This example script will produce a white PNG 400x30 pixels, with the words "Testing..." in black (with grey shadow), in the font Arial.
+.PP
+.RS 4
+.nf
+<?php
+
+// Set the content\-type
+header('Content\-Type: image/png');
+
+// Create the image
+$im = imagecreatetruecolor(400, 30);
+
+// Create some colors
+$white = imagecolorallocate($im, 255, 255, 255);
+$grey = imagecolorallocate($im, 128, 128, 128);
+$black = imagecolorallocate($im, 0, 0, 0);
+imagefilledrectangle($im, 0, 0, 399, 29, $white);
+
+// The text to draw
+$text = 'Testing...';
+
+// Replace path by your own font path
+$font = 'arial.ttf';
+
+// Add some shadow to the text
+imagettftext($im, 20, 0, 11, 21, $grey, $font, $text);
+
+// Add the text
+imagettftext($im, 20, 0, 10, 20, $black, $font, $text);
+
+// Using imagepng() results in clearer text compared with imagejpeg()
+imagepng($im);
+
+?>
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+This function is only available if PHP is compiled with freetype support (\fB\-\-with\-freetype\-dir=DIR\fR)
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBimagettfbbox()\fR
+.IP \(bu 4
+\fBimagefttext()\fR
+.IP \(bu 4
+\fBimagestring()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

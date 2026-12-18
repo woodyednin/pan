@@ -1,0 +1,216 @@
+.TH "OCI_DEFINE_BY_NAME" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+oci_define_by_name \- Associates a PHP variable with a column for query fetches
+.SH SYNOPSIS
+\fBoci_define_by_name\fR(resource \fI$statement\fR, string \fI$column\fR, mixed \fI&$var\fR, int \fI$type\fR = 0): bool
+.SH DESCRIPTION
+Associates a PHP variable with a column for query fetches using \fBoci_fetch()\fR.
+.PP
+The \fBoci_define_by_name()\fR call must occur before executing \fBoci_execute()\fR.
+.SH PARAMETERS
+\fI$statement\fR
+.RS 4
+.PP
+A valid OCI8 statement identifier created by \fBoci_parse()\fR and executed by \fBoci_execute()\fR, or a \fBREF CURSOR\fR statement identifier.
+.RE
+.PP
+\fI$column\fR
+.RS 4
+.PP
+The column name used in the query.
+.PP
+Use uppercase for Oracle's default, non\-case sensitive column names. Use the exact column name case for case\-sensitive column names.
+.RE
+.PP
+\fI$var\fR
+.RS 4
+.PP
+The PHP variable that will contain the returned column value.
+.RE
+.PP
+\fI$type\fR
+.RS 4
+.PP
+The data type to be returned. Generally not needed. Note that Oracle\-style data conversions are not performed. For example, \fBSQLT_INT\fR will be ignored and the returned data type will still be \fBSQLT_CHR\fR.
+.PP
+You can optionally use \fBoci_new_descriptor()\fR to allocate LOB/ROWID/BFILE descriptors.
+.RE
+.SH RETURN VALUES
+Returns \fBtrue\fR on success or \fBfalse\fR on failure.
+.SH EXAMPLES
+\fBoci_define_by_name() example\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+if (!$conn) {
+    $e = oci_error();
+    exit(htmlentities($e['message'], ENT_QUOTES));
+}
+
+$sql = 'SELECT location_id, city FROM locations WHERE location_id < 1200';
+$stid = oci_parse($conn, $sql);
+
+// The defines MUST be done before executing
+oci_define_by_name($stid, 'LOCATION_ID', $locid);
+oci_define_by_name($stid, 'CITY', $city);
+
+oci_execute($stid);
+
+// Each fetch populates the previously defined variables with the next row's data
+while (oci_fetch($stid)) {
+    echo "Location id $locid is $city<br>\en";
+}
+
+// Displays:
+//   Location id 1000 is Roma
+//   Location id 1100 is Venice
+
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.PP
+\fBoci_define_by_name() with case sensitive column names\fR
+.PP
+.RS 4
+.nf
+<?php
+
+/*
+  Before running, create the table with a case sensitive column name:
+    CREATE TABLE mytab (id NUMBER, "MyDescription" VARCHAR2(30));
+    INSERT INTO mytab (id, "MyDescription") values (1, 'Iced Coffee');
+    COMMIT;
+*/
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+if (!$conn) {
+    $e = oci_error();
+    exit(htmlentities($e['message'], ENT_QUOTES));
+}
+
+$stid = oci_parse($conn, 'SELECT * FROM mytab');
+
+// Use uppercase for non case\-sensitive column names
+oci_define_by_name($stid, 'ID', $id);
+
+// Use the exact case for case\-sensitive column names
+oci_define_by_name($stid, 'MyDescription', $mydesc);
+
+oci_execute($stid);
+
+while (oci_fetch($stid)) {
+    echo "id $id is $mydesc<br>\en";
+}
+
+// Displays:
+//   id 1 is Iced Coffee
+
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.PP
+\fBoci_define_by_name() with LOB columns\fR
+.PP
+.RS 4
+.nf
+<?php
+
+/*
+  Before running, create the table:
+    CREATE TABLE mytab (id NUMBER, fruit CLOB);
+    INSERT INTO mytab (id, fruit) values (1, 'apple');
+    INSERT INTO mytab (id, fruit) values (2, 'orange');
+    COMMIT;
+*/
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+if (!$conn) {
+    $e = oci_error();
+    exit(htmlentities($e['message'], ENT_QUOTES));
+}
+
+$stid = oci_parse($conn, 'SELECT * FROM mytab');
+
+// The defines MUST be done before executing
+oci_define_by_name($stid, 'ID', $id);
+oci_define_by_name($stid, 'FRUIT', $fruit);  // $fruit will become a LOB descriptor
+
+oci_execute($stid);
+
+while (oci_fetch($stid)) {
+    echo $id . " is " . $fruit\->load(100) . "<br>\en";
+}
+
+// Displays:
+//   1 is apple
+//   2 is orange
+
+$fruit\->free();
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.PP
+\fBoci_define_by_name() with an explicit type\fR
+.PP
+.RS 4
+.nf
+<?php
+
+/*
+  Before running, create the table:
+    CREATE TABLE mytab (id NUMBER, fruit CLOB);
+    INSERT INTO mytab (id, fruit) values (1, 'apple');
+    INSERT INTO mytab (id, fruit) values (2, 'orange');
+    COMMIT;
+*/
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+if (!$conn) {
+    $e = oci_error();
+    exit(htmlentities($e['message'], ENT_QUOTES));
+}
+
+$stid = oci_parse($conn, 'SELECT * FROM mytab');
+
+// The defines MUST be done before executing
+oci_define_by_name($stid, 'ID', $id);
+
+$fruit = oci_new_descriptor($conn, OCI_D_LOB);
+oci_define_by_name($stid, 'FRUIT', $fruit, OCI_D_CLOB);
+
+oci_execute($stid);
+
+while (oci_fetch($stid)) {
+    echo $id . " is " . $fruit\->load(100) . "<br>\en";
+}
+
+// Displays:
+//   1 is apple
+//   2 is orange
+
+$fruit\->free();
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBoci_fetch()\fR
+.IP \(bu 4
+\fBoci_new_descriptor()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

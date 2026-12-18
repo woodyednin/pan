@@ -1,0 +1,210 @@
+.TH "SSL CONTEXT OPTIONS" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+SSL context options \- SSL context option listing
+.SH DESCRIPTION
+Context options for \fBssl://\fR and \fBtls://\fR transports.
+.SH OPTIONS
+\fI$peer_name\fR \fBstring\fR
+.RS 4
+.PP
+Peer name to be used. If this value is not set, then the name is guessed based on the hostname used when opening the stream.
+.RE
+.PP
+\fI$verify_peer\fR \fBbool\fR
+.RS 4
+.PP
+Require verification of SSL certificate used.
+.PP
+Defaults to \fBtrue\fR.
+.RE
+.PP
+\fI$verify_peer_name\fR \fBbool\fR
+.RS 4
+.PP
+Require verification of peer name.
+.PP
+Defaults to \fBtrue\fR.
+.RE
+.PP
+\fI$allow_self_signed\fR \fBbool\fR
+.RS 4
+.PP
+Allow self\-signed certificates. Requires \fI$verify_peer\fR.
+.PP
+Defaults to \fBfalse\fR
+.RE
+.PP
+\fI$cafile\fR \fBstring\fR
+.RS 4
+.PP
+Location of Certificate Authority file on local filesystem which should be used with the \fBverify_peer\fR context option to authenticate the identity of the remote peer.
+.RE
+.PP
+\fI$capath\fR \fBstring\fR
+.RS 4
+.PP
+If \fBcafile\fR is not specified or if the certificate is not found there, the directory pointed to by \fBcapath\fR is searched for a suitable certificate. \fBcapath\fR must be a correctly hashed certificate directory.
+.RE
+.PP
+\fI$local_cert\fR \fBstring\fR
+.RS 4
+.PP
+Path to local certificate file on filesystem. It must be a PEM encoded file which contains your certificate and private key. It can optionally contain the certificate chain of issuers. The private key also may be contained in a separate file specified by \fBlocal_pk\fR.
+.RE
+.PP
+\fI$local_pk\fR \fBstring\fR
+.RS 4
+.PP
+Path to local private key file on filesystem in case of separate files for certificate (\fBlocal_cert\fR) and private key.
+.RE
+.PP
+\fI$passphrase\fR \fBstring\fR
+.RS 4
+.PP
+Passphrase with which your \fBlocal_cert\fR file was encoded.
+.RE
+.PP
+\fI$verify_depth\fR \fBint\fR
+.RS 4
+.PP
+Abort if the certificate chain is too deep.
+.PP
+Defaults to no verification.
+.RE
+.PP
+\fI$ciphers\fR \fBstring\fR
+.RS 4
+.PP
+Sets the list of available ciphers. The format of the string is described in ciphers(1).
+.PP
+Defaults to \fBDEFAULT\fR.
+.RE
+.PP
+\fI$capture_peer_cert\fR \fBbool\fR
+.RS 4
+.PP
+If set to \fBtrue\fR a \fBpeer_certificate\fR context option will be created containing the peer certificate.
+.RE
+.PP
+\fI$capture_peer_cert_chain\fR \fBbool\fR
+.RS 4
+.PP
+If set to \fBtrue\fR a \fBpeer_certificate_chain\fR context option will be created containing the certificate chain.
+.RE
+.PP
+\fI$SNI_enabled\fR \fBbool\fR
+.RS 4
+.PP
+If set to \fBtrue\fR server name indication will be enabled. Enabling SNI allows multiple certificates on the same IP address.
+.RE
+.PP
+\fI$SNI_server_certs\fR \fBarray\fR
+.RS 4
+.PP
+An array of server names and their corresponding certificates to be used for SNI. The keys are the server names and the values are the paths to the certificate files on the local filesystem. The certificate files must be PEM encoded and contain both the certificate and private key.
+.PP
+Available as of PHP 5.6.0.
+.RE
+.PP
+\fI$alpn_protocols\fR \fBarray\fR
+.RS 4
+.PP
+An array of application layer protocol names to be used for ALPN (Application\-Layer Protocol Negotiation). The values are the protocol names as strings (e.g. "http/1.1", "h2").
+.PP
+Available as of PHP 7.0.0 and OpenSSL 1.0.2.
+.RE
+.PP
+\fI$no_ticket\fR \fBbool\fR
+.RS 4
+.PP
+If set, disable TLS session tickets. This can help to enhance security by providing Perfect Forward Secrecy (PFS).
+.PP
+Available as of PHP 5.3.6.
+.RE
+.PP
+\fI$disable_compression\fR \fBbool\fR
+.RS 4
+.PP
+If set, disable TLS compression. This can help mitigate the CRIME attack vector.
+.RE
+.PP
+\fI$peer_fingerprint\fR \fBstring\fR | \fBarray\fR
+.RS 4
+.PP
+Aborts when the remote certificate digest doesn't match the specified hash.
+.PP
+When a \fBstring\fR is used, the length will determine which hashing algorithm is applied, either "md5" (32) or "sha1" (40).
+.PP
+When an \fBarray\fR is used, the keys indicate the hashing algorithm name and each corresponding value is the expected digest.
+.RE
+.PP
+\fI$security_level\fR \fBint\fR
+.RS 4
+.PP
+Sets the security level. If not specified the library default security level is used. The security levels are described in SSL_CTX_get_security_level(3).
+.PP
+Available as of PHP 7.2.0 and OpenSSL 1.1.0.
+.RE
+.PP
+\fI$min_proto_version\fR \fBint\fR
+.RS 4
+.PP
+Sets the minimum protocol version allowed. If not specified the library default minimum protocol version is used. The protocol versions are described in SSL_CTX_set_min_proto_version(3).
+.PP
+Available as of PHP 7.3.0 and OpenSSL 1.1.0.
+.RE
+.PP
+\fI$max_proto_version\fR \fBint\fR
+.RS 4
+.PP
+Sets the maximum protocol version allowed. If not specified the library default maximum protocol version is used. The protocol versions are described in SSL_CTX_set_max_proto_version(3).
+.PP
+Available as of PHP 7.3.0 and OpenSSL 1.1.0.
+.RE
+.SH CHANGELOG
+7.3.0
+.RS 4
+.PP
+Added \fI$min_proto_version\fR and \fI$max_proto_version\fR. Requires OpenSSL >= 1.1.0.
+.RE
+.PP
+7.2.0
+.RS 4
+.PP
+Added \fI$security_level\fR. Requires OpenSSL >= 1.1.0.
+.RE
+.PP
+7.0.0
+.RS 4
+.PP
+Added \fI$alpn_protocols\fR. Requires OpenSSL >= 1.0.2.
+.RE
+.PP
+5.6.0
+.RS 4
+.PP
+Added \fI$SNI_server_certs\fR.
+.RE
+.PP
+5.3.6
+.RS 4
+.PP
+Added \fI$no_ticket\fR.
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+Because \fBssl://\fR is the underlying transport for the \fBhttps://\fR and \fBftps://\fR wrappers, any context options which apply to \fBssl://\fR also apply to \fBhttps://\fR and \fBftps://\fR.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+For SNI (Server Name Indication) to be available, then PHP must be compiled with OpenSSL 0.9.8j or greater. Use the \fBOPENSSL_TLSEXT_SERVER_NAME\fR to determine whether SNI is supported.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+context.socket
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

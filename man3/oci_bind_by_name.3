@@ -1,0 +1,638 @@
+.TH "OCI_BIND_BY_NAME" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+oci_bind_by_name \- Binds a PHP variable to an Oracle placeholder
+.SH SYNOPSIS
+\fBoci_bind_by_name\fR(resource \fI$statement\fR, string \fI$param\fR, mixed \fI&$var\fR, int \fI$max_length\fR = \-1, int \fI$type\fR = 0): bool
+.SH DESCRIPTION
+Binds a PHP variable \fI$var\fR to the Oracle bind variable placeholder \fI$param\fR. Binding is important for Oracle database performance and also as a way to avoid SQL Injection security issues.
+.PP
+Binding allows the database to reuse the statement context and caches from previous executions of the statement, even if another user or process originally executed it. Binding reduces SQL Injection concerns because the data associated with a bind variable is never treated as part of the SQL statement. It does not need quoting or escaping.
+.PP
+PHP variables that have been bound can be changed and the statement re\-executed without needing to re\-parse the statement or re\-bind.
+.PP
+In Oracle, bind variables are commonly divided into \fBIN\fR binds for values that are passed into the database, and \fBOUT\fR binds for values that are returned to PHP. A bind variable may be both \fBIN\fR and \fBOUT\fR. Whether a bind variable will be used for input or output is determined at run\-time.
+.PP
+You must specify \fI$max_length\fR when using an \fBOUT\fR bind so that PHP allocates enough memory to hold the returned value.
+.PP
+For \fBIN\fR binds it is recommended to set the \fI$max_length\fR length if the statement is re\-executed multiple times with different values for the PHP variable. Otherwise Oracle may truncate data to the length of the initial PHP variable value. If you don't know what the maximum length will be, then re\-call \fBoci_bind_by_name()\fR with the current data size prior to each \fBoci_execute()\fR call. Binding an unnecessarily large length will have an impact on process memory in the database.
+.PP
+A bind call tells Oracle which memory address to read data from. For \fBIN\fR binds that address needs to contain valid data when \fBoci_execute()\fR is called. This means that the variable bound must remain in scope until execution. If it doesn't, unexpected results or errors such as "ORA\-01460: unimplemented or unreasonable conversion requested" may occur. For \fBOUT\fR binds one symptom is no value being set in the PHP variable.
+.PP
+For a statement that is repeatedly executed, binding values that never change may reduce the ability of the Oracle optimizer to choose the best statement execution plan. Long running statements that are rarely re\-executed may not benefit from binding. However in both cases, binding might be safer than joining strings into a SQL statement, as this can be a security risk if unfiltered user text is concatenated.
+.SH PARAMETERS
+\fI$statement\fR
+.RS 4
+.PP
+A valid OCI8 statement identifier.
+.RE
+.PP
+\fI$param\fR
+.RS 4
+.PP
+The colon\-prefixed bind variable placeholder used in the statement. The colon is optional in \fI$param\fR. Oracle does not use question marks for placeholders.
+.RE
+.PP
+\fI$var\fR
+.RS 4
+.PP
+The PHP variable to be associated with \fI$param\fR
+.RE
+.PP
+\fI$max_length\fR
+.RS 4
+.PP
+Sets the maximum length for the data. If you set it to \-1, this function will use the current length of \fI$var\fR to set the maximum length. In this case the \fI$var\fR must exist and contain data when \fBoci_bind_by_name()\fR is called.
+.RE
+.PP
+\fI$type\fR
+.RS 4
+.PP
+The datatype that Oracle will treat the data as. The default \fI$type\fR used is \fBSQLT_CHR\fR. Oracle will convert the data between this type and the database column (or PL/SQL variable type), when possible.
+.PP
+If you need to bind an abstract datatype (LOB/ROWID/BFILE) you need to allocate it first using the \fBoci_new_descriptor()\fR function. The \fI$length\fR is not used for abstract datatypes and should be set to \-1.
+.PP
+Possible values for \fI$type\fR are:
+.IP \(bu 4
+\fBSQLT_BFILEE\fR or \fBOCI_B_BFILE\fR \- for BFILEs;
+.IP \(bu 4
+\fBSQLT_CFILEE\fR or \fBOCI_B_CFILEE\fR \- for CFILEs;
+.IP \(bu 4
+\fBSQLT_CLOB\fR or \fBOCI_B_CLOB\fR \- for CLOBs;
+.IP \(bu 4
+\fBSQLT_BLOB\fR or \fBOCI_B_BLOB\fR \- for BLOBs;
+.IP \(bu 4
+\fBSQLT_RDD\fR or \fBOCI_B_ROWID\fR \- for ROWIDs;
+.IP \(bu 4
+\fBSQLT_NTY\fR or \fBOCI_B_NTY\fR \- for named datatypes;
+.IP \(bu 4
+\fBSQLT_INT\fR or \fBOCI_B_INT\fR \- for integers;
+.IP \(bu 4
+\fBSQLT_CHR\fR \- for VARCHARs;
+.IP \(bu 4
+\fBSQLT_BIN\fR or \fBOCI_B_BIN\fR \- for RAW columns;
+.IP \(bu 4
+\fBSQLT_LNG\fR \- for LONG columns;
+.IP \(bu 4
+\fBSQLT_LBI\fR \- for LONG RAW columns;
+.IP \(bu 4
+\fBSQLT_RSET\fR \- for cursors created with \fBoci_new_cursor()\fR;
+.IP \(bu 4
+\fBSQLT_BOL\fR or \fBOCI_B_BOL\fR \- for PL/SQL BOOLEANs (Requires Oracle Database 12c)
+.RE
+.SH RETURN VALUES
+Returns \fBtrue\fR on success or \fBfalse\fR on failure.
+.SH EXAMPLES
+\fBInserting data with oci_bind_by_name()\fR
+.PP
+.RS 4
+.nf
+<?php
+
+// Create the table with:
+//   CREATE TABLE mytab (id NUMBER, text VARCHAR2(40));
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+if (!$conn) {
+    $m = oci_error();
+    exit(htmlentities($m['message']));
+}
+
+$stid = oci_parse($conn,"INSERT INTO mytab (id, text) VALUES(:id_bv, :text_bv)");
+
+$id = 1;
+$text = "Data to insert     ";
+oci_bind_by_name($stid, ":id_bv", $id);
+oci_bind_by_name($stid, ":text_bv", $text);
+oci_execute($stid);
+
+// Table now contains: 1, 'Data to insert     '
+
+?>
+.fi
+.RE
+.PP
+\fBBinding once for multiple executions\fR
+.PP
+.RS 4
+.nf
+<?php
+
+// Create the table with:
+//   CREATE TABLE mytab (id NUMBER);
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+if (!$conn) {
+    $m = oci_error();
+    exit(htmlentities($m['message']));
+}
+
+$a = array(1,3,5,7,11);  // data to insert
+
+$stid = oci_parse($conn, 'INSERT INTO mytab (id) VALUES (:bv)');
+oci_bind_by_name($stid, ':bv', $v, 20);
+foreach ($a as $v) {
+    $r = oci_execute($stid, OCI_DEFAULT);  // don't auto commit
+}
+oci_commit($conn); // commit everything at once
+
+// Table contains five rows: 1, 3, 5, 7, 11
+
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.PP
+\fBBinding with a foreach loop\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+if (!$conn) {
+    $m = oci_error();
+    exit(htmlentities($m['message']));
+}
+
+$sql = 'SELECT * FROM departments WHERE department_name = :dname AND location_id = :loc';
+$stid = oci_parse($conn, $sql);
+
+$ba = array(':dname' => 'IT Support', ':loc' => 1700);
+
+foreach ($ba as $key => $val) {
+
+    // oci_bind_by_name($stid, $key, $val) does not work
+    // because it binds each placeholder to the same location: $val
+    // instead use the actual location of the data: $ba[$key]
+    oci_bind_by_name($stid, $key, $ba[$key]);
+}
+
+oci_execute($stid);
+$row = oci_fetch_array($stid, OCI_ASSOC+OCI_RETURN_NULLS);
+foreach ($row as $item) {
+    print $item."<br>\en";
+}
+
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.PP
+\fBBinding in a WHERE clause\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$conn = oci_connect("hr", "hrpwd", "localhost/XE");
+if (!$conn) {
+    $m = oci_error();
+    exit(htmlentities($m['message']));
+}
+
+$sql = 'SELECT last_name FROM employees WHERE department_id = :didbv ORDER BY last_name';
+$stid = oci_parse($conn, $sql);
+$didbv = 60;
+oci_bind_by_name($stid, ':didbv', $didbv);
+oci_execute($stid);
+while (($row = oci_fetch_array($stid, OCI_ASSOC)) != false) {
+    echo $row['LAST_NAME'] ."<br>\en";
+}
+
+// Output is
+//    Austin
+//    Ernst
+//    Hunold
+//    Lorentz
+//    Pataballa
+
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.PP
+\fBBinding with a LIKE clause\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+if (!$conn) {
+    $m = oci_error();
+    exit(htmlentities($m['message']));
+}
+
+// Find all cities that begin with 'South'
+$stid = oci_parse($conn, "SELECT city FROM locations WHERE city LIKE :bv");
+$city = 'South%';  // '%' is a wildcard in SQL
+oci_bind_by_name($stid, ":bv", $city);
+oci_execute($stid);
+oci_fetch_all($stid, $res);
+
+foreach ($res['CITY'] as $c) {
+    print $c . "<br>\en";
+}
+// Output is
+//   South Brunswick
+//   South San Francisco
+//   Southlake
+
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.PP
+\fBBinding with REGEXP_LIKE\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+if (!$conn) {
+    $m = oci_error();
+    exit(htmlentities($m['message']));
+}
+
+// Find all cities that contain 'ing'
+$stid = oci_parse($conn, "SELECT city FROM locations WHERE REGEXP_LIKE(city, :bv)");
+$city = '.*ing.*';
+oci_bind_by_name($stid, ":bv", $city);
+oci_execute($stid);
+oci_fetch_all($stid, $res);
+
+foreach ($res['CITY'] as $c) {
+    print $c . "<br>\en";
+}
+// Output is
+//   Beijing
+//   Singapore
+
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.PP
+For a small, fixed number of IN clause conditions, use individual bind variables. Values unknown at run time can be set to NULL. This allows a single statement to be used by all application users, maximizing Oracle DB cache efficiency.
+.PP
+\fBBinding Multiple Values in an IN Clause\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+if (!$conn) {
+    $m = oci_error();
+    exit(htmlentities($m['message']));
+}
+
+$sql = 'SELECT last_name FROM employees WHERE employee_id in (:e1, :e2, :e3)';
+$stid = oci_parse($conn, $sql);
+$mye1 = 103;
+$mye2 = 104;
+$mye3 = NULL; // pretend we were not given this value
+oci_bind_by_name($stid, ':e1', $mye1);
+oci_bind_by_name($stid, ':e2', $mye2);
+oci_bind_by_name($stid, ':e3', $mye3);
+oci_execute($stid);
+oci_fetch_all($stid, $res);
+foreach ($res['LAST_NAME'] as $name) {
+    print $name ."<br>\en";
+}
+
+// Output is
+//   Ernst
+//   Hunold
+
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.PP
+\fBBinding a ROWID returned by a query\fR
+.PP
+.RS 4
+.nf
+<?php
+
+// Create the table with:
+//   CREATE TABLE mytab (id NUMBER, salary NUMBER, name VARCHAR2(40));
+//   INSERT INTO mytab (id, salary, name) VALUES (1, 100, 'Chris');
+//   COMMIT;
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+if (!$conn) {
+    $m = oci_error();
+    exit(htmlentities($m['message']));
+}
+
+$stid = oci_parse($conn, 'SELECT ROWID, name FROM mytab WHERE id = :id_bv FOR UPDATE');
+$id = 1;
+oci_bind_by_name($stid, ':id_bv', $id);
+oci_execute($stid);
+$row = oci_fetch_array($stid, OCI_ASSOC+OCI_RETURN_NULLS);
+$rid = $row['ROWID'];
+$name = $row['NAME'];
+
+// Change name to upper case & save the changes
+$name = strtoupper($name);
+$stid = oci_parse($conn, 'UPDATE mytab SET name = :n_bv WHERE ROWID = :r_bv');
+oci_bind_by_name($stid, ':n_bv', $name);
+oci_bind_by_name($stid, ':r_bv', $rid, \-1, OCI_B_ROWID);
+oci_execute($stid);
+
+// The table now contains 1, 100, CHRIS
+
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.PP
+\fBBinding a ROWID on INSERT\fR
+.PP
+.RS 4
+.nf
+<?php
+
+// This example inserts an id & name, and then updates the salary
+// Create the table with:
+//   CREATE TABLE mytab (id NUMBER, salary NUMBER, name VARCHAR2(40));
+//
+// Based on original ROWID example by thies at thieso dot net (980221)
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+if (!$conn) {
+    $m = oci_error();
+    exit(htmlentities($m['message']));
+}
+
+$sql = "INSERT INTO mytab (id, name) VALUES(:id_bv, :name_bv)
+        RETURNING ROWID INTO :rid";
+
+$ins_stid = oci_parse($conn, $sql);
+
+$rowid = oci_new_descriptor($conn, OCI_D_ROWID);
+oci_bind_by_name($ins_stid, ":id_bv",   $id,    10);
+oci_bind_by_name($ins_stid, ":name_bv", $name,  32);
+oci_bind_by_name($ins_stid, ":rid",     $rowid, \-1, OCI_B_ROWID);
+
+$sql = "UPDATE mytab SET salary = :salary WHERE ROWID = :rid";
+$upd_stid = oci_parse($conn, $sql);
+oci_bind_by_name($upd_stid, ":rid", $rowid, \-1, OCI_B_ROWID);
+oci_bind_by_name($upd_stid, ":salary", $salary,   32);
+
+// ids and names to insert
+$data = array(1111 => "Larry",
+              2222 => "Bill",
+              3333 => "Jim");
+
+// Salary of each person
+$salary = 10000;
+
+// Insert and immediately update each row
+foreach ($data as $id => $name) {
+    oci_execute($ins_stid);
+    oci_execute($upd_stid);
+}
+
+$rowid\->free();
+oci_free_statement($upd_stid);
+oci_free_statement($ins_stid);
+
+// Show the new rows
+$stid = oci_parse($conn, "SELECT * FROM mytab");
+oci_execute($stid);
+while ($row = oci_fetch_array($stid, OCI_ASSOC+OCI_RETURN_NULLS)) {
+    var_dump($row);
+}
+
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.PP
+\fBBinding for a PL/SQL stored function\fR
+.PP
+.RS 4
+.nf
+<?php
+
+//  Before running the PHP program, create a stored function in
+//  SQL*Plus or SQL Developer:
+//
+//  CREATE OR REPLACE FUNCTION myfunc(p IN NUMBER) RETURN NUMBER AS
+//  BEGIN
+//      RETURN p * 3;
+//  END;
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+if (!$conn) {
+    $e = oci_error();
+    exit(htmlentities($e['message']));
+}
+
+$p = 8;
+
+$stid = oci_parse($conn, 'begin :r := myfunc(:p); end;');
+oci_bind_by_name($stid, ':p', $p);
+
+// The return value is an OUT bind. The default type will be a string
+// type so binding a length 40 means that at most 40 digits will be
+// returned.
+oci_bind_by_name($stid, ':r', $r, 40);
+
+oci_execute($stid);
+
+print "$r\en";   // prints 24
+
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.PP
+\fBBinding parameters for a PL/SQL stored procedure\fR
+.PP
+.RS 4
+.nf
+<?php
+
+//  Before running the PHP program, create a stored procedure in
+//  SQL*Plus or SQL Developer:
+//
+//  CREATE OR REPLACE PROCEDURE myproc(p1 IN NUMBER, p2 OUT NUMBER) AS
+//  BEGIN
+//      p2 := p1 * 2;
+//  END;
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+if (!$conn) {
+    $e = oci_error();
+    exit(htmlentities($e['message']));
+}
+
+$p1 = 8;
+
+$stid = oci_parse($conn, 'begin myproc(:p1, :p2); end;');
+oci_bind_by_name($stid, ':p1', $p1);
+
+// The second procedure parameter is an OUT bind. The default type
+// will be a string type so binding a length 40 means that at most 40
+// digits will be returned.
+oci_bind_by_name($stid, ':p2', $p2, 40);
+
+oci_execute($stid);
+
+print "$p2\en";   // prints 16
+
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.PP
+\fBBinding a CLOB column\fR
+.PP
+.RS 4
+.nf
+<?php
+
+// Before running, create the table:
+//     CREATE TABLE mytab (mykey NUMBER, myclob CLOB);
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+if (!$conn) {
+    $e = oci_error();
+    exit(htmlentities($e['message']));
+}
+
+$mykey = 12343;  // arbitrary key for this example;
+
+$sql = "INSERT INTO mytab (mykey, myclob)
+        VALUES (:mykey, EMPTY_CLOB())
+        RETURNING myclob INTO :myclob";
+
+$stid = oci_parse($conn, $sql);
+$clob = oci_new_descriptor($conn, OCI_D_LOB);
+oci_bind_by_name($stid, ":mykey", $mykey, 5);
+oci_bind_by_name($stid, ":myclob", $clob, \-1, OCI_B_CLOB);
+oci_execute($stid, OCI_DEFAULT);
+$clob\->save("A very long string");
+
+oci_commit($conn);
+
+// Fetching CLOB data
+
+$query = 'SELECT myclob FROM mytab WHERE mykey = :mykey';
+
+$stid = oci_parse ($conn, $query);
+oci_bind_by_name($stid, ":mykey", $mykey, 5);
+oci_execute($stid);
+
+print '<table border="1">';
+while ($row = oci_fetch_array($stid, OCI_ASSOC+OCI_RETURN_LOBS)) {
+    print '<tr><td>'.$row['MYCLOB'].'</td></tr>';
+    // In a loop, freeing the large variable before the 2nd fetch reduces PHP's peak memory usage
+    unset($row);  
+}
+print '</table>';
+
+?>
+.fi
+.RE
+.PP
+\fBBinding a PL/SQL BOOLEAN\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+if (!$conn) {
+    $e = oci_error();
+    exit(htmlentities($e['message']));
+}
+
+$plsql = 
+  "begin
+    :output1 := true;
+    :output2 := false;
+   end;";
+
+$s = oci_parse($c, $plsql);
+oci_bind_by_name($s, ':output1', $output1, \-1, OCI_B_BOL);
+oci_bind_by_name($s, ':output2', $output2, \-1, OCI_B_BOL);
+oci_execute($s);
+var_dump($output1);  // true
+var_dump($output2);  // false
+
+?>
+.fi
+.RE
+.SH NOTES
+\fBWarning:\fR
+.RS 4
+.PP
+Do not use \fBaddslashes()\fR and \fBoci_bind_by_name()\fR simultaneously as no quoting is needed. Any magically applied quotes will be written into your database because \fBoci_bind_by_name()\fR inserts data verbatim and does not remove quotes or escape characters.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+If you bind a string to a \fBCHAR\fR column in a \fBWHERE\fR clause, remember that Oracle uses blank\-padded comparison semantics for \fBCHAR\fR columns. Your PHP variable should be blank padded to the same width as the column for the \fBWHERE\fR clause to succeed.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+The PHP \fI$var\fR argument is a reference. Some forms of loops do not work as expected:
+.PP
+.RS 4
+.nf
+<?php
+foreach ($myarray as $key => $value)  {
+    oci_bind_by_name($stid, $key, $value);
+}
+?>
+.fi
+.RE
+.PP
+This binds each key to the location of $value, so all bound variables end up pointing to the last loop iteration's value. Instead use the following:
+.PP
+.RS 4
+.nf
+<?php
+foreach ($myarray as $key => $value) {
+    oci_bind_by_name($stid, $key, $myarray[$key]);
+}
+?>
+.fi
+.RE
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBoci_bind_array_by_name()\fR
+.IP \(bu 4
+\fBoci_parse()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

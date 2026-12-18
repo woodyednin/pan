@@ -1,0 +1,219 @@
+.TH "HTTP CONTEXT OPTIONS" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+HTTP context options \- HTTP context option listing
+.SH DESCRIPTION
+Context options for \fBhttp://\fR and \fBhttps://\fR transports.
+.SH OPTIONS
+\fI$method\fR \fBstring\fR
+.RS 4
+.PP
+\fBGET\fR, \fBPOST\fR, or any other HTTP method supported by the remote server.
+.PP
+Defaults to \fBGET\fR.
+.RE
+.PP
+\fI$header\fR \fBarray\fR or \fBstring\fR
+.RS 4
+.PP
+Additional headers to be sent during request. Values in this option will override other values (such as \fBUser\-agent:\fR, \fBHost:\fR, and \fBAuthentication:\fR), even when following \fBLocation:\fR redirects. Thus it is not recommended to set a \fBHost:\fR header, if \fI$follow_location\fR is enabled.
+.PP
+String value should be \fBKey: value\fR pairs delimited by \fB\er\en\fR, e.g. \fB"Content\-Type: application/json\er\enConnection: close"\fR. Array value should be a list of \fBKey: value\fR pairs, e.g. \fB["Content\-Type: application/json", "Connection: close"]\fR.
+.RE
+.PP
+\fI$user_agent\fR \fBstring\fR
+.RS 4
+.PP
+Value to send with \fBUser\-Agent:\fR header. This value will only be used if user\-agent is \fInot\fR specified in the \fBheader\fR context option above.
+.PP
+By default the user_agent \fBphp.ini\fR setting is used.
+.RE
+.PP
+\fI$content\fR \fBstring\fR
+.RS 4
+.PP
+Additional data to be sent after the headers. Typically used with POST or PUT requests.
+.RE
+.PP
+\fI$proxy\fR \fBstring\fR
+.RS 4
+.PP
+URI specifying address of proxy server (e.g. \fBtcp://proxy.example.com:5100\fR).
+.RE
+.PP
+\fI$request_fulluri\fR \fBbool\fR
+.RS 4
+.PP
+When set to \fBtrue\fR, the entire URI will be used when constructing the request (e.g. \fBGET http://www.example.com/path/to/file.html HTTP/1.1\fR). While this is a non\-standard request format, some proxy servers require it.
+.PP
+Defaults to \fBfalse\fR.
+.RE
+.PP
+\fI$follow_location\fR \fBint\fR
+.RS 4
+.PP
+Follow \fBLocation\fR header redirects. Set to \fB0\fR to disable.
+.PP
+When this option is not set, redirects are only followed for the \fB300\fR, \fB301\fR, \fB302\fR, \fB303\fR, \fB307\fR and \fB308\fR response codes. Setting it to \fB1\fR is not equivalent: any response carrying a \fBLocation\fR header is then followed, whatever its response code.
+.RE
+.PP
+\fI$max_redirects\fR \fBint\fR
+.RS 4
+.PP
+The max number of redirects to follow. Value \fB1\fR or less means that no redirects are followed.
+.PP
+Defaults to \fB20\fR.
+.RE
+.PP
+\fI$protocol_version\fR \fBfloat\fR
+.RS 4
+.PP
+HTTP protocol version.
+.PP
+Defaults to \fB1.1\fR as of PHP 8.0.0; prior to that version the default was \fB1.0\fR. Set it to \fB1.0\fR to send HTTP/1.0 requests.
+.RE
+.PP
+\fI$timeout\fR \fBfloat\fR
+.RS 4
+.PP
+Read timeout in seconds, specified by a \fBfloat\fR (e.g. \fB10.5\fR).
+.PP
+By default the default_socket_timeout \fBphp.ini\fR setting is used.
+.RE
+.PP
+\fI$ignore_errors\fR \fBbool\fR
+.RS 4
+.PP
+Fetch the content even on failure status codes.
+.PP
+Defaults to \fBfalse\fR.
+.RE
+.PP
+\fI$uri_parser_class\fR \fBstring\fR or \fBnull\fR
+.RS 4
+.PP
+The class to use for parsing URIs. When \fBnull\fR, the legacy behavior based on \fBparse_url()\fR is used. Accepted values are \fBUri\eRfc3986\eUri\fR (RFC 3986 compliant parser) and \fBUri\eWhatWg\eUrl\fR (WHATWG URL Standard parser). Custom userland implementations are not supported.
+.PP
+Defaults to \fBnull\fR.
+.RE
+.SH CHANGELOG
+8.5.0
+.RS 4
+.PP
+The \fI$uri_parser_class\fR option was added.
+.RE
+.SH EXAMPLES
+\fBFetch a page and send POST data\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$postdata = http_build_query(
+    [
+        'var1' => 'some content',
+        'var2' => 'doh',
+    ]
+);
+
+$opts = [
+    'http' => [
+        'method'  => 'POST',
+        'header'  => 'Content\-type: application/x\-www\-form\-urlencoded',
+        'content' => $postdata,
+    ]
+];
+
+$context = stream_context_create($opts);
+
+$result = file_get_contents('http://example.com/submit.php', false, $context);
+
+?>
+.fi
+.RE
+.PP
+\fBIgnore redirects but fetch headers and content\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$url = "http://www.example.org/header.php";
+
+$opts = [
+    'http' => [
+        'method'        => 'GET',
+        'max_redirects' => '0',
+        'ignore_errors' => '1',
+    ]
+];
+
+$context = stream_context_create($opts);
+$stream = fopen($url, 'r', false, $context);
+
+// header information as well as meta data
+// about the stream
+var_dump(stream_get_meta_data($stream));
+
+// actual data at $url
+var_dump(stream_get_contents($stream));
+fclose($stream);
+?>
+.fi
+.RE
+.PP
+\fBSend HTTP/1.0 requests\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$context = stream_context_create([
+    'http' => [
+        'protocol_version' => 1.0,
+    ],
+]);
+
+$result = file_get_contents('http://example.com/', false, $context);
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+\fBUnderlying socket stream context options\fR
+.PP
+Additional context options may be supported by the underlying transport For \fBhttp://\fR streams, refer to context options for the \fBtcp://\fR transport. For \fBhttps://\fR streams, refer to context options for the \fBssl://\fR transport.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+\fBHTTP status line\fR
+.PP
+When this stream wrapper follows a redirect, the \fBwrapper_data\fR returned by \fBstream_get_meta_data()\fR might not necessarily contain the HTTP status line that actually applies to the content data at index \fB0\fR.
+.PP
+.RS 4
+.nf
+array (
+  'wrapper_data' =>
+  array (
+    0 => 'HTTP/1.0 301 Moved Permanently',
+    1 => 'Cache\-Control: no\-cache',
+    2 => 'Connection: close',
+    3 => 'Location: http://example.com/foo.jpg',
+    4 => 'HTTP/1.1 200 OK',
+    ...
+.fi
+.RE
+.PP
+The first request returned a \fB301\fR (permanent redirect), so the stream wrapper automatically followed the redirect to get a \fB200\fR response (index = \fB4\fR).
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+wrappers.http
+.IP \(bu 4
+context.socket
+.IP \(bu 4
+context.ssl
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

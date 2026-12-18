@@ -1,0 +1,140 @@
+.TH "SETLOCALE" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+setlocale \- Set locale information
+.SH SYNOPSIS
+\fBsetlocale\fR(int \fI$category\fR, ?string \fI$locales\fR, string \fI...$rest\fR): string|false
+.PP
+Alternative signature (not supported with named arguments):
+.PP
+\fBsetlocale\fR(int \fI$category\fR, array \fI$locale_array\fR): string|false
+.SH DESCRIPTION
+Sets locale information.
+.PP
+PHP does not inherit the locale from the environment on startup. Every category starts as the \fB"C"\fR locale, except \fBLC_CTYPE\fR, which is set to \fB"C.UTF\-8"\fR if the system provides it. To use the locale set in the environment, call \fBsetlocale(LC_ALL, "")\fR explicitly.
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+The locale information is maintained per process, not per thread. If you are running PHP on a multithreaded server API, you may experience sudden changes in locale settings while a script is running, though the script itself never called \fBsetlocale()\fR. This happens due to other scripts running in different threads of the same process at the same time, changing the process\-wide locale using \fBsetlocale()\fR. On Windows, locale information is maintained per thread as of PHP 7.0.5.
+.RE
+.SH PARAMETERS
+\fI$category\fR
+.RS 4
+.PP
+\fI$category\fR is a named constant specifying the category of the functions affected by the locale setting:
+.IP \(bu 4
+\fBLC_ALL\fR for all of the below
+.IP \(bu 4
+\fBLC_COLLATE\fR for string comparison, see \fBstrcoll()\fR
+.IP \(bu 4
+\fBLC_CTYPE\fR for character classification and conversion, for example \fBctype_alpha()\fR
+.IP \(bu 4
+\fBLC_MONETARY\fR for \fBlocaleconv()\fR
+.IP \(bu 4
+\fBLC_NUMERIC\fR for decimal separator (See also \fBlocaleconv()\fR)
+.IP \(bu 4
+\fBLC_TIME\fR for date and time formatting with \fBstrftime()\fR
+.IP \(bu 4
+\fBLC_MESSAGES\fR for system responses (available if PHP was compiled with \fBlibintl\fR)
+.RE
+.PP
+\fI$locales\fR
+.RS 4
+.PP
+If \fI$locales\fR is the empty string \fB""\fR or is \fBnull\fR, the locale names will be set from the values of environment variables with the same names as the above categories, or from "LANG".
+.PP
+If \fI$locales\fR is \fB"0"\fR, the locale setting is not affected, only the current setting is returned.
+.PP
+If \fI$locales\fR is followed by additional parameters then each parameter is tried to be set as new locale until success. This is useful if a locale is known under different names on different systems or for providing a fallback for a possibly not available locale.
+.RE
+.PP
+\fI$rest\fR
+.RS 4
+.PP
+Optional string parameters to try as locale settings until success.
+.RE
+.PP
+\fI$locale_array\fR
+.RS 4
+.PP
+Each array element is tried to be set as new locale until success. This is useful if a locale is known under different names on different systems or for providing a fallback for a possibly not available locale.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+On Windows, setlocale(LC_ALL, '') sets the locale names from the system's regional/language settings (accessible via Control Panel).
+.RE
+.SH RETURN VALUES
+Returns the new current locale, or \fBfalse\fR if the locale functionality is not implemented on your platform, the specified locale does not exist or the category name is invalid.
+.PP
+An invalid category name also causes a warning message. Category/locale names can be found in RFC 1766 and ISO 639. Different systems have different naming schemes for locales.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+The return value of \fBsetlocale()\fR depends on the system that PHP is running. It returns exactly what the system \fBsetlocale\fR function returns.
+.RE
+.SH CHANGELOG
+8.5.0
+.RS 4
+.PP
+Passing an integer \fB0\fR as the \fI$locales\fR argument is no longer supported and now throws a \fBTypeError\fR.
+.RE
+.SH EXAMPLES
+\fBsetlocale() Examples\fR
+.PP
+.RS 4
+.nf
+<?php
+/* Set locale to Dutch */
+setlocale(LC_ALL, 'nl_NL');
+
+/* Output: vrijdag 22 december 1978 */
+echo strftime("%A %e %B %Y", mktime(0, 0, 0, 12, 22, 1978));
+
+/* try different possible locale names for german */
+$loc_de = setlocale(LC_ALL, 'de_DE@euro', 'de_DE', 'de', 'ge');
+echo "Preferred locale for german on this system is '$loc_de'";
+?>
+.fi
+.RE
+.PP
+\fBsetlocale() Retrieve current setting\fR
+.PP
+.RS 4
+.nf
+<?php
+/* Retrieve current setting */
+$current = setlocale(LC_ALL, null);
+
+echo "Current locale '$current'";
+?>
+.fi
+.RE
+.PP
+\fBsetlocale() Examples for Windows\fR
+.PP
+.RS 4
+.nf
+<?php
+/* Set locale to Dutch */
+setlocale(LC_ALL, 'nld_nld');
+
+/* Output: vrijdag 22 december 1978 */
+echo strftime("%A %d %B %Y", mktime(0, 0, 0, 12, 22, 1978));
+
+/* try different possible locale names for german */
+$loc_de = setlocale(LC_ALL, 'de_DE@euro', 'de_DE', 'deu_deu');
+echo "Preferred locale for german on this system is '$loc_de'";
+?>
+.fi
+.RE
+.SH NOTES
+\fBTip:\fR
+.RS 4
+.PP
+Windows users will find useful information about \fI$locales\fR strings at Microsoft's MSDN website. Supported language strings can be found in the language strings documentation and supported country/region strings in the country/region strings documentation.
+.RE
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

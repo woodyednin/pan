@@ -1,0 +1,133 @@
+.TH "SOCKET_SELECT" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+socket_select \- Runs the select() system call on the given arrays of sockets with a specified timeout
+.SH SYNOPSIS
+\fBsocket_select\fR(?array \fI&$read\fR, ?array \fI&$write\fR, ?array \fI&$except\fR, ?int \fI$seconds\fR, int \fI$microseconds\fR = 0): int|false
+.SH DESCRIPTION
+\fBsocket_select()\fR accepts arrays of sockets and waits for them to change status. Those coming with BSD sockets background will recognize that those socket arrays are in fact the so\-called file descriptor sets. Three independent arrays of sockets are watched.
+.SH PARAMETERS
+\fI$read\fR
+.RS 4
+.PP
+The sockets listed in the \fI$read\fR array will be watched to see if characters become available for reading (more precisely, to see if a read will not block \- in particular, a socket is also ready on end\-of\-file, in which case a \fBsocket_read()\fR will return a zero length string).
+.RE
+.PP
+\fI$write\fR
+.RS 4
+.PP
+The sockets listed in the \fI$write\fR array will be watched to see if a write will not block.
+.RE
+.PP
+\fI$except\fR
+.RS 4
+.PP
+The sockets listed in the \fI$except\fR array will be watched for exceptions.
+.RE
+.PP
+\fI$seconds\fR
+.RS 4
+.PP
+The \fI$seconds\fR and \fI$microseconds\fR together form the \fBtimeout\fR parameter. The \fBtimeout\fR is an upper bound on the amount of time elapsed before \fBsocket_select()\fR returns. \fI$seconds\fR may be zero, causing \fBsocket_select()\fR to return immediately. This is useful for polling. If \fI$seconds\fR is \fBnull\fR (no timeout), \fBsocket_select()\fR can block indefinitely.
+.RE
+.PP
+\fI$microseconds\fR
+.RS 4
+.PP
+See \fI$seconds\fR description.
+.RE
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+On exit, the arrays are modified to indicate which socket actually changed status. The original keys of the \fBarray\fRs are preserved.
+.RE
+.PP
+The three arrays all have to be passed, but an array that is of no interest can be an empty \fBarray\fR or \fBnull\fR; at least one of them must be a non\-empty \fBarray\fR. They are passed \fIby reference\fR and are modified once \fBsocket_select()\fR returns.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Due to a limitation in the current Zend Engine it is not possible to pass a constant modifier like \fBnull\fR directly as a parameter to a function which expects this parameter to be passed by reference. Instead use a temporary variable or an expression with the leftmost member being a temporary variable:
+.PP
+\fBUsing null with socket_select()\fR
+.PP
+.RS 4
+.nf
+<?php
+$e = NULL;
+socket_select($r, $w, $e, 0);
+?>
+.fi
+.RE
+.RE
+.SH RETURN VALUES
+On success \fBsocket_select()\fR returns the number of sockets contained in the modified arrays, which may be zero if the timeout expires before anything interesting happens. On error \fBfalse\fR is returned. The error code can be retrieved with \fBsocket_last_error()\fR.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Be sure to use the \fB===\fR operator when checking for an error. Since the \fBsocket_select()\fR may return 0 the comparison with \fB==\fR would evaluate to \fBtrue\fR:
+.PP
+\fBUnderstanding socket_select()'s result\fR
+.PP
+.RS 4
+.nf
+<?php
+$e = NULL;
+if (false === socket_select($r, $w, $e, 0)) {
+    echo "socket_select() failed, reason: " .
+        socket_strerror(socket_last_error()) . "\en";
+}
+?>
+.fi
+.RE
+.RE
+.SH ERRORS/EXCEPTIONS
+A \fBValueError\fR is thrown if none of \fI$read\fR, \fI$write\fR, and \fI$except\fR is a non\-empty array. A \fBTypeError\fR is thrown if any of these arrays contains a value that is not a \fBSocket\fR instance, or contains a closed socket.
+.SH EXAMPLES
+\fBsocket_select() example\fR
+.PP
+.RS 4
+.nf
+<?php
+/* Prepare the read array */
+$read   = array($socket1, $socket2);
+$write  = NULL;
+$except = NULL;
+$num_changed_sockets = socket_select($read, $write, $except, 0);
+
+if ($num_changed_sockets === false) {
+    /* Error handling */
+} else if ($num_changed_sockets > 0) {
+    /* At least at one of the sockets something interesting happened */
+}
+?>
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+Be aware that some socket implementations need to be handled very carefully. A few basic rules:
+.IP \(bu 4
+You should always try to use \fBsocket_select()\fR without timeout. Your program should have nothing to do if there is no data available. Code that depends on timeouts is not usually portable and difficult to debug.
+.IP \(bu 4
+No socket must be added to any set if you do not intend to check its result after the \fBsocket_select()\fR call, and respond appropriately. After \fBsocket_select()\fR returns, all sockets in all arrays must be checked. Any socket that is available for writing must be written to, and any socket available for reading must be read from.
+.IP \(bu 4
+When reading from or writing to a socket returned in the arrays, be aware that the full amount of data requested is not necessarily read or written. Be prepared for as little as a single byte.
+.IP \(bu 4
+It's common to most socket implementations that the only exception caught with the \fI$except\fR array is out\-of\-band data received on a socket.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBsocket_read()\fR
+.IP \(bu 4
+\fBsocket_write()\fR
+.IP \(bu 4
+\fBsocket_last_error()\fR
+.IP \(bu 4
+\fBsocket_strerror()\fR
+.IP \(bu 4
+\fBstream_select()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

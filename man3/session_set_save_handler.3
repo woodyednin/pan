@@ -1,0 +1,200 @@
+.TH "SESSION_SET_SAVE_HANDLER" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+session_set_save_handler \- Sets user\-level session storage functions
+.SH SYNOPSIS
+\fBsession_set_save_handler\fR(callable \fI$open\fR, callable \fI$close\fR, callable \fI$read\fR, callable \fI$write\fR, callable \fI$destroy\fR, callable \fI$gc\fR, ?callable \fI$create_sid\fR = null, ?callable \fI$validate_sid\fR = null, ?callable \fI$update_timestamp\fR = null): bool
+.PP
+Alternative signature (not supported with named arguments):
+.PP
+\fBsession_set_save_handler\fR(object \fI$sessionhandler\fR, bool \fI$register_shutdown\fR = true): bool
+.SH DESCRIPTION
+\fBsession_set_save_handler()\fR sets the user\-level session storage functions which are used for storing and retrieving data associated with a session. This is most useful when a storage method other than those supplied by PHP sessions is preferred, e.g. storing the session data in a local database.
+.SH PARAMETERS
+This function has two prototypes.
+.PP
+\fI$sessionhandler\fR
+.RS 4
+.PP
+An instance of a class implementing \fBSessionHandlerInterface\fR, and optionally \fBSessionIdInterface\fR and/or \fBSessionUpdateTimestampHandlerInterface\fR, such as \fBSessionHandler\fR, to register as the session handler.
+.RE
+.PP
+\fI$register_shutdown\fR
+.RS 4
+.PP
+Register \fBsession_write_close()\fR as a \fBregister_shutdown_function()\fR function.
+.RE
+.PP
+or
+.PP
+\fI$open\fR
+.RS 4
+.PP
+A callable with the following signature:
+.PP
+\fBopen\fR(string \fI$savePath\fR, string \fI$sessionName\fR): bool
+.PP
+The open callback works like a constructor in classes and is executed when the session is being opened. It is the first callback function executed when the session is started automatically or manually with \fBsession_start()\fR. Return value is \fBtrue\fR for success, \fBfalse\fR for failure.
+.RE
+.PP
+\fI$close\fR
+.RS 4
+.PP
+A callable with the following signature:
+.PP
+\fBclose\fR(): bool
+.PP
+The close callback works like a destructor in classes and is executed after the session write callback has been called. It is also invoked when \fBsession_write_close()\fR is called. Return value should be \fBtrue\fR for success, \fBfalse\fR for failure.
+.RE
+.PP
+\fI$read\fR
+.RS 4
+.PP
+A callable with the following signature:
+.PP
+\fBread\fR(string \fI$sessionId\fR): string|false
+.PP
+The \fI$read\fR callback must always return a session encoded (serialized) string, or an empty string if there is no data to read. It must return \fBfalse\fR to report a failure: \fBsession_start()\fR then emits an \fBE_WARNING\fR and returns \fBfalse\fR.
+.PP
+This callback is called internally by PHP when the session starts or when \fBsession_start()\fR is called. Before this callback is invoked PHP will invoke the \fI$open\fR callback.
+.PP
+The value this callback returns must be in exactly the same serialized format that was originally passed for storage to the \fI$write\fR callback. The value returned will be unserialized automatically by PHP and used to populate the \fI$_SESSION\fR superglobal. While the data looks similar to \fBserialize()\fR please note it is a different format which is specified in the session.serialize_handler ini setting.
+.RE
+.PP
+\fI$write\fR
+.RS 4
+.PP
+A callable with the following signature:
+.PP
+\fBwrite\fR(string \fI$sessionId\fR, string \fI$data\fR): bool
+.PP
+The \fI$write\fR callback is called when the session needs to be saved and closed. This callback receives the current session ID a serialized version the \fI$_SESSION\fR superglobal. The serialization method used internally by PHP is specified in the session.serialize_handler ini setting.
+.PP
+The serialized session data passed to this callback should be stored against the passed session ID. When retrieving this data, the \fI$read\fR callback must return the exact value that was originally passed to the \fI$write\fR callback.
+.PP
+This callback is invoked when PHP shuts down or explicitly when \fBsession_write_close()\fR is called. Note that after executing this function PHP will internally execute the \fI$close\fR callback.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+The "write" handler is not executed until after the output stream is closed. Thus, output from debugging statements in the "write" handler will never be seen in the browser. If debugging output is necessary, it is suggested that the debug output be written to a file instead.
+.RE
+.RE
+.PP
+\fI$destroy\fR
+.RS 4
+.PP
+A callable with the following signature:
+.PP
+\fBdestroy\fR(string \fI$sessionId\fR): bool
+.PP
+This callback is executed when a session is destroyed with \fBsession_destroy()\fR or with \fBsession_regenerate_id()\fR with the destroy parameter set to \fBtrue\fR. Return value should be \fBtrue\fR for success, \fBfalse\fR for failure.
+.RE
+.PP
+\fI$gc\fR
+.RS 4
+.PP
+A callable with the following signature:
+.PP
+\fBgc\fR(int \fI$lifetime\fR): int|false
+.PP
+The garbage collector callback is invoked internally by PHP periodically in order to purge old session data. The frequency is controlled by session.gc_probability and session.gc_divisor. The value of lifetime which is passed to this callback can be set in session.gc_maxlifetime. Return value should be the number of deleted sessions on success, \fBfalse\fR for failure.
+.RE
+.PP
+\fI$create_sid\fR
+.RS 4
+.PP
+A callable with the following signature:
+.PP
+\fBcreate_sid\fR(): string
+.PP
+This callback is executed when a new session ID is required. No parameters are provided, and the return value should be a string that is a valid session ID for your handler.
+.RE
+.PP
+\fI$validate_sid\fR
+.RS 4
+.PP
+A callable with the following signature:
+.PP
+\fBvalidate_sid\fR(string \fI$key\fR): bool
+.PP
+This callback is executed when a session is to be started, a session ID is supplied and session.use_strict_mode is enabled. The \fI$key\fR is the session ID to validate. A session ID is valid, if a session with that ID already exists. The return value should be \fBtrue\fR for success, \fBfalse\fR for failure.
+.RE
+.PP
+\fI$update_timestamp\fR
+.RS 4
+.PP
+A callable with the following signature:
+.PP
+\fBupdate_timestamp\fR(string \fI$key\fR, string \fI$val\fR): bool
+.PP
+This callback is executed when a session is updated. \fI$key\fR is the session ID, \fI$val\fR is the session data. The return value should be \fBtrue\fR for success, \fBfalse\fR for failure.
+.RE
+.SH RETURN VALUES
+Returns \fBtrue\fR on success or \fBfalse\fR on failure.
+.SH CHANGELOG
+8.6.0
+.RS 4
+.PP
+Passing an object which does not define the \fBSessionIdInterface::create_sid\fR or \fBSessionUpdateTimestampHandlerInterface::validateId\fR methods is now deprecated.
+.RE
+.PP
+8.4.0
+.RS 4
+.PP
+Calling \fBsession_set_save_handler()\fR with more than two arguments is now deprecated. Use the two argument signature instead.
+.RE
+.PP
+8.3.0
+.RS 4
+.PP
+\fI$create_sid\fR, \fI$validate_sid\fR and \fI$update_timestamp\fR are nullable now.
+.RE
+.SH EXAMPLES
+\fBCustom session handler: see full code in SessionHandlerInterface synopsis.\fR
+.PP
+We just show the invocation here, the full example can be seen in the \fBSessionHandlerInterface\fR synopsis linked above.
+.PP
+Note we use the OOP prototype with \fBsession_set_save_handler()\fR and register the shutdown function using the function's parameter flag. This is generally advised when registering objects as session save handlers.
+.PP
+.RS 4
+.nf
+<?php
+class MySessionHandler implements SessionHandlerInterface
+{
+    // implement interfaces here
+}
+
+$handler = new MySessionHandler();
+session_set_save_handler($handler, true);
+session_start();
+
+// proceed to set and retrieve values by key from $_SESSION
+.fi
+.RE
+.SH NOTES
+\fBWarning:\fR
+.RS 4
+.PP
+The \fI$write\fR and \fI$close\fR handlers are called after object destruction and therefore cannot use objects or throw exceptions. Exceptions are not able to be caught since will not be caught nor will any exception trace be displayed and the execution will just cease unexpectedly. The object destructors can however use sessions.
+.PP
+It is possible to call \fBsession_write_close()\fR from the destructor to solve this chicken and egg problem but the most reliable way is to register the shutdown function as described above.
+.RE
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+Current working directory is changed with some SAPIs if session is closed in the script termination. It is possible to close the session earlier with \fBsession_write_close()\fR.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+The session.save_handler configuration directive
+.IP \(bu 4
+The session.serialize_handler configuration directive.
+.IP \(bu 4
+The \fBregister_shutdown_function()\fR
+.IP \(bu 4
+The \fBsession_register_shutdown()\fR
+.IP \(bu 4
+Refer to save_handler.inc for a full procedural reference implementation
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

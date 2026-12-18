@@ -1,0 +1,321 @@
+.TH "NL_LANGINFO" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+nl_langinfo \- Query language and locale information
+.SH SYNOPSIS
+\fBnl_langinfo\fR(int \fI$item\fR): string|false
+.SH DESCRIPTION
+\fBnl_langinfo()\fR is used to access individual elements of the locale categories. Unlike \fBlocaleconv()\fR, which returns all of the elements, \fBnl_langinfo()\fR allows you to select any specific element.
+.SH PARAMETERS
+\fI$item\fR
+.RS 4
+.PP
+\fI$item\fR may be an integer value of the element or the constant name of the element. The following is a list of constant names for \fI$item\fR that may be used and their description. Some of these constants may not be defined or hold no value for certain locales.
+.PP
+\fBnl_langinfo Constants\fR
+.PP
+\fBLC_TIME Category Constants\fR
+.RS 4
+.RE
+.PP
+\fBABDAY_(1\-7)\fR
+.RS 4
+.PP
+Abbreviated name of n\-th day of the week.
+.RE
+.PP
+\fBDAY_(1\-7)\fR
+.RS 4
+.PP
+Name of the n\-th day of the week (DAY_1 = Sunday).
+.RE
+.PP
+\fBABMON_(1\-12)\fR
+.RS 4
+.PP
+Abbreviated name of the n\-th month of the year.
+.RE
+.PP
+\fBMON_(1\-12)\fR
+.RS 4
+.PP
+Name of the n\-th month of the year.
+.RE
+.PP
+\fBAM_STR\fR
+.RS 4
+.PP
+String for Ante meridian.
+.RE
+.PP
+\fBPM_STR\fR
+.RS 4
+.PP
+String for Post meridian.
+.RE
+.PP
+\fBD_T_FMT\fR
+.RS 4
+.PP
+String that can be used as the format string for \fBstrftime()\fR to represent time and date.
+.RE
+.PP
+\fBD_FMT\fR
+.RS 4
+.PP
+String that can be used as the format string for \fBstrftime()\fR to represent date.
+.RE
+.PP
+\fBT_FMT\fR
+.RS 4
+.PP
+String that can be used as the format string for \fBstrftime()\fR to represent time.
+.RE
+.PP
+\fBT_FMT_AMPM\fR
+.RS 4
+.PP
+String that can be used as the format string for \fBstrftime()\fR to represent time in 12\-hour format with ante/post meridian.
+.RE
+.PP
+\fBERA\fR
+.RS 4
+.PP
+Alternate era.
+.RE
+.PP
+\fBERA_YEAR\fR
+.RS 4
+.PP
+Year in alternate era format.
+.RE
+.PP
+\fBERA_D_T_FMT\fR
+.RS 4
+.PP
+Date and time in alternate era format (string can be used in \fBstrftime()\fR).
+.RE
+.PP
+\fBERA_D_FMT\fR
+.RS 4
+.PP
+Date in alternate era format (string can be used in \fBstrftime()\fR).
+.RE
+.PP
+\fBERA_T_FMT\fR
+.RS 4
+.PP
+Time in alternate era format (string can be used in \fBstrftime()\fR).
+.RE
+.PP
+\fBLC_MONETARY Category Constants\fR
+.RS 4
+.RE
+.PP
+\fBINT_CURR_SYMBOL\fR
+.RS 4
+.PP
+International currency symbol.
+.RE
+.PP
+\fBCURRENCY_SYMBOL\fR
+.RS 4
+.PP
+Local currency symbol.
+.RE
+.PP
+\fBCRNCYSTR\fR
+.RS 4
+.PP
+Same value as \fBCURRENCY_SYMBOL\fR.
+.RE
+.PP
+\fBMON_DECIMAL_POINT\fR
+.RS 4
+.PP
+Decimal point character.
+.RE
+.PP
+\fBMON_THOUSANDS_SEP\fR
+.RS 4
+.PP
+Thousands separator (groups of three digits).
+.RE
+.PP
+\fBMON_GROUPING\fR
+.RS 4
+.PP
+Like \fB"grouping"\fR element.
+.RE
+.PP
+\fBPOSITIVE_SIGN\fR
+.RS 4
+.PP
+Sign for positive values.
+.RE
+.PP
+\fBNEGATIVE_SIGN\fR
+.RS 4
+.PP
+Sign for negative values.
+.RE
+.PP
+\fBINT_FRAC_DIGITS\fR
+.RS 4
+.PP
+International fractional digits.
+.RE
+.PP
+\fBFRAC_DIGITS\fR
+.RS 4
+.PP
+Local fractional digits.
+.RE
+.PP
+\fBP_CS_PRECEDES\fR
+.RS 4
+.PP
+Returns 1 if \fBCURRENCY_SYMBOL\fR precedes a positive value.
+.RE
+.PP
+\fBP_SEP_BY_SPACE\fR
+.RS 4
+.PP
+Returns 1 if a space separates \fBCURRENCY_SYMBOL\fR from a positive value.
+.RE
+.PP
+\fBN_CS_PRECEDES\fR
+.RS 4
+.PP
+Returns 1 if \fBCURRENCY_SYMBOL\fR precedes a negative value.
+.RE
+.PP
+\fBN_SEP_BY_SPACE\fR
+.RS 4
+.PP
+Returns 1 if a space separates \fBCURRENCY_SYMBOL\fR from a negative value.
+.RE
+.PP
+\fBP_SIGN_POSN\fR
+.RS 4
+.IP \(bu 4
+Returns 0 if parentheses surround the quantity and \fBCURRENCY_SYMBOL\fR.
+.IP \(bu 4
+Returns 1 if the sign string precedes the quantity and \fBCURRENCY_SYMBOL\fR.
+.IP \(bu 4
+Returns 2 if the sign string follows the quantity and \fBCURRENCY_SYMBOL\fR.
+.IP \(bu 4
+Returns 3 if the sign string immediately precedes the \fBCURRENCY_SYMBOL\fR.
+.IP \(bu 4
+Returns 4 if the sign string immediately follows the \fBCURRENCY_SYMBOL\fR.
+.RE
+.PP
+\fBN_SIGN_POSN\fR
+.RS 4
+.RE
+.PP
+\fBLC_NUMERIC Category Constants\fR
+.RS 4
+.RE
+.PP
+\fBDECIMAL_POINT\fR
+.RS 4
+.PP
+Decimal point character.
+.RE
+.PP
+\fBRADIXCHAR\fR
+.RS 4
+.PP
+Same value as \fBDECIMAL_POINT\fR.
+.RE
+.PP
+\fBTHOUSANDS_SEP\fR
+.RS 4
+.PP
+Separator character for thousands (groups of three digits).
+.RE
+.PP
+\fBTHOUSEP\fR
+.RS 4
+.PP
+Same value as \fBTHOUSANDS_SEP\fR.
+.RE
+.PP
+\fBGROUPING\fR
+.RS 4
+.RE
+.PP
+\fBLC_MESSAGES Category Constants\fR
+.RS 4
+.RE
+.PP
+\fBYESEXPR\fR
+.RS 4
+.PP
+Regex string for matching \fB"yes"\fR input.
+.RE
+.PP
+\fBNOEXPR\fR
+.RS 4
+.PP
+Regex string for matching \fB"no"\fR input.
+.RE
+.PP
+\fBYESSTR\fR
+.RS 4
+.PP
+Output string for \fB"yes"\fR.
+.RE
+.PP
+\fBNOSTR\fR
+.RS 4
+.PP
+Output string for \fB"no"\fR.
+.RE
+.PP
+\fBLC_CTYPE Category Constants\fR
+.RS 4
+.RE
+.PP
+\fBCODESET\fR
+.RS 4
+.PP
+Return a string with the name of the character encoding.
+.RE
+.RE
+.SH RETURN VALUES
+Returns the element as a string, or \fBfalse\fR if \fI$item\fR is not valid.
+.SH EXAMPLES
+\fBnl_langinfo() example\fR
+.PP
+.RS 4
+.nf
+<?php
+
+var_dump(nl_langinfo(CODESET));
+var_dump(nl_langinfo(YESEXPR));
+?>
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+.RS 4
+.nf
+string(14) "ANSI_X3.4\-1968"
+string(5) "^[yY]"
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+This function is not implemented on Windows platforms.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBsetlocale()\fR
+.IP \(bu 4
+\fBlocaleconv()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

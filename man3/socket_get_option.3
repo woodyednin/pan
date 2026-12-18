@@ -1,0 +1,519 @@
+.TH "SOCKET_GET_OPTION" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+socket_get_option \- Gets socket options for the socket
+.SH SYNOPSIS
+\fBsocket_get_option\fR(Socket \fI$socket\fR, int \fI$level\fR, int \fI$option\fR): array|int|false
+.SH DESCRIPTION
+The \fBsocket_get_option()\fR function retrieves the value for the option specified by the \fI$option\fR parameter for the specified \fI$socket\fR.
+.SH PARAMETERS
+\fI$socket\fR
+.RS 4
+.PP
+A \fBSocket\fR instance created with \fBsocket_create()\fR or \fBsocket_accept()\fR.
+.RE
+.PP
+\fI$level\fR
+.RS 4
+.PP
+The \fI$level\fR parameter specifies the protocol level at which the option resides. For example, to retrieve options at the socket level, a \fI$level\fR parameter of \fBSOL_SOCKET\fR would be used. Other levels, such as \fBTCP\fR, can be used by specifying the protocol number of that level. Protocol numbers can be found by using the \fBgetprotobyname()\fR function.
+.RE
+.PP
+\fI$option\fR
+.RS 4
+.PP
+\fBAvailable Socket Options\fR
+.PP
+\fBSO_DEBUG\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Reports whether debugging information is being recorded.
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBSO_BROADCAST\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Reports whether transmission of broadcast messages is supported.
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBSO_REUSEADDR\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Reports whether local addresses can be reused.
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBSO_REUSEPORT\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Reports whether local ports can be reused.
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBSO_KEEPALIVE\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Reports whether connections are kept active with periodic transmission of messages. If the connected socket fails to respond to these messages, the connection is broken and processes writing to that socket are notified with a SIGPIPE signal.
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBSO_LINGER\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Reports whether the \fI$socket\fR lingers on \fBsocket_close()\fR if data is present. By default, when the socket is closed, it attempts to send all unsent data. In the case of a connection\-oriented socket, \fBsocket_close()\fR will wait for its peer to acknowledge the data.
+.PP
+If \fIl_onoff\fR is non\-zero and \fIl_linger\fR is zero, all the unsent data will be discarded and RST (reset) is sent to the peer in the case of a connection\-oriented socket.
+.PP
+On the other hand, if \fIl_onoff\fR is non\-zero and \fIl_linger\fR is non\-zero, \fBsocket_close()\fR will block until all the data is sent or the time specified in \fIl_linger\fR elapses. If the socket is non\-blocking, \fBsocket_close()\fR will fail and return an error.
+.PP
+\fIType:\fR
+\fBarray\fR. The array will contain two keys: \fIl_onoff\fR and \fIl_linger\fR.
+.RE
+.PP
+\fBSO_OOBINLINE\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Reports whether the \fI$socket\fR leaves out\-of\-band data inline.
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBSO_SNDBUF\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Reports the size of the send buffer.
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBSO_RCVBUF\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Reports the size of the receive buffer.
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBSO_ERROR\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Reports information about error status and clears it.
+.PP
+\fIType:\fR
+\fBint\fR (cannot be set by \fBsocket_set_option()\fR)
+.RE
+.PP
+\fBSO_TYPE\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Reports the \fI$socket\fR type (e.g. \fBSOCK_STREAM\fR).
+.PP
+\fIType:\fR
+\fBint\fR (cannot be set by \fBsocket_set_option()\fR)
+.RE
+.PP
+\fBSO_DONTROUTE\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Reports whether outgoing messages bypass the standard routing facilities.
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBSO_RCVLOWAT\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Reports the minimum number of bytes to process for \fI$socket\fR input operations.
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBSO_RCVTIMEO\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Reports the timeout value for input operations.
+.PP
+\fIType:\fR
+\fBarray\fR. The array will contain two keys: \fIsec\fR which is the seconds part on the timeout value and \fIusec\fR which is the microsecond part of the timeout value.
+.RE
+.PP
+\fBSO_SNDTIMEO\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Reports the timeout value specifying the amount of time that an output function blocks because flow control prevents data from being sent.
+.PP
+\fIType:\fR
+\fBarray\fR. The array will contain two keys: \fIsec\fR which is the seconds part on the timeout value and \fIusec\fR which is the microsecond part of the timeout value.
+.RE
+.PP
+\fBSO_SNDLOWAT\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Reports the minimum number of bytes to process for \fI$socket\fR output operations.
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBTCP_NODELAY\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Reports whether the Nagle TCP algorithm is disabled.
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBMCAST_JOIN_GROUP\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Joins a multicast group.
+.PP
+\fIType:\fR
+\fBarray\fR with keys \fB"group"\fR, specifying a \fBstring\fR with an IPv4 or IPv6 multicast address and \fB"interface"\fR, specifying either an interface number (type \fBint\fR) or a \fBstring\fR with the interface name, like \fB"eth0"\fR. \fB0\fR can be specified to indicate the interface should be selected using routing rules. (can only be used in \fBsocket_set_option()\fR)
+.RE
+.PP
+\fBMCAST_LEAVE_GROUP\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Leaves a multicast group.
+.PP
+\fIType:\fR
+\fBarray\fR. See \fBMCAST_JOIN_GROUP\fR for more information. (can only be used in \fBsocket_set_option()\fR)
+.RE
+.PP
+\fBMCAST_BLOCK_SOURCE\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Blocks packets arriving from a specific source to a specific multicast group, which must have been previously joined.
+.PP
+\fIType:\fR
+\fBarray\fR with the same keys as \fBMCAST_JOIN_GROUP\fR, plus one extra key, \fBsource\fR, which maps to a \fBstring\fR specifying an IPv4 or IPv6 address of the source to be blocked. (can only be used in \fBsocket_set_option()\fR)
+.RE
+.PP
+\fBMCAST_UNBLOCK_SOURCE\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Unblocks (start receiving again) packets arriving from a specific source address to a specific multicast group, which must have been previously joined.
+.PP
+\fIType:\fR
+\fBarray\fR with the same format as \fBMCAST_BLOCK_SOURCE\fR. (can only be used in \fBsocket_set_option()\fR)
+.RE
+.PP
+\fBMCAST_JOIN_SOURCE_GROUP\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Receive packets destined to a specific multicast group whose source address matches a specific value.
+.PP
+\fIType:\fR
+\fBarray\fR with the same format as \fBMCAST_BLOCK_SOURCE\fR. (can only be used in \fBsocket_set_option()\fR)
+.RE
+.PP
+\fBMCAST_LEAVE_SOURCE_GROUP\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Stop receiving packets destined to a specific multicast group whose source address matches a specific value.
+.PP
+\fIType:\fR
+\fBarray\fR with the same format as \fBMCAST_BLOCK_SOURCE\fR. (can only be used in \fBsocket_set_option()\fR)
+.RE
+.PP
+\fBIP_MULTICAST_IF\fR
+.RS 4
+.PP
+\fIDescription:\fR
+The outgoing interface for IPv4 multicast packets.
+.PP
+\fIType:\fR
+Either \fBint\fR specifying the interface number or a \fBstring\fR with an interface name, like \fBeth0\fR. The value \fB0\fR can be used to indicate the routing table is to be used in the interface selection. The function \fBsocket_get_option()\fR returns an interface index. Note that, unlike the C API, this option does NOT take an IP address. This eliminates the interface difference between \fBIP_MULTICAST_IF\fR and \fBIPV6_MULTICAST_IF\fR.
+.RE
+.PP
+\fBIPV6_MULTICAST_IF\fR
+.RS 4
+.PP
+\fIDescription:\fR
+The outgoing interface for IPv6 multicast packets.
+.PP
+\fIType:\fR
+The same as \fBIP_MULTICAST_IF\fR.
+.RE
+.PP
+\fBIP_MULTICAST_LOOP\fR
+.RS 4
+.PP
+\fIDescription:\fR
+The multicast loopback policy for IPv4 packets enables or disables loopback of outgoing multicasts, which must have been previously joined. The effect differs, however, whether it applies on unixes or Windows, the former being on the receive path whereas the latter being on the send path.
+.PP
+\fIType:\fR
+\fBint\fR (either \fB0\fR or \fB1\fR). For \fBsocket_set_option()\fR any value will be accepted and will be converted to a boolean following the usual PHP rules.
+.RE
+.PP
+\fBIPV6_MULTICAST_LOOP\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Analogous to \fBIP_MULTICAST_LOOP\fR, but for IPv6.
+.PP
+\fIType:\fR
+\fBint\fR. See \fBIP_MULTICAST_LOOP\fR.
+.RE
+.PP
+\fBIP_MULTICAST_TTL\fR
+.RS 4
+.PP
+\fIDescription:\fR
+The time\-to\-live of outgoing IPv4 multicast packets. This should be a value between 0 (don't leave the interface) and 255. The default value is 1 (only the local network is reached).
+.PP
+\fIType:\fR
+\fBint\fR between 0 and 255.
+.RE
+.PP
+\fBIPV6_MULTICAST_HOPS\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Analogous to \fBIP_MULTICAST_TTL\fR, but for IPv6 packets. The value \-1 is also accepted, meaning the route default should be used.
+.PP
+\fIType:\fR
+\fBint\fR between \-1 and 255.
+.RE
+.PP
+\fBSO_MARK\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Sets an identifier on the socket for packet filtering purpose on Linux.
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBSO_ACCEPTFILTER\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Adds an accept filter on the listened socket (FreeBSD/NetBSD). An accept filter kernel module needs to be loaded beforehand on FreeBSD (e.g. accf_http).
+.PP
+\fIType:\fR
+\fBstring\fR name of the filter (length 15 max).
+.RE
+.PP
+\fBSO_USER_COOKIE\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Sets an identifier on the socket for packet filtering purpose on FreeBSD.
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBSO_RTABLE\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Sets an identifier on the socket for packet filtering purpose on OpenBSD.
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBSO_DONTTRUNC\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Retain unread data.
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBSO_WANTMORE\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Give a hint when more data is ready.
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBTCP_DEFER_ACCEPT\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Don't notify a listening socket until data is ready.
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBSO_INCOMING_CPU\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Gets/Sets the cpu affinity of a socket.
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBSO_MEMINFO\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Gets all the meminfo of a socket.
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBSO_BPF_EXTENSIONS\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Gets the supported BPF extensions by the kernel to attach to a socket.
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBSO_SETFIB\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Sets the route table (FIB) of a socket. (FreeBSD only)
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBSOL_FILTER\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Filters attributed to a socket. (Solaris/Illumos only)
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBTCP_KEEPCNT\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Sets the maximum number of keepalive probes TCP should send before dropping the connection.
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBTCP_KEEPIDLE\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Sets the time the connection needs to remain idle.
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBTCP_KEEPINTVL\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Sets the time between individual keepalive probes.
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBTCP_KEEPALIVE\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Sets the time the connection needs to remain idle. (macOS only)
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.PP
+\fBTCP_NOTSENT_LOWAT\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Sets the limit number of unsent data in write queue by the socket stream. (Linux only)
+.PP
+\fIType:\fR
+\fBint\fR
+.RE
+.RE
+.SH RETURN VALUES
+Returns the value of the given option, or \fBfalse\fR on failure.
+.SH CHANGELOG
+8.0.0
+.RS 4
+.PP
+\fI$socket\fR is a \fBSocket\fR instance now; previously, it was a \fBresource\fR.
+.RE
+.SH EXAMPLES
+\fBsocket_get_option() example\fR
+.PP
+.RS 4
+.nf
+<?php
+$socket = socket_create_listen(1223);
+
+$linger = array('l_linger' => 1, 'l_onoff' => 1);
+socket_set_option($socket, SOL_SOCKET, SO_LINGER, $linger);
+
+var_dump(socket_get_option($socket, SOL_SOCKET, SO_REUSEADDR));
+?>
+.fi
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBsocket_create_listen()\fR
+.IP \(bu 4
+\fBsocket_set_option()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

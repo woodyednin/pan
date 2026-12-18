@@ -1,0 +1,168 @@
+.TH "OB_START" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+ob_start \- Turn on output buffering
+.SH SYNOPSIS
+\fBob_start\fR(?callable \fI$callback\fR = null, int \fI$chunk_size\fR = 0, int \fI$flags\fR = PHP_OUTPUT_HANDLER_STDFLAGS): bool
+.SH DESCRIPTION
+This function will turn output buffering on. While output buffering is active no output is sent from the script, instead the output is stored in an internal buffer. See outcontrol::what_output_is_buffered() on exactly what output is affected.
+.PP
+Output buffers are stackable, that is, \fBob_start()\fR may be called while another buffer is active. If multiple output buffers are active, output is being filtered sequentially through each of them in nesting order. See outcontrol::nesting_output_buffers() for more details.
+.PP
+See outcontrol::user_level_output_buffers() for a detailed description of output buffers.
+.SH PARAMETERS
+\fI$callback\fR
+.RS 4
+.PP
+An optional \fI$callback\fR \fBcallable\fR may be specified. It can also be bypassed by passing \fBnull\fR.
+.PP
+\fI$callback\fR is invoked when the output buffer is flushed (sent), cleaned, or when the output buffer is flushed at the end of the script.
+.PP
+The signature of the \fI$callback\fR is as follows:
+.PP
+\fBhandler\fR(string \fI$buffer\fR, int \fI$phase\fR): string
+.PP
+\fI$buffer\fR
+.RS 4
+.PP
+Contents of the output buffer.
+.RE
+.PP
+\fI$phase\fR
+.RS 4
+.PP
+Bitmask of \fBPHP_OUTPUT_HANDLER_\fI*\fR\fR constants . See outcontrol::flags_passed_to_output_handlers() for more details.
+.RE
+.PP
+If \fI$callback\fR returns \fBfalse\fR the contents of the buffer are returned. See outcontrol::output_handler_return_values() for more details.
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+Calling any of the following functions from within an output handler will result in a fatal error: \fBob_clean()\fR, \fBob_end_clean()\fR, \fBob_end_flush()\fR, \fBob_flush()\fR, \fBob_get_clean()\fR, \fBob_get_flush()\fR, \fBob_start()\fR.
+.RE
+.PP
+See outcontrol::output_handlers() and outcontrol::working_with_output_handlers() for more details on \fI$callback\fRs (output handlers).
+.RE
+.PP
+\fI$chunk_size\fR
+.RS 4
+.PP
+If the optional parameter \fI$chunk_size\fR is passed, the buffer will be flushed after any block of code resulting in output that causes the buffer's length to equal or exceed \fI$chunk_size\fR. The default value \fB0\fR means that all output is buffered until the buffer is turned off. A value of \fB1\fR means the buffer will be flushed after every output operation, effectively disabling buffering. \fI$chunk_size\fR also determines the initial size of the buffer reported by \fBob_get_status()\fR: \fB16384\fR bytes when it is \fB0\fR, and \fI$chunk_size\fR rounded up to the next multiple of \fB4096\fR otherwise. See outcontrol::buffer_size() for more details.
+.RE
+.PP
+\fI$flags\fR
+.RS 4
+.PP
+The \fI$flags\fR parameter is a bitmask that controls the operations that can be performed on the output buffer. The default is to allow output buffers to be cleaned, flushed and removed, which can be set explicitly via the buffer control flags . See outcontrol::operations_on_buffers() for more details.
+.PP
+Each flag controls access to a set of functions, as described below:
+.PP
+\fBPHP_OUTPUT_HANDLER_CLEANABLE\fR
+.RS 4
+.PP
+\fBob_clean()\fR
+.RE
+.PP
+\fBPHP_OUTPUT_HANDLER_FLUSHABLE\fR
+.RS 4
+.PP
+\fBob_flush()\fR
+.RE
+.PP
+\fBPHP_OUTPUT_HANDLER_REMOVABLE\fR
+.RS 4
+.PP
+\fBob_end_clean()\fR, \fBob_end_flush()\fR, \fBob_get_clean()\fR, \fBob_get_flush()\fR
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Prior to PHP 8.4.0, the flags parameter could set the output handler status flags as well.
+.RE
+.RE
+.SH RETURN VALUES
+Returns \fBtrue\fR on success or \fBfalse\fR on failure.
+.SH CHANGELOG
+8.5.0
+.RS 4
+.PP
+Trying to produce output (e.g. with \fBecho()\fR) within the user output handler callback is now deprecated. The deprecation warning bypasses the handler and is output directly.
+.RE
+.PP
+8.5.0
+.RS 4
+.PP
+A \fI$chunk_size\fR of \fB1\fR now gives an initial buffer size of \fB4096\fR bytes instead of \fB16384\fR, and a multiple of \fB4096\fR is no longer rounded up to the following one.
+.RE
+.SH EXAMPLES
+\fBUser defined callback function example\fR
+.PP
+.RS 4
+.nf
+<?php
+
+function callback($buffer)
+{
+  // replace all the apples with oranges
+  return (str_replace("apples", "oranges", $buffer));
+}
+
+ob_start("callback");
+
+?>
+<html>
+<body>
+<p>It's like comparing apples to oranges.</p>
+</body>
+</html>
+<?php
+
+ob_end_flush();
+
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+<html>
+<body>
+<p>It's like comparing oranges to oranges.</p>
+</body>
+</html>
+.fi
+.RE
+.PP
+\fBCreating an unerasable output buffer\fR
+.PP
+.RS 4
+.nf
+<?php
+
+ob_start(null, 0, PHP_OUTPUT_HANDLER_STDFLAGS ^ PHP_OUTPUT_HANDLER_REMOVABLE);
+
+?>
+.fi
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBob_get_contents()\fR
+.IP \(bu 4
+\fBob_end_clean()\fR
+.IP \(bu 4
+\fBob_end_flush()\fR
+.IP \(bu 4
+\fBob_implicit_flush()\fR
+.IP \(bu 4
+\fBob_gzhandler()\fR
+.IP \(bu 4
+\fBob_iconv_handler()\fR
+.IP \(bu 4
+\fBmb_output_handler()\fR
+.IP \(bu 4
+\fBob_tidyhandler()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

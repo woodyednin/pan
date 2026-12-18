@@ -1,0 +1,242 @@
+.TH "MYSQLI::__CONSTRUCT" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+mysqli::__construct, mysqli::connect, mysqli_connect \- Open a new connection to the MySQL server
+.SH SYNOPSIS
+Object\-oriented style
+.PP
+public \fBmysqli::__construct\fR(?string \fI$hostname\fR = null, ?string \fI$username\fR = null, #[\eSensitiveParameter] ?string \fI$password\fR = null, ?string \fI$database\fR = null, ?int \fI$port\fR = null, ?string \fI$socket\fR = null)
+.PP
+public \fBmysqli::connect\fR(?string \fI$hostname\fR = null, ?string \fI$username\fR = null, #[\eSensitiveParameter] ?string \fI$password\fR = null, ?string \fI$database\fR = null, ?int \fI$port\fR = null, ?string \fI$socket\fR = null): bool
+.PP
+Procedural style
+.PP
+\fBmysqli_connect\fR(?string \fI$hostname\fR = null, ?string \fI$username\fR = null, #[\eSensitiveParameter] ?string \fI$password\fR = null, ?string \fI$database\fR = null, ?int \fI$port\fR = null, ?string \fI$socket\fR = null): mysqli|false
+.SH DESCRIPTION
+Opens a connection to the MySQL Server.
+.SH PARAMETERS
+\fI$hostname\fR
+.RS 4
+.PP
+Can be either a host name or an IP address. When passing \fBnull\fR, the value is retrieved from mysqli.default_host. When possible, pipes will be used instead of the TCP/IP protocol. The TCP/IP protocol is used if a host name and port number are provided together e.g. \fBlocalhost:3308\fR.
+.PP
+Prepending host by \fBp:\fR opens a persistent connection. \fBmysqli_change_user()\fR is automatically called on connections opened from the connection pool.
+.RE
+.PP
+\fI$username\fR
+.RS 4
+.PP
+The MySQL username or \fBnull\fR to assume the username based on the mysqli.default_user ini option.
+.RE
+.PP
+\fI$password\fR
+.RS 4
+.PP
+The MySQL password or \fBnull\fR to assume the password based on the mysqli.default_pw ini option.
+.RE
+.PP
+\fI$database\fR
+.RS 4
+.PP
+The default database to be used when performing queries or \fBnull\fR.
+.RE
+.PP
+\fI$port\fR
+.RS 4
+.PP
+The port number to attempt to connect to the MySQL server or \fBnull\fR to assume the port based on the mysqli.default_port ini option.
+.RE
+.PP
+\fI$socket\fR
+.RS 4
+.PP
+The socket or named pipe that should be used or \fBnull\fR to assume the socket based on the mysqli.default_socket ini option.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Specifying the \fI$socket\fR parameter will not explicitly determine the type of connection to be used when connecting to the MySQL server. How the connection is made to the MySQL database is determined by the \fI$hostname\fR parameter.
+.RE
+.RE
+.SH RETURN VALUES
+\fBmysqli::__construct\fR always returns an object which represents the connection to a MySQL Server, regardless of it being successful or not.
+.PP
+\fBmysqli_connect()\fR returns an object which represents the connection to a MySQL Server, or \fBfalse\fR on failure.
+.PP
+\fBmysqli::connect\fR returns \fBtrue\fR on success or \fBfalse\fR on failure. Prior to PHP 8.1.0, returns \fBnull\fR on success.
+.SH ERRORS/EXCEPTIONS
+If mysqli error reporting is enabled (\fBMYSQLI_REPORT_ERROR\fR) and the requested operation fails, a warning is generated. If, in addition, the mode is set to \fBMYSQLI_REPORT_STRICT\fR, a \fBmysqli_sql_exception\fR is thrown instead.
+.PP
+As of PHP 8.5.0, calling the constructor on an already\-constructed object throws an \fBError\fR.
+.SH CHANGELOG
+8.5.0
+.RS 4
+.PP
+Calling the constructor on an already\-constructed object now throws an \fBError\fR.
+.RE
+.PP
+8.1.0
+.RS 4
+.PP
+\fBmysqli::connect\fR now returns \fBtrue\fR instead of \fBnull\fR on success.
+.RE
+.PP
+7.4.0
+.RS 4
+.PP
+All parameters are now nullable.
+.RE
+.SH EXAMPLES
+\fBmysqli::__construct example\fR
+.PP
+Object\-oriented style
+.PP
+.RS 4
+.nf
+<?php
+
+/* You should enable error reporting for mysqli before attempting to make a connection */
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+$mysqli = new mysqli('localhost', 'my_user', 'my_password', 'my_db');
+
+/* Set the desired charset after establishing a connection */
+$mysqli\->set_charset('utf8mb4');
+
+printf("Success... %s\en", $mysqli\->host_info);
+.fi
+.RE
+.PP
+Procedural style
+.PP
+.RS 4
+.nf
+<?php
+
+/* You should enable error reporting for mysqli before attempting to make a connection */
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+$mysqli = mysqli_connect('localhost', 'my_user', 'my_password', 'my_db');
+
+/* Set the desired charset after establishing a connection */
+mysqli_set_charset($mysqli, 'utf8mb4');
+
+printf("Success... %s\en", mysqli_get_host_info($mysqli));
+.fi
+.RE
+.PP
+The above examples will output something similar to:
+.PP
+.RS 4
+.nf
+Success... localhost via TCP/IP
+.fi
+.RE
+.PP
+\fBExtending mysqli class\fR
+.PP
+.RS 4
+.nf
+<?php
+
+class FooMysqli extends mysqli {
+    public function __construct($host, $user, $pass, $db, $port, $socket, $charset) {
+        mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+        parent::__construct($host, $user, $pass, $db, $port, $socket);
+        $this\->set_charset($charset);
+    }
+}
+
+$db = new FooMysqli('localhost', 'my_user', 'my_password', 'my_db', 3306, null, 'utf8mb4');
+.fi
+.RE
+.PP
+\fBManual error handling\fR
+.PP
+If error reporting is disabled, the developer is responsible for checking and handling failures
+.PP
+Object\-oriented style
+.PP
+.RS 4
+.nf
+<?php
+
+error_reporting(0);
+mysqli_report(MYSQLI_REPORT_OFF);
+$mysqli = new mysqli('localhost', 'my_user', 'my_password', 'my_db');
+if ($mysqli\->connect_errno) {
+    throw new RuntimeException('mysqli connection error: ' . $mysqli\->connect_error);
+}
+
+/* Set the desired charset after establishing a connection */
+$mysqli\->set_charset('utf8mb4');
+if ($mysqli\->errno) {
+    throw new RuntimeException('mysqli error: ' . $mysqli\->error);
+}
+.fi
+.RE
+.PP
+Procedural style
+.PP
+.RS 4
+.nf
+<?php
+
+error_reporting(0);
+mysqli_report(MYSQLI_REPORT_OFF);
+$mysqli = mysqli_connect('localhost', 'my_user', 'my_password', 'my_db');
+if (mysqli_connect_errno()) {
+    throw new RuntimeException('mysqli connection error: ' . mysqli_connect_error());
+}
+
+/* Set the desired charset after establishing a connection */
+mysqli_set_charset($mysqli, 'utf8mb4');
+if (mysqli_errno($mysqli)) {
+    throw new RuntimeException('mysqli error: ' . mysqli_error($mysqli));
+}
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+MySQLnd always assumes the server default charset. This charset is sent during connection hand\-shake/authentication, which mysqlnd will use.
+.PP
+Libmysqlclient uses the default charset set in the \fBmy.cnf\fR or by an explicit call to \fBmysqli_options()\fR prior to calling \fBmysqli_real_connect()\fR, but after \fBmysqli_init()\fR.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Object\-oriented style only: If the connection fails, an object is still returned. To check whether the connection failed, use either the \fBmysqli_connect_error()\fR function or the mysqli\->connect_error property as in the preceding examples.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+If it is necessary to set options, such as the connection timeout, \fBmysqli_real_connect()\fR must be used instead.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Calling the constructor with no parameters is the same as calling \fBmysqli_init()\fR.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Error "Can't create TCP/IP socket (10106)" usually means that the variables_order configure directive doesn't contain character \fBE\fR. On Windows, if the environment is not copied the \fBSYSTEMROOT\fR environment variable won't be available and PHP will have problems loading Winsock.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBmysqli_real_connect()\fR
+.IP \(bu 4
+\fBmysqli_options()\fR
+.IP \(bu 4
+\fBmysqli_connect_errno()\fR
+.IP \(bu 4
+\fBmysqli_connect_error()\fR
+.IP \(bu 4
+\fBmysqli_close()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

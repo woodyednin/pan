@@ -1,0 +1,279 @@
+.TH "IMAGEFILTER" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+imagefilter \- Applies a filter to an image
+.SH SYNOPSIS
+\fBimagefilter\fR(GdImage \fI$image\fR, int \fI$filter\fR, array|int|float|bool \fI...$args\fR): bool
+.SH DESCRIPTION
+\fBimagefilter()\fR applies the given filter \fI$filter\fR on the \fI$image\fR.
+.SH PARAMETERS
+\fI$image\fR
+.RS 4
+.PP
+A \fBGdImage\fR object, returned by one of the image creation functions, such as \fBimagecreatetruecolor()\fR.
+.RE
+.PP
+\fI$filter\fR
+.RS 4
+.PP
+\fI$filter\fR can be one of the following:
+.IP \(bu 4
+\fBIMG_FILTER_NEGATE\fR: Reverses all colors of the image.
+.IP \(bu 4
+\fBIMG_FILTER_GRAYSCALE\fR: Converts the image into grayscale by changing the red, green and blue components to their weighted sum using the same coefficients as the REC.601 luma (Y') calculation. The alpha components are retained. For palette images the result may differ due to palette limitations.
+.IP \(bu 4
+\fBIMG_FILTER_BRIGHTNESS\fR: Changes the brightness of the image. Use \fI$args\fR to set the level of brightness. The range for the brightness is \-255 to 255.
+.IP \(bu 4
+\fBIMG_FILTER_CONTRAST\fR: Changes the contrast of the image. Use \fI$args\fR to set the level of contrast.
+.IP \(bu 4
+\fBIMG_FILTER_COLORIZE\fR: Like \fBIMG_FILTER_GRAYSCALE\fR, except you can specify the color. Use \fI$args\fR, \fI$arg2\fR and \fI$arg3\fR in the form of \fI$red\fR, \fI$green\fR, \fI$blue\fR and \fI$arg4\fR for the \fI$alpha\fR channel. The range for each color is 0 to 255.
+.IP \(bu 4
+\fBIMG_FILTER_EDGEDETECT\fR: Uses edge detection to highlight the edges in the image.
+.IP \(bu 4
+\fBIMG_FILTER_EMBOSS\fR: Embosses the image.
+.IP \(bu 4
+\fBIMG_FILTER_GAUSSIAN_BLUR\fR: Blurs the image using the Gaussian method.
+.IP \(bu 4
+\fBIMG_FILTER_SELECTIVE_BLUR\fR: Blurs the image.
+.IP \(bu 4
+\fBIMG_FILTER_MEAN_REMOVAL\fR: Uses mean removal to achieve a "sketchy" effect.
+.IP \(bu 4
+\fBIMG_FILTER_SMOOTH\fR: Makes the image smoother. Use \fI$args\fR to set the level of smoothness.
+.IP \(bu 4
+\fBIMG_FILTER_PIXELATE\fR: Applies pixelation effect to the image, use \fI$args\fR to set the block size and \fI$arg2\fR to set the pixelation effect mode.
+.IP \(bu 4
+\fBIMG_FILTER_SCATTER\fR: Applies scatter effect to the image, use \fI$args\fR and \fI$arg2\fR to define the effect strength and additionally \fI$arg3\fR to only apply the on select pixel colors.
+.RE
+.PP
+\fI$args\fR
+.RS 4
+.IP \(bu 4
+\fBIMG_FILTER_BRIGHTNESS\fR: Brightness level.
+.IP \(bu 4
+\fBIMG_FILTER_CONTRAST\fR: Contrast level.
+.IP \(bu 4
+\fBIMG_FILTER_COLORIZE\fR: Value of red component.
+.IP \(bu 4
+\fBIMG_FILTER_SMOOTH\fR: Smoothness level.
+.IP \(bu 4
+\fBIMG_FILTER_PIXELATE\fR: Block size in pixels.
+.IP \(bu 4
+\fBIMG_FILTER_SCATTER\fR: Effect subtraction level. This must not be higher or equal to the addition level set with \fI$arg2\fR.
+.RE
+.PP
+\fI$arg2\fR
+.RS 4
+.IP \(bu 4
+\fBIMG_FILTER_COLORIZE\fR: Value of green component.
+.IP \(bu 4
+\fBIMG_FILTER_PIXELATE\fR: Whether to use advanced pixelation effect or not (defaults to \fBfalse\fR).
+.IP \(bu 4
+\fBIMG_FILTER_SCATTER\fR: Effect addition level.
+.RE
+.PP
+\fI$arg3\fR
+.RS 4
+.IP \(bu 4
+\fBIMG_FILTER_COLORIZE\fR: Value of blue component.
+.IP \(bu 4
+\fBIMG_FILTER_SCATTER\fR: Optional array indexed color values to apply effect at.
+.RE
+.PP
+\fI$arg4\fR
+.RS 4
+.IP \(bu 4
+\fBIMG_FILTER_COLORIZE\fR: Alpha channel, A value between 0 and 127. 0 indicates completely opaque while 127 indicates completely transparent.
+.RE
+.SH RETURN VALUES
+Returns \fBtrue\fR on success or \fBfalse\fR on failure.
+.SH ERRORS/EXCEPTIONS
+Throws a \fBValueError\fR if \fI$sub\fR or \fI$plus\fR would cause over\-/underflow with the \fBIMG_FILTER_SCATTER\fR \fI$filter\fR.
+.SH CHANGELOG
+8.4.0
+.RS 4
+.PP
+Now throws a \fBValueError\fR if \fI$sub\fR or \fI$plus\fR would cause over\-/underflow with the \fBIMG_FILTER_SCATTER\fR \fI$filter\fR.
+.RE
+.PP
+8.0.0
+.RS 4
+.PP
+\fI$image\fR expects a \fBGdImage\fR instance now; previously, a valid \fBgd\fR \fBresource\fR was expected.
+.RE
+.PP
+7.4.0
+.RS 4
+.PP
+Scatter support (\fBIMG_FILTER_SCATTER\fR) was added.
+.RE
+.SH EXAMPLES
+\fBimagefilter() grayscale example\fR
+.PP
+.RS 4
+.nf
+<?php
+$im = imagecreatefrompng('dave.png');
+
+if($im && imagefilter($im, IMG_FILTER_GRAYSCALE))
+{
+    echo 'Image converted to grayscale.';
+
+    imagepng($im, 'dave.png');
+}
+else
+{
+    echo 'Conversion to grayscale failed.';
+}
+?>
+.fi
+.RE
+.PP
+\fBimagefilter() brightness example\fR
+.PP
+.RS 4
+.nf
+<?php
+$im = imagecreatefrompng('sean.png');
+
+if($im && imagefilter($im, IMG_FILTER_BRIGHTNESS, 20))
+{
+    echo 'Image brightness changed.';
+
+    imagepng($im, 'sean.png');
+}
+else
+{
+    echo 'Image brightness change failed.';
+}
+?>
+.fi
+.RE
+.PP
+\fBimagefilter() colorize example\fR
+.PP
+.RS 4
+.nf
+<?php
+$im = imagecreatefrompng('philip.png');
+
+/* R, G, B, so 0, 255, 0 is green */
+if($im && imagefilter($im, IMG_FILTER_COLORIZE, 0, 255, 0))
+{
+    echo 'Image successfully shaded green.';
+
+    imagepng($im, 'philip.png');
+}
+else
+{
+    echo 'Green shading failed.';
+}
+?>
+.fi
+.RE
+.PP
+\fBimagefilter() negate example\fR
+.PP
+.RS 4
+.nf
+<?php
+// Define our negate function so its portable for 
+// php versions without imagefilter()
+function negate($im)
+{
+    if(function_exists('imagefilter'))
+    {
+        return imagefilter($im, IMG_FILTER_NEGATE);
+    }
+
+    for($x = 0; $x < imagesx($im); ++$x)
+    {
+        for($y = 0; $y < imagesy($im); ++$y)
+        {
+            $index = imagecolorat($im, $x, $y);
+            $rgb = imagecolorsforindex($index);
+            $color = imagecolorallocate($im, 255 \- $rgb['red'], 255 \- $rgb['green'], 255 \- $rgb['blue']);
+
+            imagesetpixel($im, $x, $y, $color);
+        }
+    }
+
+    return(true);
+}
+
+$im = imagecreatefromjpeg('kalle.jpg');
+
+if($im && negate($im))
+{
+    echo 'Image successfully converted to negative colors.';
+
+    imagejpeg($im, 'kalle.jpg', 100);
+}
+else
+{
+    echo 'Converting to negative colors failed.';
+}
+?>
+.fi
+.RE
+.PP
+\fBimagefilter() pixelate example\fR
+.PP
+.RS 4
+.nf
+<?php
+// Load the PHP logo, we need to create two instances 
+// to show the differences
+$logo1 = imagecreatefrompng('./php.png');
+$logo2 = imagecreatefrompng('./php.png');
+
+// Create the image instance we want to show the 
+// differences on
+$output = imagecreatetruecolor(imagesx($logo1) * 2, imagesy($logo1));
+
+// Apply pixelation to each instance, with a block 
+// size of 3
+imagefilter($logo1, IMG_FILTER_PIXELATE, 3);
+imagefilter($logo2, IMG_FILTER_PIXELATE, 3, true);
+
+// Merge the differences onto the output image
+imagecopy($output, $logo1, 0, 0, 0, 0, imagesx($logo1) \- 1, imagesy($logo1) \- 1);
+imagecopy($output, $logo2, imagesx($logo2), 0, 0, 0, imagesx($logo2) \- 1, imagesy($logo2) \- 1);
+
+// Output the differences
+header('Content\-Type: image/png');
+imagepng($output);
+?>
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+\fBimagefilter() scatter example\fR
+.PP
+.RS 4
+.nf
+<?php
+// Load the image
+$logo = imagecreatefrompng('./php.png');
+
+// Apply a very soft scatter effect to the image
+imagefilter($logo, IMG_FILTER_SCATTER, 3, 5);
+
+// Output the image with the scatter effect
+header('Content\-Type: image/png');
+imagepng($logo);
+?>
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+The result of \fBIMG_FILTER_SCATTER\fR is always random.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBimageconvolution()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

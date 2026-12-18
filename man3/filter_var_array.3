@@ -1,0 +1,207 @@
+.TH "FILTER_VAR_ARRAY" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+filter_var_array \- Gets multiple variables and optionally filters them
+.SH SYNOPSIS
+\fBfilter_var_array\fR(array \fI$array\fR, array|int \fI$options\fR = FILTER_DEFAULT, bool \fI$add_empty\fR = true): array|false|null
+.SH DESCRIPTION
+Filter an associative \fBarray\fR of values using \fBFILTER_VALIDATE_\fI*\fR\fR validation filters, \fBFILTER_SANITIZE_\fI*\fR\fR sanitization filters, or custom filters.
+.SH PARAMETERS
+\fI$array\fR
+.RS 4
+.PP
+An associative \fBarray\fR containing the data to filter.
+.RE
+.PP
+\fI$options\fR
+.RS 4
+.PP
+Either an associative \fBarray\fR of options, or the filter to apply to each entry, which can either be a validation filter by using one of the \fBFILTER_VALIDATE_\fI*\fR\fR constants, or a sanitization filter by using one of the \fBFILTER_SANITIZE_\fI*\fR\fR constants.
+.PP
+The option array is an associative array where the key corresponds to a key in the input array and the associated value is either the filter to apply to this entry, or an associative array describing how and which filter should be applied to this entry.
+.PP
+The associative array describing how a filter should be applied must contain the \fB'filter'\fR key whose associated value is the filter to apply, which can be one of the \fBFILTER_VALIDATE_\fI*\fR\fR, \fBFILTER_SANITIZE_\fI*\fR\fR, \fBFILTER_UNSAFE_RAW\fR, or \fBFILTER_CALLBACK\fR constants. It can optionally contain the \fB'flags'\fR key which specifies any flags that apply to the filter, and the \fB'options'\fR key which specifies any options that apply to the filter.
+.RE
+.PP
+\fI$add_empty\fR
+.RS 4
+.PP
+Add missing keys as \fBnull\fR to the return value.
+.RE
+.SH RETURN VALUES
+On success, an \fBarray\fR containing the values of the requested variables.
+.PP
+On failure, \fBfalse\fR is returned.
+.PP
+Missing entries from the input array are added to the returned \fBarray\fR as \fBnull\fR if \fI$add_empty\fR is \fBtrue\fR, and are omitted entirely if it is \fBfalse\fR.
+.PP
+An entry of the returned \fBarray\fR will be \fBfalse\fR if the filter fails, unless the \fBFILTER_NULL_ON_FAILURE\fR flag is used, in which case it will be \fBnull\fR. With the \fBFILTER_FORCE_ARRAY\fR flag, that failure value is wrapped in a one element \fBarray\fR like any other result.
+.SH ERRORS/EXCEPTIONS
+Throws a \fBTypeError\fR if \fI$options\fR is an \fBarray\fR with a key that is not a \fBstring\fR, and a \fBValueError\fR if it has an empty key.
+.PP
+As of PHP 8.5.0, throws a \fBFilter\eFilterFailedException\fR if the \fBFILTER_THROW_ON_FAILURE\fR flag is used for an entry present in \fI$array\fR and its filter fails, and a \fBValueError\fR if that flag is used together with \fBFILTER_NULL_ON_FAILURE\fR for such an entry.
+.SH CHANGELOG
+8.0.0
+.RS 4
+.PP
+A \fBTypeError\fR is now thrown if \fI$options\fR has a key that is not a \fBstring\fR, and a \fBValueError\fR if it has an empty key; previously, an \fBE_WARNING\fR was emitted and \fBfalse\fR was returned.
+.RE
+.SH EXAMPLES
+\fBA filter_var_array() example\fR
+.PP
+Entries are filtered as scalars unless \fBFILTER_REQUIRE_ARRAY\fR or \fBFILTER_FORCE_ARRAY\fR is used. The \fBFILTER_REQUIRE_SCALAR\fR flag on \fBtestscalar\fR below therefore only states that default explicitly.
+.PP
+.RS 4
+.nf
+<?php
+
+$data = [
+    'product_id' => 'libgd<script>',
+    'component'  => '10',
+    'versions'   => '2.0.33',
+    'testscalar' => ['2', '23', '10', '12'],
+    'testarray'  => '2',
+];
+
+$filters = [
+    'product_id'   => FILTER_SANITIZE_ENCODED,
+    'component'    => [
+        'filter'   => FILTER_VALIDATE_INT,
+        'flags'    => FILTER_FORCE_ARRAY,
+        'options'  => [
+            'min_range' => 1,
+            'max_range' => 10,
+        ],
+    ],
+    'versions'     => [
+        'filter' => FILTER_SANITIZE_ENCODED
+    ],
+    'testscalar'   => [
+        'filter' => FILTER_VALIDATE_INT,
+        'flags'  => FILTER_REQUIRE_SCALAR,
+    ],
+    'testarray'    => [
+        'filter' => FILTER_VALIDATE_INT,
+        'flags'  => FILTER_FORCE_ARRAY,
+    ],
+    'doesnotexist' => FILTER_VALIDATE_INT,
+];
+
+var_dump(filter_var_array($data, $filters));
+
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+array(6) {
+  ["product_id"]=>
+  string(17) "libgd%3Cscript%3E"
+  ["component"]=>
+  array(1) {
+    [0]=>
+    int(10)
+  }
+  ["versions"]=>
+  string(6) "2.0.33"
+  ["testscalar"]=>
+  bool(false)
+  ["testarray"]=>
+  array(1) {
+    [0]=>
+    int(2)
+  }
+  ["doesnotexist"]=>
+  NULL
+}
+.fi
+.RE
+.PP
+\fBApplying a single filter to all values\fR
+.PP
+When \fI$options\fR is an \fBint\fR, the same filter is applied to every entry in the array.
+.PP
+.RS 4
+.nf
+<?php
+$data = [
+    'name'  => '<b>John</b>',
+    'email' => 'john@example<script>.com',
+    'bio'   => 'Developer & writer',
+];
+
+var_dump(filter_var_array($data, FILTER_SANITIZE_SPECIAL_CHARS));
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+array(3) {
+  ["name"]=>
+  string(27) "&#60;b&#62;John&#60;/b&#62;"
+  ["email"]=>
+  string(32) "john@example&#60;script&#62;.com"
+  ["bio"]=>
+  string(22) "Developer &#38; writer"
+}
+.fi
+.RE
+.PP
+\fBUsing FILTER_CALLBACK\fR
+.PP
+.RS 4
+.nf
+<?php
+$data = [
+    'name'  => '  John Doe  ',
+    'city'  => '  New York  ',
+];
+
+$options = [
+    'name' => [
+        'filter'  => FILTER_CALLBACK,
+        'options' => 'trim',
+    ],
+    'city' => [
+        'filter'  => FILTER_CALLBACK,
+        'options' => function ($value) {
+            return strtoupper(trim($value));
+        },
+    ],
+];
+
+var_dump(filter_var_array($data, $options));
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+array(2) {
+  ["name"]=>
+  string(8) "John Doe"
+  ["city"]=>
+  string(8) "NEW YORK"
+}
+.fi
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBfilter_input_array()\fR
+.IP \(bu 4
+\fBfilter_var()\fR
+.IP \(bu 4
+\fBfilter_input()\fR
+.IP \(bu 4
+Validation filters \fBFILTER_VALIDATE_\fI*\fR\fR
+.IP \(bu 4
+Sanitization filters \fBFILTER_SANITIZE_\fI*\fR\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

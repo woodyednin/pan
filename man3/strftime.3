@@ -1,0 +1,800 @@
+.TH "STRFTIME" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+strftime \- Format a local time/date according to locale settings
+.SH SYNOPSIS
+\fBstrftime\fR(string \fI$format\fR, ?int \fI$timestamp\fR = null): string|false
+.SH DESCRIPTION
+Format the time and/or date according to locale settings. Month and weekday names and other language\-dependent strings respect the current locale set with \fBsetlocale()\fR.
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+Not all conversion specifiers may be supported by your C library, in which case they will not be supported by PHP's \fBstrftime()\fR. Additionally, not all platforms support negative timestamps, so your date range may be limited to no earlier than the Unix epoch. This means that %e, %T, %R and, %D (and possibly others) \- as well as dates prior to \fBJan 1, 1970\fR \- will not work on Windows, some Linux distributions, and a few other operating systems. For Windows systems, a complete overview of supported conversion specifiers can be found at MSDN. Instead use the \fBIntlDateFormatter::format\fR method.
+.RE
+.SH PARAMETERS
+\fI$format\fR
+.RS 4
+.PP
+\fBThe following characters are recognized in the $format parameter string\fR
+.PP
+\fBDay\fR
+.RS 4
+.PP
+\fIDescription:\fR
+\-\-\-
+.PP
+\fIExample returned values:\fR
+\-\-\-
+.RE
+.PP
+\fB%a\fR
+.RS 4
+.PP
+\fIDescription:\fR
+An abbreviated textual representation of the day
+.PP
+\fIExample returned values:\fR
+\fBSun\fR through \fBSat\fR
+.RE
+.PP
+\fB%A\fR
+.RS 4
+.PP
+\fIDescription:\fR
+A full textual representation of the day
+.PP
+\fIExample returned values:\fR
+\fBSunday\fR through \fBSaturday\fR
+.RE
+.PP
+\fB%d\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Two\-digit day of the month (with leading zeros)
+.PP
+\fIExample returned values:\fR
+\fB01\fR to \fB31\fR
+.RE
+.PP
+\fB%e\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Day of the month, with a space preceding single digits. Not implemented as described on Windows. See below for more information.
+.PP
+\fIExample returned values:\fR
+\fB 1\fR to \fB31\fR
+.RE
+.PP
+\fB%j\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Day of the year, 3 digits with leading zeros
+.PP
+\fIExample returned values:\fR
+\fB001\fR to \fB366\fR
+.RE
+.PP
+\fB%u\fR
+.RS 4
+.PP
+\fIDescription:\fR
+ISO\-8601 numeric representation of the day of the week
+.PP
+\fIExample returned values:\fR
+\fB1\fR (for Monday) through \fB7\fR (for Sunday)
+.RE
+.PP
+\fB%w\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Numeric representation of the day of the week
+.PP
+\fIExample returned values:\fR
+\fB0\fR (for Sunday) through \fB6\fR (for Saturday)
+.RE
+.PP
+\fBWeek\fR
+.RS 4
+.PP
+\fIDescription:\fR
+\-\-\-
+.PP
+\fIExample returned values:\fR
+\-\-\-
+.RE
+.PP
+\fB%U\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Week number of the given year, starting with the first Sunday as the first week
+.PP
+\fIExample returned values:\fR
+\fB13\fR (for the 13th full week of the year)
+.RE
+.PP
+\fB%V\fR
+.RS 4
+.PP
+\fIDescription:\fR
+ISO\-8601:1988 week number of the given year, starting with the first week of the year with at least 4 weekdays, with Monday being the start of the week
+.PP
+\fIExample returned values:\fR
+\fB01\fR through \fB53\fR (where 53 accounts for an overlapping week)
+.RE
+.PP
+\fB%W\fR
+.RS 4
+.PP
+\fIDescription:\fR
+A numeric representation of the week of the year, starting with the first Monday as the first week
+.PP
+\fIExample returned values:\fR
+\fB46\fR (for the 46th week of the year beginning with a Monday)
+.RE
+.PP
+\fBMonth\fR
+.RS 4
+.PP
+\fIDescription:\fR
+\-\-\-
+.PP
+\fIExample returned values:\fR
+\-\-\-
+.RE
+.PP
+\fB%b\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Abbreviated month name, based on the locale
+.PP
+\fIExample returned values:\fR
+\fBJan\fR through \fBDec\fR
+.RE
+.PP
+\fB%B\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Full month name, based on the locale
+.PP
+\fIExample returned values:\fR
+\fBJanuary\fR through \fBDecember\fR
+.RE
+.PP
+\fB%h\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Abbreviated month name, based on the locale (an alias of %b)
+.PP
+\fIExample returned values:\fR
+\fBJan\fR through \fBDec\fR
+.RE
+.PP
+\fB%m\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Two digit representation of the month
+.PP
+\fIExample returned values:\fR
+\fB01\fR (for January) through \fB12\fR (for December)
+.RE
+.PP
+\fBYear\fR
+.RS 4
+.PP
+\fIDescription:\fR
+\-\-\-
+.PP
+\fIExample returned values:\fR
+\-\-\-
+.RE
+.PP
+\fB%C\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Two digit representation of the century (year divided by 100, truncated to an integer)
+.PP
+\fIExample returned values:\fR
+\fB19\fR for the 20th Century
+.RE
+.PP
+\fB%g\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Two digit representation of the year going by ISO\-8601:1988 standards (see %V)
+.PP
+\fIExample returned values:\fR
+Example: \fB09\fR for the week of January 6, 2009
+.RE
+.PP
+\fB%G\fR
+.RS 4
+.PP
+\fIDescription:\fR
+The full four\-digit version of %g
+.PP
+\fIExample returned values:\fR
+Example: \fB2008\fR for the week of January 3, 2009
+.RE
+.PP
+\fB%y\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Two digit representation of the year
+.PP
+\fIExample returned values:\fR
+Example: \fB09\fR for 2009, \fB79\fR for 1979
+.RE
+.PP
+\fB%Y\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Four digit representation for the year
+.PP
+\fIExample returned values:\fR
+Example: \fB2038\fR
+.RE
+.PP
+\fBTime\fR
+.RS 4
+.PP
+\fIDescription:\fR
+\-\-\-
+.PP
+\fIExample returned values:\fR
+\-\-\-
+.RE
+.PP
+\fB%H\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Two digit representation of the hour in 24\-hour format
+.PP
+\fIExample returned values:\fR
+\fB00\fR through \fB23\fR
+.RE
+.PP
+\fB%k\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Hour in 24\-hour format, with a space preceding single digits
+.PP
+\fIExample returned values:\fR
+\fB 0\fR through \fB23\fR
+.RE
+.PP
+\fB%I\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Two digit representation of the hour in 12\-hour format
+.PP
+\fIExample returned values:\fR
+\fB01\fR through \fB12\fR
+.RE
+.PP
+\fB%l (lower\-case 'L')\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Hour in 12\-hour format, with a space preceding single digits
+.PP
+\fIExample returned values:\fR
+\fB 1\fR through \fB12\fR
+.RE
+.PP
+\fB%M\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Two digit representation of the minute
+.PP
+\fIExample returned values:\fR
+\fB00\fR through \fB59\fR
+.RE
+.PP
+\fB%p\fR
+.RS 4
+.PP
+\fIDescription:\fR
+UPPER\-CASE 'AM' or 'PM' based on the given time
+.PP
+\fIExample returned values:\fR
+Example: \fBAM\fR for 00:31, \fBPM\fR for 22:23. The exact result depends on the Operating System, and they can also return lower\-case variants, or variants with dots (such as \fBa.m.\fR).
+.RE
+.PP
+\fB%P\fR
+.RS 4
+.PP
+\fIDescription:\fR
+lower\-case 'am' or 'pm' based on the given time
+.PP
+\fIExample returned values:\fR
+Example: \fBam\fR for 00:31, \fBpm\fR for 22:23. Not supported by all Operating Systems.
+.RE
+.PP
+\fB%r\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Same as "%I:%M:%S %p"
+.PP
+\fIExample returned values:\fR
+Example: \fB09:34:17 PM\fR for 21:34:17
+.RE
+.PP
+\fB%R\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Same as "%H:%M"
+.PP
+\fIExample returned values:\fR
+Example: \fB00:35\fR for 12:35 AM, \fB16:44\fR for 4:44 PM
+.RE
+.PP
+\fB%S\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Two digit representation of the second
+.PP
+\fIExample returned values:\fR
+\fB00\fR through \fB59\fR
+.RE
+.PP
+\fB%T\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Same as "%H:%M:%S"
+.PP
+\fIExample returned values:\fR
+Example: \fB21:34:17\fR for 09:34:17 PM
+.RE
+.PP
+\fB%X\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Preferred time representation based on locale, without the date
+.PP
+\fIExample returned values:\fR
+Example: \fB03:59:16\fR or \fB15:59:16\fR
+.RE
+.PP
+\fB%z\fR
+.RS 4
+.PP
+\fIDescription:\fR
+The time zone offset. Not implemented as described on Windows. See below for more information.
+.PP
+\fIExample returned values:\fR
+Example: \fB\-0500\fR for US Eastern Time
+.RE
+.PP
+\fB%Z\fR
+.RS 4
+.PP
+\fIDescription:\fR
+The time zone abbreviation. Not implemented as described on Windows. See below for more information.
+.PP
+\fIExample returned values:\fR
+Example: \fBEST\fR for Eastern Time
+.RE
+.PP
+\fBTime and Date Stamps\fR
+.RS 4
+.PP
+\fIDescription:\fR
+\-\-\-
+.PP
+\fIExample returned values:\fR
+\-\-\-
+.RE
+.PP
+\fB%c\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Preferred date and time stamp based on locale
+.PP
+\fIExample returned values:\fR
+Example: \fBTue Feb 5 00:45:10 2009\fR for February 5, 2009 at 12:45:10 AM
+.RE
+.PP
+\fB%D\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Same as "%m/%d/%y"
+.PP
+\fIExample returned values:\fR
+Example: \fB02/05/09\fR for February 5, 2009
+.RE
+.PP
+\fB%F\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Same as "%Y\-%m\-%d" (commonly used in database datestamps)
+.PP
+\fIExample returned values:\fR
+Example: \fB2009\-02\-05\fR for February 5, 2009
+.RE
+.PP
+\fB%s\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Unix Epoch Time timestamp (same as the \fBtime()\fR function)
+.PP
+\fIExample returned values:\fR
+Example: \fB305815200\fR for September 10, 1979 08:40:00 AM
+.RE
+.PP
+\fB%x\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Preferred date representation based on locale, without the time
+.PP
+\fIExample returned values:\fR
+Example: \fB02/05/09\fR for February 5, 2009
+.RE
+.PP
+\fBMiscellaneous\fR
+.RS 4
+.PP
+\fIDescription:\fR
+\-\-\-
+.PP
+\fIExample returned values:\fR
+\-\-\-
+.RE
+.PP
+\fB%n\fR
+.RS 4
+.PP
+\fIDescription:\fR
+A newline character ("\en")
+.PP
+\fIExample returned values:\fR
+\-\-\-
+.RE
+.PP
+\fB%t\fR
+.RS 4
+.PP
+\fIDescription:\fR
+A Tab character ("\et")
+.PP
+\fIExample returned values:\fR
+\-\-\-
+.RE
+.PP
+\fB%%\fR
+.RS 4
+.PP
+\fIDescription:\fR
+A literal percentage character ("%")
+.PP
+\fIExample returned values:\fR
+\-\-\-
+.RE
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+Contrary to ISO\-9899:1999, Sun Solaris starts with Sunday as 1. As a result, \fB%u\fR may not function as described in this manual.
+.RE
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+\fIWindows only:\fR
+.PP
+The \fB%e\fR modifier is not supported in the Windows implementation of this function. To achieve this value, the \fB%#d\fR modifier can be used instead. The example below illustrates how to write a cross platform compatible function.
+.PP
+The \fB%z\fR and \fB%Z\fR modifiers both return the time zone name instead of the offset or abbreviation.
+.RE
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+\fImacOS and musl only:\fR The \fB%P\fR modifier is not supported in the macOS implementation of this function.
+.RE
+.RE
+.PP
+\fI$timestamp\fR
+.RS 4
+.PP
+The optional \fI$timestamp\fR parameter is an \fBint\fR Unix timestamp that defaults to the current local time if \fI$timestamp\fR is omitted or \fBnull\fR. In other words, it defaults to the value of \fBtime()\fR.
+.RE
+.SH RETURN VALUES
+Returns a string formatted according \fI$format\fR using the given \fI$timestamp\fR or the current local time if no timestamp is given. Month and weekday names and other language\-dependent strings respect the current locale set with \fBsetlocale()\fR. The function returns \fBfalse\fR if \fI$format\fR is empty, contains unsupported conversion specifiers, or if the length of the returned string would be greater than \fB4095\fR.
+.SH ERRORS/EXCEPTIONS
+Every call to a date/time function will generate an \fBE_WARNING\fR if the time zone is not valid. See also \fBdate_default_timezone_set()\fR
+.PP
+As the output is dependent upon the underlying C library, some conversion specifiers are not supported. On Windows, supplying unknown conversion specifiers will result in 5 \fBE_WARNING\fR messages and return \fBfalse\fR. On other operating systems you may not get any \fBE_WARNING\fR messages and the output may contain the conversion specifiers unconverted.
+.SH CHANGELOG
+8.0.0
+.RS 4
+.PP
+\fI$timestamp\fR is nullable now.
+.RE
+.SH EXAMPLES
+This example will work if you have the respective locales installed in your system.
+.PP
+\fBstrftime() locale examples\fR
+.PP
+.RS 4
+.nf
+<?php
+setlocale(LC_TIME, "C");
+echo strftime("%A");
+setlocale(LC_TIME, "fi_FI");
+echo strftime(" in Finnish is %A,");
+setlocale(LC_TIME, "fr_FR");
+echo strftime(" in French %A and");
+setlocale(LC_TIME, "de_DE");
+echo strftime(" in German %A.\en");
+.fi
+.RE
+.PP
+\fBISO 8601:1988 week number example\fR
+.PP
+.RS 4
+.nf
+<?php
+/*     December 2002 / January 2003
+ISOWk  M   Tu  W   Thu F   Sa  Su
+\-\-\-\-\- \-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-
+51     16  17  18  19  20  21  22
+52     23  24  25  26  27  28  29
+1      30  31   1   2   3   4   5
+2       6   7   8   9  10  11  12
+3      13  14  15  16  17  18  19   */
+
+// Outputs: 12/28/2002 \- %V,%G,%Y = 52,2002,2002
+echo "12/28/2002 \- %V,%G,%Y = " . strftime("%V,%G,%Y", strtotime("12/28/2002")) . "\en";
+
+// Outputs: 12/30/2002 \- %V,%G,%Y = 1,2003,2002
+echo "12/30/2002 \- %V,%G,%Y = " . strftime("%V,%G,%Y", strtotime("12/30/2002")) . "\en";
+
+// Outputs: 1/3/2003 \- %V,%G,%Y = 1,2003,2003
+echo "1/3/2003 \- %V,%G,%Y = " . strftime("%V,%G,%Y",strtotime("1/3/2003")) . "\en";
+
+// Outputs: 1/10/2003 \- %V,%G,%Y = 2,2003,2003
+echo "1/10/2003 \- %V,%G,%Y = " . strftime("%V,%G,%Y",strtotime("1/10/2003")) . "\en";
+
+
+
+/*     December 2004 / January 2005
+ISOWk  M   Tu  W   Thu F   Sa  Su
+\-\-\-\-\- \-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-
+51     13  14  15  16  17  18  19
+52     20  21  22  23  24  25  26
+53     27  28  29  30  31   1   2
+1       3   4   5   6   7   8   9
+2      10  11  12  13  14  15  16   */
+
+// Outputs: 12/23/2004 \- %V,%G,%Y = 52,2004,2004
+echo "12/23/2004 \- %V,%G,%Y = " . strftime("%V,%G,%Y",strtotime("12/23/2004")) . "\en";
+
+// Outputs: 12/31/2004 \- %V,%G,%Y = 53,2004,2004
+echo "12/31/2004 \- %V,%G,%Y = " . strftime("%V,%G,%Y",strtotime("12/31/2004")) . "\en";
+
+// Outputs: 1/2/2005 \- %V,%G,%Y = 53,2004,2005
+echo "1/2/2005 \- %V,%G,%Y = " . strftime("%V,%G,%Y",strtotime("1/2/2005")) . "\en";
+
+// Outputs: 1/3/2005 \- %V,%G,%Y = 1,2005,2005
+echo "1/3/2005 \- %V,%G,%Y = " . strftime("%V,%G,%Y",strtotime("1/3/2005")) . "\en";
+.fi
+.RE
+.PP
+\fBCross platform compatible example using the %e modifier\fR
+.PP
+.RS 4
+.nf
+<?php
+
+// Jan 1: results in: '%e%1%' (%%, e, %%, %e, %%)
+$format = '%%e%%%e%%';
+
+// Check for Windows to find and replace the %e 
+// modifier correctly
+if (strtoupper(substr(PHP_OS, 0, 3)) == 'WIN') {
+    $format = preg_replace('#(?<!%)((?:%%)*)%e#', '\e1%#d', $format);
+}
+
+echo strftime($format);
+.fi
+.RE
+.PP
+\fBDisplay all known and unknown formats\fR
+.PP
+.RS 4
+.nf
+<?php
+
+// Describe the formats
+$strftimeFormats = array(
+    'A' => 'A full textual representation of the day',
+    'B' => 'Full month name, based on the locale',
+    'C' => 'Two digit representation of the century (year divided by 100, truncated to an integer)',
+    'D' => 'Same as "%m/%d/%y"',
+    'E' => '',
+    'F' => 'Same as "%Y\-%m\-%d"',
+    'G' => 'The full four\-digit version of %g',
+    'H' => 'Two digit representation of the hour in 24\-hour format',
+    'I' => 'Two digit representation of the hour in 12\-hour format',
+    'J' => '',
+    'K' => '',
+    'L' => '',
+    'M' => 'Two digit representation of the minute',
+    'N' => '',
+    'O' => '',
+    'P' => 'lower\-case "am" or "pm" based on the given time',
+    'Q' => '',
+    'R' => 'Same as "%H:%M"',
+    'S' => 'Two digit representation of the second',
+    'T' => 'Same as "%H:%M:%S"',
+    'U' => 'Week number of the given year, starting with the first Sunday as the first week',
+    'V' => 'ISO\-8601:1988 week number of the given year, starting with the first week of the year with at least 4 weekdays, with Monday being the start of the week',
+    'W' => 'A numeric representation of the week of the year, starting with the first Monday as the first week',
+    'X' => 'Preferred time representation based on locale, without the date',
+    'Y' => 'Four digit representation for the year',
+    'Z' => 'The time zone offset/abbreviation option NOT given by %z (depends on operating system)',
+    'a' => 'An abbreviated textual representation of the day',
+    'b' => 'Abbreviated month name, based on the locale',
+    'c' => 'Preferred date and time stamp based on local',
+    'd' => 'Two\-digit day of the month (with leading zeros)',
+    'e' => 'Day of the month, with a space preceding single digits',
+    'f' => '',
+    'g' => 'Two digit representation of the year going by ISO\-8601:1988 standards (see %V)',
+    'h' => 'Abbreviated month name, based on the locale (an alias of %b)',
+    'i' => '',
+    'j' => 'Day of the year, 3 digits with leading zeros',
+    'k' => 'Hour in 24\-hour format, with a space preceding single digits',
+    'l' => 'Hour in 12\-hour format, with a space preceding single digits',
+    'm' => 'Two digit representation of the month',
+    'n' => 'A newline character ("\en")',
+    'o' => '',
+    'p' => 'UPPER\-CASE "AM" or "PM" based on the given time',
+    'q' => '',
+    'r' => 'Same as "%I:%M:%S %p"',
+    's' => 'Unix Epoch Time timestamp',
+    't' => 'A Tab character ("\et")',
+    'u' => 'ISO\-8601 numeric representation of the day of the week',
+    'v' => '',
+    'w' => 'Numeric representation of the day of the week',
+    'x' => 'Preferred date representation based on locale, without the time',
+    'y' => 'Two digit representation of the year',
+    'z' => 'Either the time zone offset from UTC or the abbreviation (depends on operating system)',
+    '%' => 'A literal percentage character ("%")',
+);
+
+// Results
+$strftimeValues = array();
+
+// Evaluate the formats whilst suppressing any errors
+foreach ($strftimeFormats as $format => $description) {
+    if (false !== ($value = @strftime("%{$format}"))) {
+        $strftimeValues[$format] = $value;
+    }
+}
+
+// Find the longest value
+$maxValueLength = 2 + max(array_map('strlen', $strftimeValues));
+
+// Report known formats
+foreach ($strftimeValues as $format => $value) {
+    echo "Known format   : '{$format}' = ", str_pad("'{$value}'", $maxValueLength), " ( {$strftimeFormats[$format]} )\en";
+}
+
+// Report unknown formats
+foreach (array_diff_key($strftimeFormats, $strftimeValues) as $format => $description) {
+    echo "Unknown format : '{$format}'   ", str_pad(' ', $maxValueLength), ($description ? " ( {$description} )" : ''), "\en";
+}
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+.RS 4
+.nf
+Known format   : 'A' = 'Friday'            ( A full textual representation of the day )
+Known format   : 'B' = 'December'          ( Full month name, based on the locale )
+Known format   : 'H' = '11'                ( Two digit representation of the hour in 24\-hour format )
+Known format   : 'I' = '11'                ( Two digit representation of the hour in 12\-hour format )
+Known format   : 'M' = '24'                ( Two digit representation of the minute )
+Known format   : 'S' = '44'                ( Two digit representation of the second )
+Known format   : 'U' = '48'                ( Week number of the given year, starting with the first Sunday as the first week )
+Known format   : 'W' = '48'                ( A numeric representation of the week of the year, starting with the first Monday as the first week )
+Known format   : 'X' = '11:24:44'          ( Preferred time representation based on locale, without the date )
+Known format   : 'Y' = '2010'              ( Four digit representation for the year )
+Known format   : 'Z' = 'GMT Standard Time' ( The time zone offset/abbreviation option NOT given by %z (depends on operating system) )
+Known format   : 'a' = 'Fri'               ( An abbreviated textual representation of the day )
+Known format   : 'b' = 'Dec'               ( Abbreviated month name, based on the locale )
+Known format   : 'c' = '12/03/10 11:24:44' ( Preferred date and time stamp based on local )
+Known format   : 'd' = '03'                ( Two\-digit day of the month (with leading zeros) )
+Known format   : 'j' = '337'               ( Day of the year, 3 digits with leading zeros )
+Known format   : 'm' = '12'                ( Two digit representation of the month )
+Known format   : 'p' = 'AM'                ( UPPER\-CASE "AM" or "PM" based on the given time )
+Known format   : 'w' = '5'                 ( Numeric representation of the day of the week )
+Known format   : 'x' = '12/03/10'          ( Preferred date representation based on locale, without the time )
+Known format   : 'y' = '10'                ( Two digit representation of the year )
+Known format   : 'z' = 'GMT Standard Time' ( Either the time zone offset from UTC or the abbreviation (depends on operating system) )
+Known format   : '%' = '%'                 ( A literal percentage character ("%") )
+Unknown format : 'C'                       ( Two digit representation of the century (year divided by 100, truncated to an integer) )
+Unknown format : 'D'                       ( Same as "%m/%d/%y" )
+Unknown format : 'E'
+Unknown format : 'F'                       ( Same as "%Y\-%m\-%d" )
+Unknown format : 'G'                       ( The full four\-digit version of %g )
+Unknown format : 'J'
+Unknown format : 'K'
+Unknown format : 'L'
+Unknown format : 'N'
+Unknown format : 'O'
+Unknown format : 'P'                       ( lower\-case "am" or "pm" based on the given time )
+Unknown format : 'Q'
+Unknown format : 'R'                       ( Same as "%H:%M" )
+Unknown format : 'T'                       ( Same as "%H:%M:%S" )
+Unknown format : 'V'                       ( ISO\-8601:1988 week number of the given year, starting with the first week of the year with at least 4 weekdays, with Monday being the start of the week )
+Unknown format : 'e'                       ( Day of the month, with a space preceding single digits )
+Unknown format : 'f'
+Unknown format : 'g'                       ( Two digit representation of the year going by ISO\-8601:1988 standards (see %V) )
+Unknown format : 'h'                       ( Abbreviated month name, based on the locale (an alias of %b) )
+Unknown format : 'i'
+Unknown format : 'k'                       ( Hour in 24\-hour format, with a space preceding single digits )
+Unknown format : 'l'                       ( Hour in 12\-hour format, with a space preceding single digits )
+Unknown format : 'n'                       ( A newline character ("\en") )
+Unknown format : 'o'
+Unknown format : 'q'
+Unknown format : 'r'                       ( Same as "%I:%M:%S %p" )
+Unknown format : 's'                       ( Unix Epoch Time timestamp )
+Unknown format : 't'                       ( A Tab character ("\et") )
+Unknown format : 'u'                       ( ISO\-8601 numeric representation of the day of the week )
+Unknown format : 'v'
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+%G and %V, which are based on ISO 8601:1988 week numbers can give unexpected (albeit correct) results if the numbering system is not thoroughly understood. See %V examples in this manual page.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBIntlDateFormatter::format\fR
+.IP \(bu 4
+\fBDateTimeInterface::format\fR
+.IP \(bu 4
+Online strftime() format design tool
+.IP \(bu 4
+\fBsetlocale()\fR
+.IP \(bu 4
+\fBmktime()\fR
+.IP \(bu 4
+\fBstrptime()\fR
+.IP \(bu 4
+\fBgmstrftime()\fR
+.IP \(bu 4
+Open Group specification of \fBstrftime()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

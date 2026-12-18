@@ -1,0 +1,232 @@
+.TH "BCROUND" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+bcround \- Round arbitrary precision number
+.SH SYNOPSIS
+\fBbcround\fR(string \fI$num\fR, int \fI$precision\fR = 0, RoundingMode \fI$mode\fR = RoundingMode::HalfAwayFromZero): string
+.SH DESCRIPTION
+Returns the rounded value of \fI$num\fR to specified \fI$precision\fR (number of digits after the decimal point). \fI$precision\fR can also be negative or zero (default).
+.SH RETURN VALUES
+Returns a numeric string representing \fI$num\fR rounded to the given precision.
+.SH ERRORS/EXCEPTIONS
+This function throws a \fBValueError\fR in the following cases:
+.IP \(bu 4
+\fI$num\fR is not a well\-formed BCMath numeric string.
+.IP \(bu 4
+An invalid \fI$mode\fR is specified.
+.SH EXAMPLES
+\fBbcround() examples\fR
+.PP
+.RS 4
+.nf
+<?php
+var_dump(bcround('3.4'));
+var_dump(bcround('3.5'));
+var_dump(bcround('3.6'));
+var_dump(bcround('3.6', 0));
+var_dump(bcround('5.045', 2));
+var_dump(bcround('5.055', 2));
+var_dump(bcround('345', \-2));
+var_dump(bcround('345', \-3));
+var_dump(bcround('678', \-2));
+var_dump(bcround('678', \-3));
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+string(1) "3"
+string(1) "4"
+string(1) "4"
+string(1) "4"
+string(4) "5.05"
+string(4) "5.06"
+string(3) "300"
+string(1) "0"
+string(3) "700"
+string(4) "1000"
+.fi
+.RE
+.PP
+\fBExample of using bcround() with different $precision values\fR
+.PP
+.RS 4
+.nf
+<?php
+$number = '123.45';
+
+var_dump(bcround($number, 3));
+var_dump(bcround($number, 2));
+var_dump(bcround($number, 1));
+var_dump(bcround($number, 0));
+var_dump(bcround($number, \-1));
+var_dump(bcround($number, \-2));
+var_dump(bcround($number, \-3));
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+string(7) "123.450"
+string(6) "123.45"
+string(5) "123.5"
+string(3) "123"
+string(3) "120"
+string(3) "100"
+string(1) "0"
+.fi
+.RE
+.PP
+\fBExample of using bcround() with different $mode values\fR
+.PP
+.RS 4
+.nf
+<?php
+echo 'Rounding modes with 9.5' . PHP_EOL;
+var_dump(bcround('9.5', 0, RoundingMode::HalfAwayFromZero));
+var_dump(bcround('9.5', 0, RoundingMode::HalfTowardsZero));
+var_dump(bcround('9.5', 0, RoundingMode::HalfEven));
+var_dump(bcround('9.5', 0, RoundingMode::HalfOdd));
+var_dump(bcround('9.5', 0, RoundingMode::TowardsZero));
+var_dump(bcround('9.5', 0, RoundingMode::AwayFromZero));
+var_dump(bcround('9.5', 0, RoundingMode::NegativeInfinity));
+var_dump(bcround('9.5', 0, RoundingMode::PositiveInfinity));
+
+echo PHP_EOL;
+echo 'Rounding modes with 8.5' . PHP_EOL;
+var_dump(bcround('8.5', 0, RoundingMode::HalfAwayFromZero));
+var_dump(bcround('8.5', 0, RoundingMode::HalfTowardsZero));
+var_dump(bcround('8.5', 0, RoundingMode::HalfEven));
+var_dump(bcround('8.5', 0, RoundingMode::HalfOdd));
+var_dump(bcround('8.5', 0, RoundingMode::TowardsZero));
+var_dump(bcround('8.5', 0, RoundingMode::AwayFromZero));
+var_dump(bcround('8.5', 0, RoundingMode::NegativeInfinity));
+var_dump(bcround('8.5', 0, RoundingMode::PositiveInfinity));
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+Rounding modes with 9.5
+string(2) "10"
+string(1) "9"
+string(2) "10"
+string(1) "9"
+string(1) "9"
+string(2) "10"
+string(1) "9"
+string(2) "10"
+
+Rounding modes with 8.5
+string(1) "9"
+string(1) "8"
+string(1) "8"
+string(1) "9"
+string(1) "8"
+string(1) "9"
+string(1) "8"
+string(1) "9"
+.fi
+.RE
+.PP
+\fBExample of using bcround() with different $mode values when specifying $precision\fR
+.PP
+.RS 4
+.nf
+<?php
+echo 'Using RoundingMode::HalfAwayFromZero with 1 decimal digit precision' . PHP_EOL;
+var_dump(bcround( 1.55, 1, RoundingMode::HalfAwayFromZero));
+var_dump(bcround(\-1.55, 1, RoundingMode::HalfAwayFromZero));
+
+echo PHP_EOL;
+echo 'Using RoundingMode::HalfTowardsZero with 1 decimal digit precision' . PHP_EOL;
+var_dump(bcround( 1.55, 1, RoundingMode::HalfTowardsZero));
+var_dump(bcround(\-1.55, 1, RoundingMode::HalfTowardsZero));
+
+echo PHP_EOL;
+echo 'Using RoundingMode::HalfEven with 1 decimal digit precision' . PHP_EOL;
+var_dump(bcround( 1.55, 1, RoundingMode::HalfEven));
+var_dump(bcround(\-1.55, 1, RoundingMode::HalfEven));
+
+echo PHP_EOL;
+echo 'Using RoundingMode::HalfOdd with 1 decimal digit precision' . PHP_EOL;
+var_dump(bcround( 1.55, 1, RoundingMode::HalfOdd));
+var_dump(bcround(\-1.55, 1, RoundingMode::HalfOdd));
+
+echo PHP_EOL;
+echo 'Using RoundingMode::TowardsZero with 1 decimal digit precision' . PHP_EOL;
+var_dump(bcround( 1.55, 1, RoundingMode::TowardsZero));
+var_dump(bcround(\-1.55, 1, RoundingMode::TowardsZero));
+
+echo PHP_EOL;
+echo 'Using RoundingMode::AwayFromZero with 1 decimal digit precision' . PHP_EOL;
+var_dump(bcround( 1.55, 1, RoundingMode::AwayFromZero));
+var_dump(bcround(\-1.55, 1, RoundingMode::AwayFromZero));
+
+echo PHP_EOL;
+echo 'Using RoundingMode::NegativeInfinity with 1 decimal digit precision' . PHP_EOL;
+var_dump(bcround( 1.55, 1, RoundingMode::NegativeInfinity));
+var_dump(bcround(\-1.55, 1, RoundingMode::NegativeInfinity));
+
+echo PHP_EOL;
+echo 'Using RoundingMode::PositiveInfinity with 1 decimal digit precision' . PHP_EOL;
+var_dump(bcround( 1.55, 1, RoundingMode::PositiveInfinity));
+var_dump(bcround(\-1.55, 1, RoundingMode::PositiveInfinity));
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+Using RoundingMode::HalfAwayFromZero with 1 decimal digit precision
+string(3) "1.6"
+string(4) "\-1.6"
+
+Using RoundingMode::HalfTowardsZero with 1 decimal digit precision
+string(3) "1.5"
+string(4) "\-1.5"
+
+Using RoundingMode::HalfEven with 1 decimal digit precision
+string(3) "1.6"
+string(4) "\-1.6"
+
+Using RoundingMode::HalfOdd with 1 decimal digit precision
+string(3) "1.5"
+string(4) "\-1.5"
+
+Using RoundingMode::TowardsZero with 1 decimal digit precision
+string(3) "1.5"
+string(4) "\-1.5"
+
+Using RoundingMode::AwayFromZero with 1 decimal digit precision
+string(3) "1.6"
+string(4) "\-1.6"
+
+Using RoundingMode::NegativeInfinity with 1 decimal digit precision
+string(3) "1.5"
+string(4) "\-1.6"
+
+Using RoundingMode::PositiveInfinity with 1 decimal digit precision
+string(3) "1.6"
+string(4) "\-1.5"
+.fi
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBbcceil()\fR
+.IP \(bu 4
+\fBbcfloor()\fR
+.IP \(bu 4
+\fBBcMath\eNumber::round\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

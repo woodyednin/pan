@@ -1,0 +1,223 @@
+.TH "FOPEN" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+fopen \- Opens file or URL
+.SH SYNOPSIS
+\fBfopen\fR(string \fI$filename\fR, string \fI$mode\fR, bool \fI$use_include_path\fR = false, ?resource \fI$context\fR = null): resource|false
+.SH DESCRIPTION
+\fBfopen()\fR binds a named resource, specified by \fI$filename\fR, to a stream.
+.SH PARAMETERS
+\fI$filename\fR
+.RS 4
+.PP
+If \fI$filename\fR is of the form "scheme://...", it is assumed to be a URL and PHP will search for a protocol handler (also known as a wrapper) for that scheme. If no wrappers for that protocol are registered, PHP will emit a notice to help you track potential problems in your script and then continue as though \fI$filename\fR specifies a regular file.
+.PP
+If PHP has decided that \fI$filename\fR specifies a local file, then it will try to open a stream on that file. The file must be accessible to PHP, so you need to ensure that the file access permissions allow this access. If you have enabled open_basedir further restrictions may apply.
+.PP
+If PHP has decided that \fI$filename\fR specifies a registered protocol, and that protocol is registered as a network URL, PHP will check to make sure that allow_url_fopen is enabled. If it is switched off, PHP will emit a warning and the \fBfopen()\fR call will fail.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+The list of supported protocols can be found in wrappers. Some protocols (also referred to as \fBwrappers\fR) support \fBcontext\fR and/or \fBphp.ini\fR options. Refer to the specific page for the protocol in use for a list of options which can be set. (e.g. \fBphp.ini\fR value \fBuser_agent\fR used by the \fBhttp\fR wrapper).
+.RE
+.PP
+On the Windows platform, be careful to escape any backslashes used in the path to the file, or use forward slashes.
+.PP
+.RS 4
+.nf
+<?php
+$handle = fopen("c:\e\efolder\e\eresource.txt", "r");
+?>
+.fi
+.RE
+.RE
+.PP
+\fI$mode\fR
+.RS 4
+.PP
+The \fI$mode\fR parameter specifies the type of access you require to the stream. It may be any of the following:
+.PP
+\fBA list of possible modes for fopen() using $mode\fR
+.PP
+\fB'r'\fR
+.RS 4
+.PP
+Open for reading only; place the file pointer at the beginning of the file.
+.RE
+.PP
+\fB'r+'\fR
+.RS 4
+.PP
+Open for reading and writing; place the file pointer at the beginning of the file.
+.RE
+.PP
+\fB'w'\fR
+.RS 4
+.PP
+Open for writing only; place the file pointer at the beginning of the file and truncate the file to zero length. If the file does not exist, attempt to create it.
+.RE
+.PP
+\fB'w+'\fR
+.RS 4
+.PP
+Open for reading and writing; otherwise it has the same behavior as \fB'w'\fR.
+.RE
+.PP
+\fB'a'\fR
+.RS 4
+.PP
+Open for writing only; place the file pointer at the end of the file. If the file does not exist, attempt to create it. In this mode, \fBfseek()\fR has no effect, writes are always appended.
+.RE
+.PP
+\fB'a+'\fR
+.RS 4
+.PP
+Open for reading and writing; place the file pointer at the end of the file. If the file does not exist, attempt to create it. In this mode, \fBfseek()\fR only affects the reading position, writes are always appended.
+.RE
+.PP
+\fB'x'\fR
+.RS 4
+.PP
+Create and open for writing only; place the file pointer at the beginning of the file. If the file already exists, the \fBfopen()\fR call will fail by returning \fBfalse\fR and generating an error of level \fBE_WARNING\fR. If the file does not exist, attempt to create it. This is equivalent to specifying \fBO_EXCL|O_CREAT\fR flags for the underlying \fBopen(2)\fR system call.
+.RE
+.PP
+\fB'x+'\fR
+.RS 4
+.PP
+Create and open for reading and writing; otherwise it has the same behavior as \fB'x'\fR.
+.RE
+.PP
+\fB'c'\fR
+.RS 4
+.PP
+Open the file for writing only. If the file does not exist, it is created. If it exists, it is neither truncated (as opposed to \fB'w'\fR), nor the call to this function fails (as is the case with \fB'x'\fR). The file pointer is positioned on the beginning of the file. This may be useful if it's desired to get an advisory lock (see \fBflock()\fR) before attempting to modify the file, as using \fB'w'\fR could truncate the file before the lock was obtained (if truncation is desired, \fBftruncate()\fR can be used after the lock is requested).
+.RE
+.PP
+\fB'c+'\fR
+.RS 4
+.PP
+Open the file for reading and writing; otherwise it has the same behavior as \fB'c'\fR.
+.RE
+.PP
+\fB'e'\fR
+.RS 4
+.PP
+Set close\-on\-exec flag on the opened file descriptor. Only available in PHP compiled on POSIX.1\-2008 conformant systems.
+.RE
+.PP
+\fB'n'\fR
+.RS 4
+.PP
+Set non\-blocking flag on the opened file descriptor. Only available in PHP compiled on POSIX.1\-2008 conformant systems.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Different operating system families have different line\-ending conventions. When you write a text file and want to insert a line break, you need to use the correct line\-ending character(s) for your operating system. Unix based systems use \fB\en\fR as the line ending character, Windows based systems use \fB\er\en\fR as the line ending characters and Macintosh based systems (Mac OS Classic) used \fB\er\fR as the line ending character.
+.PP
+If you use the wrong line ending characters when writing your files, you might find that other applications that open those files will "look funny".
+.PP
+Windows offers a text\-mode translation flag (\fB't'\fR) which will transparently translate \fB\en\fR to \fB\er\en\fR when working with the file. In contrast, you can also use \fB'b'\fR to force binary mode, which will not translate your data. To use these flags, specify either \fB'b'\fR or \fB't'\fR as the last character of the \fI$mode\fR parameter.
+.PP
+The default translation mode is \fB'b'\fR. You can use the \fB't'\fR mode if you are working with plain\-text files and you use \fB\en\fR to delimit your line endings in your script, but expect your files to be readable with applications such as old versions of notepad. You should use the \fB'b'\fR in all other cases.
+.PP
+If you specify the 't' flag when working with binary files, you may experience strange problems with your data, including broken image files and strange problems with \fB\er\en\fR characters.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+For portability, it is also strongly recommended that you re\-write code that uses or relies upon the \fB't'\fR mode so that it uses the correct line endings and \fB'b'\fR mode instead.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+The \fI$mode\fR is ignored for \fBphp://output\fR, \fBphp://input\fR, \fBphp://stdin\fR, \fBphp://stdout\fR, \fBphp://stderr\fR and \fBphp://fd\fR stream wrappers.
+.RE
+.RE
+.PP
+\fI$use_include_path\fR
+.RS 4
+.PP
+The optional third \fI$use_include_path\fR parameter can be set to \fBtrue\fR if you want to search for the file in the include_path, too.
+.RE
+.PP
+\fI$context\fR
+.RS 4
+.PP
+A context stream \fBresource\fR.
+.RE
+.SH RETURN VALUES
+Returns a file pointer resource on success, or \fBfalse\fR on failure
+.SH ERRORS/EXCEPTIONS
+Upon failure, an \fBE_WARNING\fR is emitted.
+.SH CHANGELOG
+7.0.16, 7.1.2
+.RS 4
+.PP
+The \fB'e'\fR option was added.
+.RE
+.SH EXAMPLES
+\fBfopen() examples\fR
+.PP
+.RS 4
+.nf
+<?php
+$handle = fopen("/home/rasmus/file.txt", "r");
+$handle = fopen("/home/rasmus/file.gif", "wb");
+$handle = fopen("http://www.example.com/", "r");
+$handle = fopen("ftp://user:password@example.com/somefile.txt", "w");
+?>
+.fi
+.RE
+.SH NOTES
+\fBWarning:\fR
+.RS 4
+.PP
+When using SSL, Microsoft IIS will violate the protocol by closing the connection without sending a \fBclose_notify\fR indicator. PHP will report this as "SSL: Fatal Protocol Error" when you reach the end of the data. To work around this, the value of error_reporting should be lowered to a level that does not include warnings. PHP can detect buggy IIS server software when you open the stream using the \fBhttps://\fR wrapper and will suppress the warning. When using \fBfsockopen()\fR to create an \fBssl://\fR socket, the developer is responsible for detecting and suppressing this warning.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+If you are experiencing problems with reading and writing to files and you're using the server module version of PHP, remember to make sure that the files and directories you're using are accessible to the server process.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+This function may also succeed when \fI$filename\fR is a directory. If you are unsure whether \fI$filename\fR is a file or a directory, you may need to use the \fBis_dir()\fR function before calling \fBfopen()\fR.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+wrappers
+.IP \(bu 4
+\fBfclose()\fR
+.IP \(bu 4
+\fBfgets()\fR
+.IP \(bu 4
+\fBfread()\fR
+.IP \(bu 4
+\fBfwrite()\fR
+.IP \(bu 4
+\fBfsockopen()\fR
+.IP \(bu 4
+\fBfile()\fR
+.IP \(bu 4
+\fBfile_exists()\fR
+.IP \(bu 4
+\fBis_readable()\fR
+.IP \(bu 4
+\fBstream_set_timeout()\fR
+.IP \(bu 4
+\fBpopen()\fR
+.IP \(bu 4
+\fBstream_context_create()\fR
+.IP \(bu 4
+\fBumask()\fR
+.IP \(bu 4
+\fBSplFileObject\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

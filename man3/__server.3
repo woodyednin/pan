@@ -1,0 +1,278 @@
+.TH "$_SERVER" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+$_SERVER \- Server and execution environment information
+.SH DESCRIPTION
+\fI$_SERVER\fR is an \fBarray\fR containing information such as headers, paths, and script locations. The entries in this array are created by the web server, therefore there is no guarantee that every web server will provide any of these; servers may omit some, or provide others not listed here. However, most of these variables are accounted for in the CGI/1.1 specification, and are likely to be defined.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+When running PHP on the command line most of these entries will not be available or have any meaning.
+.RE
+.PP
+In addition to the elements listed below, PHP will create additional elements with values from request headers. These entries will be named \fBHTTP_\fR followed by the header name, capitalized and with underscores instead of hyphens. For example, the \fBAccept\-Language\fR header would be available as \fB$_SERVER['HTTP_ACCEPT_LANGUAGE']\fR.
+.SH INDICES
+\&'\fIPHP_SELF\fR'
+.RS 4
+.PP
+The path of the currently executing script, relative to the document root, usually followed by the '\fIPATH_INFO\fR' if there is one. The exact value depends on the SAPI and the web server configuration. For instance, \fI$_SERVER['PHP_SELF']\fR in a script at the address \fBhttp://example.com/foo/bar.php\fR would be \fB/foo/bar.php\fR, and at the address \fBhttp://example.com/foo/bar.php/baz\fR it would be \fB/foo/bar.php/baz\fR. The __FILE__ constant contains the full path and filename of the current (i.e. included) file.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+This value comes from the request URI, so it can be controlled by the client and must be escaped before output. Depending on the server configuration, this also applies to '\fISCRIPT_NAME\fR'.
+.RE
+.PP
+If PHP is running as a command\-line processor this variable contains the script name.
+.RE
+.PP
+\&'argv'
+.RS 4
+.PP
+Array of arguments passed to the script. When the script is run on the command line, this gives C\-style access to the command line parameters. When called via the GET method, this will contain the query string.
+.RE
+.PP
+\&'argc'
+.RS 4
+.PP
+Contains the number of command line parameters passed to the script (if run on the command line).
+.RE
+.PP
+\&'\fIGATEWAY_INTERFACE\fR'
+.RS 4
+.PP
+What revision of the CGI specification the server is using; e.g. \fB'CGI/1.1'\fR.
+.RE
+.PP
+\&'\fISERVER_ADDR\fR'
+.RS 4
+.PP
+The IP address of the server under which the current script is executing.
+.RE
+.PP
+\&'\fISERVER_NAME\fR'
+.RS 4
+.PP
+The name of the server host under which the current script is executing. If the script is running on a virtual host, this will be the value defined for that virtual host.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Under Apache 2, \fBUseCanonicalName = On\fR and \fBServerName\fR must be set. Otherwise, this value reflects the hostname supplied by the client, which can be spoofed. It is not safe to rely on this value in security\-dependent contexts.
+.RE
+.RE
+.PP
+\&'\fISERVER_SOFTWARE\fR'
+.RS 4
+.PP
+Server identification string, given in the headers when responding to requests.
+.RE
+.PP
+\&'\fISERVER_PROTOCOL\fR'
+.RS 4
+.PP
+Name and revision of the information protocol via which the page was requested; e.g. \fB'HTTP/1.0'\fR;
+.RE
+.PP
+\&'\fIREQUEST_METHOD\fR'
+.RS 4
+.PP
+Which request method was used to access the page; e.g. \fB'GET'\fR, \fB'HEAD'\fR, \fB'POST'\fR, \fB'PUT'\fR.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+PHP script is terminated after sending headers (it means after producing any output without output buffering) if the request method was \fBHEAD\fR.
+.RE
+.RE
+.PP
+\&'\fIREQUEST_TIME\fR'
+.RS 4
+.PP
+The timestamp when PHP started processing the request.
+.RE
+.PP
+\&'\fIREQUEST_TIME_FLOAT\fR'
+.RS 4
+.PP
+The timestamp when PHP started processing the request, with microsecond precision.
+.RE
+.PP
+\&'\fIQUERY_STRING\fR'
+.RS 4
+.PP
+The query string, if any, via which the page was accessed.
+.RE
+.PP
+\&'\fIDOCUMENT_ROOT\fR'
+.RS 4
+.PP
+The document root directory under which the current script is executing, as defined in the server's configuration file.
+.RE
+.PP
+\&'\fIHTTPS\fR'
+.RS 4
+.PP
+Set to a non\-empty value if the script was queried through the HTTPS protocol.
+.RE
+.PP
+\&'\fIREMOTE_ADDR\fR'
+.RS 4
+.PP
+The IP address from which the user is viewing the current page.
+.RE
+.PP
+\&'\fIREMOTE_HOST\fR'
+.RS 4
+.PP
+The Host name from which the user is viewing the current page. The reverse dns lookup is based on the \fIREMOTE_ADDR\fR of the user.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+The web server must be configured to create this variable. For example in Apache \fBHostnameLookups On\fR must be set inside \fBhttpd.conf\fR for it to exist. See also \fBgethostbyaddr()\fR.
+.RE
+.RE
+.PP
+\&'\fIREMOTE_PORT\fR'
+.RS 4
+.PP
+The port being used on the user's machine to communicate with the web server.
+.RE
+.PP
+\&'\fIREMOTE_USER\fR'
+.RS 4
+.PP
+The authenticated user.
+.RE
+.PP
+\&'\fIREDIRECT_REMOTE_USER\fR'
+.RS 4
+.PP
+The authenticated user if the request is internally redirected.
+.RE
+.PP
+\&'\fISCRIPT_FILENAME\fR'
+.RS 4
+.PP
+The absolute pathname of the currently executing script.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+If a script is executed with the CLI, as a relative path, such as \fBfile.php\fR or \fB../file.php\fR, \fI$_SERVER['SCRIPT_FILENAME']\fR will contain the relative path specified by the user.
+.RE
+.RE
+.PP
+\&'\fISERVER_ADMIN\fR'
+.RS 4
+.PP
+The value given to the SERVER_ADMIN (for Apache) directive in the web server configuration file. If the script is running on a virtual host, this will be the value defined for that virtual host.
+.RE
+.PP
+\&'\fISERVER_PORT\fR'
+.RS 4
+.PP
+The port on the server machine being used by the web server for communication. For default setups, this will be \fB'80'\fR; using SSL, for instance, will change this to whatever your defined secure HTTP port is.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Under Apache 2, \fBUseCanonicalName = On\fR, as well as \fBUseCanonicalPhysicalPort = On\fR must be set in order to get the physical (real) port, otherwise, this value can be spoofed, and it may or may not return the physical port value. It is not safe to rely on this value in security\-dependent contexts.
+.RE
+.RE
+.PP
+\&'\fISERVER_SIGNATURE\fR'
+.RS 4
+.PP
+String containing the server version and virtual host name which are added to server\-generated pages, if enabled.
+.RE
+.PP
+\&'\fIPATH_TRANSLATED\fR'
+.RS 4
+.PP
+Filesystem\- (not document root\-) based path to the current script, after the server has done any virtual\-to\-real mapping.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Apache 2 users may use \fBAcceptPathInfo = On\fR inside \fBhttpd.conf\fR to define \fBPATH_INFO\fR.
+.RE
+.RE
+.PP
+\&'\fISCRIPT_NAME\fR'
+.RS 4
+.PP
+Contains the current script's path. This is useful for pages which need to point to themselves. The __FILE__ constant contains the full path and filename of the current (i.e. included) file.
+.RE
+.PP
+\&'\fIREQUEST_URI\fR'
+.RS 4
+.PP
+The URI which was given in order to access this page; for instance, '\fB/index.html\fR'.
+.RE
+.PP
+\&'\fIPHP_AUTH_DIGEST\fR'
+.RS 4
+.PP
+When doing Digest HTTP authentication this variable is set to the 'Authorization' header sent by the client (which you should then use to make the appropriate validation).
+.RE
+.PP
+\&'\fIPHP_AUTH_USER\fR'
+.RS 4
+.PP
+When doing HTTP authentication this variable is set to the username provided by the user.
+.RE
+.PP
+\&'\fIPHP_AUTH_PW\fR'
+.RS 4
+.PP
+When doing HTTP authentication this variable is set to the password provided by the user.
+.RE
+.PP
+\&'\fIAUTH_TYPE\fR'
+.RS 4
+.PP
+When doing HTTP authentication this variable is set to the authentication type.
+.RE
+.PP
+\&'\fIPATH_INFO\fR'
+.RS 4
+.PP
+Contains any client\-provided pathname information trailing the actual script filename but preceding the query string, if available. For instance, if the current script was accessed via the URI \fBhttp://www.example.com/php/path_info.php/some/stuff?foo=bar\fR, then \fI$_SERVER['PATH_INFO']\fR would contain \fB/some/stuff\fR.
+.RE
+.PP
+\&'\fIORIG_PATH_INFO\fR'
+.RS 4
+.PP
+Original version of '\fIPATH_INFO\fR' before processed by PHP.
+.RE
+.SH EXAMPLES
+\fB$_SERVER example\fR
+.PP
+.RS 4
+.nf
+<?php
+echo $_SERVER['SERVER_NAME'];
+?>
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+.RS 4
+.nf
+www.example.com
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+This is a 'superglobal', or automatic global, variable. This simply means that it is available in all scopes throughout a script. There is no need to do \fBglobal $variable;\fR to access it within functions or methods.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+The filter extension
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

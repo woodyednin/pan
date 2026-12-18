@@ -1,0 +1,271 @@
+.TH "SOCKET CONTEXT OPTIONS" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+Socket context options \- Socket context option listing
+.SH DESCRIPTION
+Socket context options are available for all wrappers that work over sockets, like \fBtcp\fR, \fBhttp\fR and \fBftp\fR.
+.SH OPTIONS
+\fI$bindto\fR
+.RS 4
+.PP
+Used to specify the IP address (either IPv4 or IPv6) and/or the port number that PHP will use to access the network. The syntax is \fBip:port\fR for IPv4 addresses, and \fB[ip]:port\fR for IPv6 addresses. Setting the IP or the port to \fB0\fR will let the system choose the IP and/or port.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+As FTP creates two socket connections during normal operation, the port number cannot be specified using this option.
+.RE
+.RE
+.PP
+\fI$backlog\fR
+.RS 4
+.PP
+Used to limit the number of outstanding connections in the socket's listen queue.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+This is only applicable to \fBstream_socket_server()\fR.
+.RE
+.RE
+.PP
+\fI$ipv6_v6only\fR
+.RS 4
+.PP
+Overrides the OS default regarding mapping IPv4 into IPv6.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+This is important in particular when trying to listen on IPv4 addresses separately while there exists a binding on \fB[::]\fR.
+.PP
+This is only applicable to \fBstream_socket_server()\fR.
+.RE
+.RE
+.PP
+\fI$so_reuseport\fR
+.RS 4
+.PP
+Allows multiple bindings to a same ip:port pair, even from separate processes.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+This is only applicable to \fBstream_socket_server()\fR.
+.RE
+.RE
+.PP
+\fI$so_reuseaddr\fR
+.RS 4
+.PP
+Whether to set \fBSO_REUSEADDR\fR on the socket, which allows binding to an ip:port pair while connections of a previous socket bound to it are still in the \fBTIME_WAIT\fR state, for example when a server is restarted. On Windows, it also allows binding to an ip:port pair that another socket is bound to.
+.PP
+Defaults to \fBtrue\fR. When set to \fBfalse\fR, \fBSO_REUSEADDR\fR is not set, and on Windows \fBSO_EXCLUSIVEADDRUSE\fR is set instead, which prevents other sockets from binding to the same ip:port pair.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+This is only applicable to \fBstream_socket_server()\fR.
+.RE
+.RE
+.PP
+\fI$so_broadcast\fR
+.RS 4
+.PP
+Enables sending and receiving data to/from broadcast addresses.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+This is only applicable to \fBstream_socket_server()\fR.
+.RE
+.RE
+.PP
+\fI$so_rcvbuf\fR
+.RS 4
+.PP
+The size of the receive buffer of the socket in bytes (\fBSO_RCVBUF\fR). The value must be an integer between \fB1\fR and \fB2147483647\fR; otherwise, opening the stream fails.
+.PP
+The operating system may round, cap, or otherwise adjust the requested size. Setting this option may also turn off the automatic sizing of the buffer by the operating system.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+This is only applicable to TCP and UDP sockets.
+.RE
+.RE
+.PP
+\fI$so_sndbuf\fR
+.RS 4
+.PP
+The size of the send buffer of the socket in bytes (\fBSO_SNDBUF\fR). The value must be an integer between \fB1\fR and \fB2147483647\fR; otherwise, opening the stream fails.
+.PP
+The operating system may round, cap, or otherwise adjust the requested size. Setting this option may also turn off the automatic sizing of the buffer by the operating system.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+This is only applicable to TCP and UDP sockets.
+.RE
+.RE
+.PP
+\fI$so_linger\fR
+.RS 4
+.PP
+The number of seconds for which closing the socket waits for unsent data to be sent (\fBSO_LINGER\fR). A positive value enables lingering for that many seconds. Zero or a negative value disables lingering, so that closing the socket returns immediately and the remaining data is sent in the background. Values above \fB65535\fR are treated as \fB65535\fR.
+.PP
+With \fBstream_socket_server()\fR, it is set on the listening socket and inherited by the accepted connections.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+This is only applicable to TCP sockets.
+.RE
+.RE
+.PP
+\fI$so_keepalive\fR
+.RS 4
+.PP
+Setting this option to \fBtrue\fR enables TCP keepalive (\fBSO_KEEPALIVE\fR): probes are sent over a connection that has been idle for some time, so that a peer which is no longer reachable is detected and the connection is dropped. The probes are configured by \fI$tcp_keepidle\fR, \fI$tcp_keepintvl\fR, and \fI$tcp_keepcnt\fR; the settings of the operating system are used for those that are not set.
+.PP
+With \fBstream_socket_server()\fR, the keepalive options are set on the listening socket and inherited by the accepted connections.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+This is only applicable to TCP sockets.
+.RE
+.RE
+.PP
+\fI$tcp_keepidle\fR
+.RS 4
+.PP
+The number of seconds a connection must be idle before the first keepalive probe is sent (\fBTCP_KEEPIDLE\fR, or \fBTCP_KEEPALIVE\fR on macOS).
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+This is only applicable to TCP sockets, and only has an effect if \fI$so_keepalive\fR is enabled. It is ignored on platforms that do not support it.
+.RE
+.RE
+.PP
+\fI$tcp_keepintvl\fR
+.RS 4
+.PP
+The number of seconds between consecutive keepalive probes (\fBTCP_KEEPINTVL\fR).
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+This is only applicable to TCP sockets, and only has an effect if \fI$so_keepalive\fR is enabled. It is ignored on platforms that do not support it.
+.RE
+.RE
+.PP
+\fI$tcp_keepcnt\fR
+.RS 4
+.PP
+The number of unanswered keepalive probes after which the connection is dropped (\fBTCP_KEEPCNT\fR).
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+This is only applicable to TCP sockets, and only has an effect if \fI$so_keepalive\fR is enabled. It is ignored on platforms that do not support it.
+.RE
+.RE
+.PP
+\fI$tcp_nodelay\fR
+.RS 4
+.PP
+Setting this option to \fBtrue\fR will set \fBSOL_TCP,NO_DELAY=1\fR appropriately, thus disabling the TCP Nagle algorithm.
+.RE
+.SH CHANGELOG
+8.6.0
+.RS 4
+.PP
+Added \fI$so_reuseaddr\fR, \fI$so_rcvbuf\fR, \fI$so_sndbuf\fR, \fI$so_linger\fR, \fI$so_keepalive\fR, \fI$tcp_keepidle\fR, \fI$tcp_keepintvl\fR, and \fI$tcp_keepcnt\fR.
+.RE
+.PP
+7.1.0
+.RS 4
+.PP
+Added \fI$tcp_nodelay\fR.
+.RE
+.PP
+7.0.1
+.RS 4
+.PP
+Added \fI$ipv6_v6only\fR.
+.RE
+.SH EXAMPLES
+\fBBasic $bindto usage example\fR
+.PP
+.RS 4
+.nf
+<?php
+// connect to the internet using the '192.168.0.100' IP
+$opts = array(
+    'socket' => array(
+        'bindto' => '192.168.0.100:0',
+    ),
+);
+
+
+// connect to the internet using the '192.168.0.100' IP and port '7000'
+$opts = array(
+    'socket' => array(
+        'bindto' => '192.168.0.100:7000',
+    ),
+);
+
+
+// connect to the internet using the '2001:db8::1' IPv6 address
+// and port '7000'
+$opts = array(
+    'socket' => array(
+        'bindto' => '[2001:db8::1]:7000',
+    ),
+);
+
+
+// connect to the internet using port '7000'
+$opts = array(
+    'socket' => array(
+        'bindto' => '0:7000',
+    ),
+);
+
+
+// create the context...
+$context = stream_context_create($opts);
+
+// ...and use it to fetch the data
+echo file_get_contents('http://www.example.com', false, $context);
+
+?>
+.fi
+.RE
+.PP
+\fBEnabling TCP keepalive, as of PHP 8.6.0\fR
+.PP
+.RS 4
+.nf
+<?php
+// Send the first keepalive probe after 60 seconds of inactivity,
+// then one every 10 seconds, and drop the connection
+// after 3 unanswered probes
+$opts = [
+    'socket' => [
+        'so_keepalive' => true,
+        'tcp_keepidle' => 60,
+        'tcp_keepintvl' => 10,
+        'tcp_keepcnt' => 3,
+    ],
+];
+
+$context = stream_context_create($opts);
+
+$fp = stream_socket_client('tcp://www.example.com:80', context: $context);
+?>
+.fi
+.RE
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

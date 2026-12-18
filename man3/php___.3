@@ -1,0 +1,232 @@
+.TH "PHP://" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+php:// \- Accessing various I/O streams
+.SH DESCRIPTION
+PHP provides a number of miscellaneous I/O streams that allow access to PHP's own input and output streams, the standard input, output and error file descriptors, in\-memory and disk\-backed temporary file streams, and filters that can manipulate other file resources as they are read from and written to.
+.SS php://stdin, php://stdout and php://stderr
+\fBphp://stdin\fR, \fBphp://stdout\fR and \fBphp://stderr\fR allow direct access to the corresponding input or output stream of the PHP process. The stream references a duplicate file descriptor, so if you open \fBphp://stdin\fR and later close it, you close only your copy of the descriptor\-the actual stream referenced by \fBSTDIN\fR is unaffected. It is recommended that you simply use the constants \fBSTDIN\fR, \fBSTDOUT\fR and \fBSTDERR\fR instead of manually opening streams using these wrappers.
+.PP
+\fBphp://stdin\fR is read\-only, whereas \fBphp://stdout\fR and \fBphp://stderr\fR are write\-only.
+.SS php://input
+\fBphp://input\fR is a read\-only stream that allows you to read raw data from the request body. It can be opened and read as many times as needed. \fBphp://input\fR is not available in POST requests with \fBenctype="multipart/form\-data"\fR if enable_post_data_reading option is enabled.
+.SS php://output
+\fBphp://output\fR is a write\-only stream that allows you to write to the output buffer mechanism in the same way as \fBprint()\fR and \fBecho()\fR.
+.SS php://fd
+\fBphp://fd\fR allows direct access to the given file descriptor. For example, \fBphp://fd/3\fR refers to file descriptor 3.
+.SS php://memory and php://temp
+\fBphp://memory\fR and \fBphp://temp\fR are read\-write streams that allow temporary data to be stored in a file\-like wrapper. One difference between the two is that \fBphp://memory\fR will always store its data in memory, whereas \fBphp://temp\fR will use a temporary file once the amount of data stored hits a predefined limit (the default is 2 MB). The location of this temporary file is determined in the same way as the \fBsys_get_temp_dir()\fR function.
+.PP
+The memory limit of \fBphp://temp\fR can be controlled by appending \fB/maxmemory:NN\fR, where \fBNN\fR is the maximum amount of data to keep in memory before using a temporary file, in bytes.
+.PP
+\fBCaution:\fR
+.RS 4
+.PP
+Some PHP extensions may require a standard IO stream, and may attempt to cast a given stream to a standard IO stream. This cast can fail for memory streams as it requires the C \fBfopencookie()\fR function to be available. This C function is \fInot\fR available on Windows.
+.RE
+.SS php://filter
+\fBphp://filter\fR is a kind of meta\-wrapper designed to permit the application of filters to a stream at the time of opening. This is useful with all\-in\-one file functions such as \fBreadfile()\fR, \fBfile()\fR, and \fBfile_get_contents()\fR where there is otherwise no opportunity to apply a filter to the stream prior the contents being read.
+.PP
+The \fBphp://filter\fR target takes the following parameters as part of its path. Multiple filter chains can be specified on one path. Please refer to the examples for specifics on using these parameters.
+.PP
+\fBphp://filter parameters\fR
+.PP
+\fBresource=<stream to be filtered>\fR
+.RS 4
+.PP
+This parameter is required. It specifies the stream that you would like to filter.
+.RE
+.PP
+\fBread=<filter list to apply to read chain>\fR
+.RS 4
+.PP
+This parameter is optional. One or more filter names can be provided here, separated by the pipe character (\fB|\fR).
+.RE
+.PP
+\fBwrite=<filter list to apply to write chain>\fR
+.RS 4
+.PP
+This parameter is optional. One or more filter names can be provided here, separated by the pipe character (\fB|\fR).
+.RE
+.PP
+\fB<filter list to apply to both chains>\fR
+.RS 4
+.PP
+Any filter lists which are not prefixed by \fBread=\fR or \fBwrite=\fR will be applied to both the read and write chains as appropriate.
+.RE
+.SH OPTIONS
+\fBWrapper Summary (for php://filter, refer to the summary of the wrapper being filtered)\fR
+.PP
+\fBRestricted by allow_url_fopen\fR
+.RS 4
+.PP
+No
+.RE
+.PP
+\fBRestricted by allow_url_include\fR
+.RS 4
+.PP
+\fBphp://input\fR, \fBphp://stdin\fR, \fBphp://memory\fR and \fBphp://temp\fR only.
+.RE
+.PP
+\fBAllows Reading\fR
+.RS 4
+.PP
+\fBphp://stdin\fR, \fBphp://input\fR, \fBphp://fd\fR, \fBphp://memory\fR and \fBphp://temp\fR only.
+.RE
+.PP
+\fBAllows Writing\fR
+.RS 4
+.PP
+\fBphp://stdout\fR, \fBphp://stderr\fR, \fBphp://output\fR, \fBphp://fd\fR, \fBphp://memory\fR and \fBphp://temp\fR only.
+.RE
+.PP
+\fBAllows Appending\fR
+.RS 4
+.PP
+\fBphp://stdout\fR, \fBphp://stderr\fR, \fBphp://output\fR, \fBphp://fd\fR, \fBphp://memory\fR and \fBphp://temp\fR only. (Equivalent to writing)
+.RE
+.PP
+\fBAllows Simultaneous Reading and Writing\fR
+.RS 4
+.PP
+\fBphp://fd\fR, \fBphp://memory\fR and \fBphp://temp\fR only.
+.RE
+.PP
+\fBSupports stat()\fR
+.RS 4
+.PP
+No. However, \fBphp://memory\fR and \fBphp://temp\fR support \fBfstat()\fR.
+.RE
+.PP
+\fBSupports unlink()\fR
+.RS 4
+.PP
+No
+.RE
+.PP
+\fBSupports rename()\fR
+.RS 4
+.PP
+No
+.RE
+.PP
+\fBSupports mkdir()\fR
+.RS 4
+.PP
+No
+.RE
+.PP
+\fBSupports rmdir()\fR
+.RS 4
+.PP
+No
+.RE
+.PP
+\fBSupports stream_select()\fR
+.RS 4
+.PP
+\fBphp://stdin\fR, \fBphp://stdout\fR, \fBphp://stderr\fR, \fBphp://fd\fR and \fBphp://temp\fR only.
+.RE
+.SH EXAMPLES
+\fBphp://temp/maxmemory\fR
+.PP
+This optional parameter allows setting the memory limit before \fBphp://temp\fR starts using a temporary file.
+.PP
+.RS 4
+.nf
+<?php
+// Set the limit to 5 MB.
+$fiveMBs = 5 * 1024 * 1024;
+$fp = fopen("php://temp/maxmemory:$fiveMBs", 'r+');
+
+fwrite($fp, "hello\en");
+
+// Read what we have written.
+rewind($fp);
+echo stream_get_contents($fp);
+?>
+.fi
+.RE
+.PP
+\fBphp://filter/resource=<stream to be filtered>\fR
+.PP
+This parameter must be located at the end of your \fBphp://filter\fR specification and should point to the stream which you want filtered.
+.PP
+.RS 4
+.nf
+<?php
+/* This is equivalent to simply:
+  readfile("http://www.example.com");
+  since no filters are actually specified */
+
+readfile("php://filter/resource=http://www.example.com");
+?>
+.fi
+.RE
+.PP
+\fBphp://filter/read=<filter list to apply to read chain>\fR
+.PP
+This parameter takes one or more filternames separated by the pipe character \fB|\fR.
+.PP
+.RS 4
+.nf
+<?php
+/* This will output the contents of
+  www.example.com entirely in uppercase */
+readfile("php://filter/read=string.toupper/resource=http://www.example.com");
+
+/* This will do the same as above
+  but will also ROT13 encode it */
+readfile("php://filter/read=string.toupper|string.rot13/resource=http://www.example.com");
+?>
+.fi
+.RE
+.PP
+\fBphp://filter/write=<filter list to apply to write chain>\fR
+.PP
+This parameter takes one or more filternames separated by the pipe character \fB|\fR.
+.PP
+.RS 4
+.nf
+<?php
+/* This will filter the string "Hello World"
+  through the rot13 filter, then write to
+  example.txt in the current directory */
+file_put_contents("php://filter/write=string.rot13/resource=example.txt","Hello World");
+?>
+.fi
+.RE
+.PP
+\fBphp://memory and php://temp are not reusable\fR
+.PP
+\fBphp://memory\fR and \fBphp://temp\fR are not reusable, i.e. after the streams have been closed there is no way to refer to them again.
+.PP
+.RS 4
+.nf
+<?php
+file_put_contents('php://memory', 'PHP');
+echo file_get_contents('php://memory'); // prints nothing
+.fi
+.RE
+.PP
+\fBphp://input to read JSON data from the request body\fR
+.PP
+This example demonstrates how to read raw JSON data from POST, PUT and PATCH requests using \fBphp://input\fR.
+.PP
+.RS 4
+.nf
+<?php
+$input = file_get_contents("php://input");
+$json_array = json_decode(
+  json: $input,
+  associative: true,
+  flags: JSON_THROW_ON_ERROR
+);
+
+echo "Received JSON data: ";
+print_r($json_array);
+?>
+.fi
+.RE
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

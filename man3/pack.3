@@ -1,0 +1,256 @@
+.TH "PACK" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+pack \- Pack data into binary string
+.SH SYNOPSIS
+\fBpack\fR(string \fI$format\fR, mixed \fI...$values\fR): string
+.SH DESCRIPTION
+Pack given arguments into a binary string according to \fI$format\fR.
+.PP
+The idea for this function was taken from Perl and all formatting codes work the same as in Perl. However, there are some formatting codes that are missing such as Perl's "u" format code.
+.PP
+Note that the distinction between signed and unsigned values only affects the function \fBunpack()\fR, where as function \fBpack()\fR gives the same result for signed and unsigned format codes.
+.SH PARAMETERS
+\fI$format\fR
+.RS 4
+.PP
+The \fI$format\fR string consists of format codes followed by an optional repeater argument. The repeater argument can be either an integer value or \fB*\fR for repeating to the end of the input data. For a, A, h, H the repeat count specifies how many characters of one data argument are taken, for @ it is the absolute position where to put the next data, for everything else the repeat count specifies how many data arguments are consumed and packed into the resulting binary string.
+.PP
+Currently implemented formats are:
+.PP
+\fBpack() format characters\fR
+.PP
+\fBa\fR
+.RS 4
+.PP
+NUL\-padded string
+.RE
+.PP
+\fBA\fR
+.RS 4
+.PP
+SPACE\-padded string
+.RE
+.PP
+\fBh\fR
+.RS 4
+.PP
+Hex string, low nibble first
+.RE
+.PP
+\fBH\fR
+.RS 4
+.PP
+Hex string, high nibble first
+.RE
+.PP
+\fBc\fR
+.RS 4
+.PP
+signed char
+.RE
+.PP
+\fBC\fR
+.RS 4
+.PP
+unsigned char
+.RE
+.PP
+\fBs\fR
+.RS 4
+.PP
+signed short (always 16 bit, machine byte order)
+.RE
+.PP
+\fBS\fR
+.RS 4
+.PP
+unsigned short (always 16 bit, machine byte order)
+.RE
+.PP
+\fBn\fR
+.RS 4
+.PP
+unsigned short (always 16 bit, big endian byte order)
+.RE
+.PP
+\fBv\fR
+.RS 4
+.PP
+unsigned short (always 16 bit, little endian byte order)
+.RE
+.PP
+\fBi\fR
+.RS 4
+.PP
+signed integer (machine dependent size and byte order)
+.RE
+.PP
+\fBI\fR
+.RS 4
+.PP
+unsigned integer (machine dependent size and byte order)
+.RE
+.PP
+\fBl\fR
+.RS 4
+.PP
+signed long (always 32 bit, machine byte order)
+.RE
+.PP
+\fBL\fR
+.RS 4
+.PP
+unsigned long (always 32 bit, machine byte order)
+.RE
+.PP
+\fBN\fR
+.RS 4
+.PP
+unsigned long (always 32 bit, big endian byte order)
+.RE
+.PP
+\fBV\fR
+.RS 4
+.PP
+unsigned long (always 32 bit, little endian byte order)
+.RE
+.PP
+\fBq\fR
+.RS 4
+.PP
+signed long long (always 64 bit, machine byte order)
+.RE
+.PP
+\fBQ\fR
+.RS 4
+.PP
+unsigned long long (always 64 bit, machine byte order)
+.RE
+.PP
+\fBJ\fR
+.RS 4
+.PP
+unsigned long long (always 64 bit, big endian byte order)
+.RE
+.PP
+\fBP\fR
+.RS 4
+.PP
+unsigned long long (always 64 bit, little endian byte order)
+.RE
+.PP
+\fBf\fR
+.RS 4
+.PP
+float (machine dependent size and representation)
+.RE
+.PP
+\fBg\fR
+.RS 4
+.PP
+float (machine dependent size, little endian byte order)
+.RE
+.PP
+\fBG\fR
+.RS 4
+.PP
+float (machine dependent size, big endian byte order)
+.RE
+.PP
+\fBd\fR
+.RS 4
+.PP
+double (machine dependent size and representation)
+.RE
+.PP
+\fBe\fR
+.RS 4
+.PP
+double (machine dependent size, little endian byte order)
+.RE
+.PP
+\fBE\fR
+.RS 4
+.PP
+double (machine dependent size, big endian byte order)
+.RE
+.PP
+\fBx\fR
+.RS 4
+.PP
+NUL byte
+.RE
+.PP
+\fBX\fR
+.RS 4
+.PP
+Back up one byte
+.RE
+.PP
+\fBZ\fR
+.RS 4
+.PP
+NUL\-terminated (ASCIIZ) string, will be NUL padded
+.RE
+.PP
+\fB@\fR
+.RS 4
+.PP
+NUL\-fill to absolute position
+.RE
+.RE
+.PP
+\fI$values\fR
+.RS 4
+.RE
+.SH RETURN VALUES
+Returns a binary string containing data.
+.SH CHANGELOG
+8.0.0
+.RS 4
+.PP
+This function no longer returns \fBfalse\fR on failure.
+.RE
+.PP
+7.2.0
+.RS 4
+.PP
+\fBfloat\fR and \fBdouble\fR types supports both Big Endian and Little Endian.
+.RE
+.PP
+7.0.15, 7.1.1
+.RS 4
+.PP
+The "e", "E", "g" and "G" codes were added to enable byte order support for float and double.
+.RE
+.SH EXAMPLES
+\fBpack() example\fR
+.PP
+.RS 4
+.nf
+<?php
+$binarydata = pack("nvc*", 0x1234, 0x5678, 65, 66);
+?>
+.fi
+.RE
+.PP
+The resulting binary string will be 6 bytes long and contain the byte sequence 0x12, 0x34, 0x78, 0x56, 0x41, 0x42.
+.SH NOTES
+\fBCaution:\fR
+.RS 4
+.PP
+Format codes \fBq\fR, \fBQ\fR, \fBJ\fR and \fBP\fR are not available on 32\-bit PHP builds.
+.RE
+.PP
+\fBCaution:\fR
+.RS 4
+.PP
+Note that PHP internally stores \fBint\fR values as signed values of a machine\-dependent size. Integer literals and operations that yield numbers outside the bounds of the \fBint\fR type will be stored as \fBfloat\fR. When packing these floats as integers, they are first cast into the integer type. This may or may not result in the desired byte pattern.
+.PP
+The most relevant case is when packing unsigned numbers that would be representable with the \fBint\fR type if it were unsigned. In systems where the \fBint\fR type has a 32\-bit size, the cast usually results in the same byte pattern as if the \fBint\fR were unsigned (although this relies on implementation\-defined unsigned to signed conversions, as per the C standard). In systems where the \fBint\fR type has 64\-bit size, the \fBfloat\fR most likely does not have a mantissa large enough to hold the value without loss of precision. If those systems also have a native 64\-bit C \fBint\fR type (most UNIX\-like systems don't), the only way to use the \fBI\fR pack format in the upper range is to create \fBint\fR negative values with the same byte representation as the desired unsigned value.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBunpack()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

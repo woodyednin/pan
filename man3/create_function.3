@@ -1,0 +1,259 @@
+.TH "CREATE_FUNCTION" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+create_function \- Create a function dynamically by evaluating a string of code
+.SH SYNOPSIS
+\fBcreate_function\fR(string \fI$args\fR, string \fI$code\fR): string
+.SH DESCRIPTION
+Creates a function dynamically from the parameters passed, and returns a unique name for it.
+.PP
+\fBCaution:\fR
+.RS 4
+.PP
+This function internally performs an \fBeval()\fR and as such has the same security issues as \fBeval()\fR. It also has bad performance and memory usage characteristics, because the created functions are global and can not be freed.
+.PP
+A native anonymous function should be used instead.
+.RE
+.SH PARAMETERS
+It is normally advisable to pass these parameters as single quoted strings. If using double quoted strings, variable names in the code need to be escaped carefully, e.g. \fB\e$somevar\fR.
+.PP
+\fI$args\fR
+.RS 4
+.PP
+The function arguments, as a single comma\-separated string.
+.RE
+.PP
+\fI$code\fR
+.RS 4
+.PP
+The function code.
+.RE
+.SH RETURN VALUES
+Returns a unique function name as a string, or \fBfalse\fR on failure. Note that the name contains a non\-printable character (\fB"\e0"\fR), so care should be taken when printing the name or incorporating it in any other string.
+.SH EXAMPLES
+\fBCreating a function dynamically, with create_function() or anonymous functions\fR
+.PP
+You can use a dynamically created function, to (for example) create a function from information gathered at run time. First, using \fBcreate_function()\fR:
+.PP
+.RS 4
+.nf
+<?php
+$newfunc = create_function('$a,$b', 'return "ln($a) + ln($b) = " . log($a * $b);');
+echo $newfunc(2, M_E) . "\en";
+?>
+.fi
+.RE
+.PP
+Now the same code, using an anonymous function; note that the code and arguments are no longer contained in strings:
+.PP
+.RS 4
+.nf
+<?php
+$newfunc = function($a,$b) { return "ln($a) + ln($b) = " . log($a * $b); };
+echo $newfunc(2, M_E) . "\en";
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+ln(2) + ln(2.718281828459) = 1.6931471805599
+.fi
+.RE
+.PP
+\fBMaking a general processing function, with create_function() or anonymous functions\fR
+.PP
+Another use could be to have general handler function that can apply a set of operations to a list of parameters:
+.PP
+.RS 4
+.nf
+<?php
+function process($var1, $var2, $farr)
+{
+    foreach ($farr as $f) {
+        echo $f($var1, $var2) . "\en";
+    }
+}
+
+// create a bunch of math functions
+$farr = array(
+    create_function('$x,$y', 'return "some trig: ".(sin($x) + $x*cos($y));'),
+    create_function('$x,$y', 'return "a hypotenuse: ".sqrt($x*$x + $y*$y);'),
+    create_function('$a,$b', 'if ($a >=0) {return "b*a^2 = ".$b*sqrt($a);} else {return false;}'),
+    create_function('$a,$b', "return \e"min(b^2+a, a^2,b) = \e".min(\e$a*\e$a+\e$b,\e$b*\e$b+\e$a);"),
+    create_function('$a,$b', 'if ($a > 0 && $b != 0) {return "ln(a)/b = ".log($a)/$b; } else { return false; }')
+);
+
+echo "\enUsing the first array of dynamic functions\en";
+echo "parameters: 2.3445, M_PI\en";
+process(2.3445, M_PI, $farr);
+
+// now make a bunch of string processing functions
+$garr = array(
+    create_function('$b,$a', 'if (strncmp($a, $b, 3) == 0) return "** \e"$a\e" '.
+        'and \e"$b\e"\en** Look the same to me! (looking at the first 3 chars)";'),
+    create_function('$a,$b', 'return "CRCs: " . crc32($a) . ", ".crc32($b);'),
+    create_function('$a,$b', 'return "similar(a,b) = " . similar_text($a, $b, $p) . "($p%)";')
+);
+echo "\enUsing the second array of dynamic functions\en";
+process("Twas brilling and the slithy toves", "Twas the night", $garr);
+?>
+.fi
+.RE
+.PP
+Again, here is the same code using anonymous functions. Note that variable names in the code no longer need to be escaped, because they are not enclosed in a string.
+.PP
+.RS 4
+.nf
+<?php
+function process($var1, $var2, $farr)
+{
+    foreach ($farr as $f) {
+        echo $f($var1, $var2) . "\en";
+    }
+}
+
+// create a bunch of math functions
+$farr = array(
+    function($x,$y) { return "some trig: ".(sin($x) + $x*cos($y)); },
+    function($x,$y) { return "a hypotenuse: ".sqrt($x*$x + $y*$y); },
+    function($a,$b) { if ($a >=0) {return "b*a^2 = ".$b*sqrt($a);} else {return false;} },
+    function($a,$b) { return "min(b^2+a, a^2,b) = " . min($a*$a+$b, $b*$b+$a); },
+    function($a,$b) { if ($a > 0 && $b != 0) {return "ln(a)/b = ".log($a)/$b; } else { return false; } }
+);
+
+echo "\enUsing the first array of dynamic functions\en";
+echo "parameters: 2.3445, M_PI\en";
+process(2.3445, M_PI, $farr);
+
+// now make a bunch of string processing functions
+$garr = array(
+    function($b,$a) { if (strncmp($a, $b, 3) == 0) return "** \e"$a\e" " .
+        "and \e"$b\e"\en** Look the same to me! (looking at the first 3 chars)"; },
+    function($a,$b) { return "CRCs: " . crc32($a) . ", ".crc32($b); },
+    function($a,$b) { return "similar(a,b) = " . similar_text($a, $b, $p) . "($p%)"; }
+);
+echo "\enUsing the second array of dynamic functions\en";
+process("Twas brilling and the slithy toves", "Twas the night", $garr);
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+Using the first array of dynamic functions
+parameters: 2.3445, M_PI
+some trig: \-1.6291725057799
+a hypotenuse: 3.9199852871011
+b*a^2 = 4.8103313314525
+min(b^2+a, a^2,b) = 8.6382729035898
+ln(a)/b = 0.27122299212594
+
+Using the second array of dynamic functions
+** "Twas the night" and "Twas brilling and the slithy toves"
+** Look the same to me! (looking at the first 3 chars)
+CRCs: 3569586014, 342550513
+similar(a,b) = 11(45.833333333333%)
+.fi
+.RE
+.PP
+\fBUsing dynamic functions as callback functions\fR
+.PP
+Perhaps the most common use for dynamic functions is to pass them as callbacks, for example when using \fBarray_walk()\fR or \fBusort()\fR.
+.PP
+.RS 4
+.nf
+<?php
+$av = array("the ", "a ", "that ", "this ");
+array_walk($av, create_function('&$v,$k', '$v = $v . "mango";'));
+print_r($av);
+?>
+.fi
+.RE
+.PP
+Converted to an anonymous function:
+.PP
+.RS 4
+.nf
+<?php
+$av = array("the ", "a ", "that ", "this ");
+array_walk($av, function(&$v,$k) { $v = $v . "mango"; });
+print_r($av);
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+Array
+(
+  [0] => the mango
+  [1] => a mango
+  [2] => that mango
+  [3] => this mango
+)
+.fi
+.RE
+.PP
+Sorting strings from longest to shortest with \fBcreate_function()\fR:
+.PP
+.RS 4
+.nf
+<?php
+$sv = array("small", "a big string", "larger", "it is a string thing");
+echo "Original:\en";
+print_r($sv);
+echo "Sorted:\en";
+usort($sv, create_function('$a,$b','return strlen($b) \- strlen($a);'));
+print_r($sv);
+?>
+.fi
+.RE
+.PP
+Converted to an anonymous function:
+.PP
+.RS 4
+.nf
+<?php
+$sv = array("small", "a big string", "larger", "it is a string thing");
+echo "Original:\en";
+print_r($sv);
+echo "Sorted:\en";
+usort($sv, function($a,$b) { return strlen($b) \- strlen($a); });
+print_r($sv);
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+Original:
+Array
+(
+  [0] => small
+  [1] => a big string
+  [2] => larger
+  [3] => it is a string thing
+)
+Sorted:
+Array
+(
+  [0] => it is a string thing
+  [1] => a big string
+  [2] => larger
+  [3] => small
+)
+.fi
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+Anonymous functions
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

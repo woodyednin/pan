@@ -1,0 +1,282 @@
+.TH "MAIL" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+mail \- Send mail
+.SH SYNOPSIS
+\fBmail\fR(string \fI$to\fR, string \fI$subject\fR, string \fI$message\fR, array|string \fI$additional_headers\fR = [], string \fI$additional_params\fR = ""): bool
+.SH DESCRIPTION
+Sends an email.
+.SH PARAMETERS
+\fI$to\fR
+.RS 4
+.PP
+Receiver, or receivers of the mail.
+.PP
+The formatting of this string must comply with RFC 2822. Some examples are:
+.IP \(bu 4
+user@example.com
+.IP \(bu 4
+user@example.com, anotheruser@example.com
+.IP \(bu 4
+User <user@example.com>
+.IP \(bu 4
+User <user@example.com>, Another User <anotheruser@example.com>
+.RE
+.PP
+\fI$subject\fR
+.RS 4
+.PP
+Subject of the email to be sent.
+.PP
+\fBCaution:\fR
+.RS 4
+.PP
+Subject must satisfy RFC 2047.
+.RE
+.RE
+.PP
+\fI$message\fR
+.RS 4
+.PP
+Message to be sent.
+.PP
+Each line should be separated with a CRLF (\er\en). Lines should not be larger than 70 characters.
+.PP
+\fBCaution:\fR
+.RS 4
+.PP
+(Windows only) When PHP is talking to a SMTP server directly, if a full stop is found on the start of a line, it is removed. To counter\-act this, replace these occurrences with a double dot.
+.PP
+.RS 4
+.nf
+<?php
+$text = str_replace("\en.", "\en..", $text);
+?>
+.fi
+.RE
+.RE
+.RE
+.PP
+\fI$additional_headers\fR (optional)
+.RS 4
+.PP
+\fBString\fR or \fBarray\fR to be inserted at the end of the email header.
+.PP
+This is typically used to add extra headers (From, Cc, and Bcc). Multiple extra headers should be separated with a CRLF (\er\en). If outside data are used to compose this header, the data should be sanitized so that no unwanted headers could be injected.
+.PP
+If an \fBarray\fR is passed, its keys are the header names and its values are the respective header values.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+When sending mail, the mail \fImust\fR contain a \fBFrom\fR header. This can be set with the \fI$additional_headers\fR parameter, or a default can be set in \fBphp.ini\fR.
+.PP
+Failing to do this will result in an error message similar to \fBWarning: mail(): "sendmail_from" not set in php.ini or custom "From:" header missing\fR. The \fBFrom\fR header sets also \fBReturn\-Path\fR when sending directly via SMTP (Windows only).
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+If messages are not received, try using a LF (\en) only. Some Unix mail transfer agents (most notably qmail) replace LF by CRLF automatically (which leads to doubling CR if CRLF is used). This should be a last resort, as it does not comply with RFC 2822.
+.RE
+.RE
+.PP
+\fI$additional_params\fR (optional)
+.RS 4
+.PP
+The \fI$additional_params\fR parameter can be used to pass additional flags as command line options to the program configured to be used when sending mail, as defined by the \fBsendmail_path\fR configuration setting. For example, this can be used to set the envelope sender address when using sendmail with the \fB\-f\fR sendmail option.
+.PP
+If the mail.force_extra_parameters configuration setting is set, its value is used instead of this parameter.
+.PP
+This parameter is escaped by \fBescapeshellcmd()\fR internally to prevent command execution. \fBescapeshellcmd()\fR prevents command execution, but allows to add additional parameters. For security reasons, it is recommended for the user to sanitize this parameter to avoid adding unwanted parameters to the shell command.
+.PP
+Since \fBescapeshellcmd()\fR is applied automatically, some characters that are allowed as email addresses by internet RFCs cannot be used. \fBmail()\fR can not allow such characters, so in programs where the use of such characters is required, alternative means of sending emails (such as using a framework or a library) is recommended.
+.PP
+The user that the webserver runs as should be added as a trusted user to the sendmail configuration to prevent a 'X\-Warning' header from being added to the message when the envelope sender (\-f) is set using this method. For sendmail users, this file is \fB/etc/mail/trusted\-users\fR.
+.RE
+.SH RETURN VALUES
+Returns \fBtrue\fR if the mail was successfully accepted for delivery, \fBfalse\fR otherwise.
+.PP
+It is important to note that just because the mail was accepted for delivery, it does NOT mean the mail will actually reach the intended destination.
+.SH CHANGELOG
+8.5.0
+.RS 4
+.PP
+When using the sendmail transport, the actual sendmail error is now reported, and unexpected termination of the sendmail process is detected. In such cases, an \fBE_WARNING\fR is emitted and \fBfalse\fR is returned. Previously, these errors were silently ignored.
+.RE
+.PP
+8.0.0
+.RS 4
+.PP
+All headers, including those in the \fI$additional_headers\fR parameter, are now separated by CRLF (\fB\er\en\fR), as required by RFC 5322, rather than a possible mixture of CRLF and bare LF (\fB\en\fR).
+.RE
+.PP
+7.2.0
+.RS 4
+.PP
+The \fI$additional_headers\fR parameter now also accepts an \fBarray\fR.
+.RE
+.SH EXAMPLES
+\fBSending mail.\fR
+.PP
+Using \fBmail()\fR to send a simple email:
+.PP
+.RS 4
+.nf
+<?php
+// The message
+$message = "Line 1\er\enLine 2\er\enLine 3";
+
+// In case any of our lines are larger than 70 characters, we should use wordwrap()
+$message = wordwrap($message, 70, "\er\en");
+
+// Send
+mail('caffeinated@example.com', 'My Subject', $message);
+?>
+.fi
+.RE
+.PP
+\fBSending mail with extra headers.\fR
+.PP
+The addition of basic headers, telling the MUA the From and Reply\-To addresses:
+.PP
+.RS 4
+.nf
+<?php
+$to      = 'nobody@example.com';
+$subject = 'the subject';
+$message = 'hello';
+$headers = 'From: webmaster@example.com' . "\er\en" .
+    'Reply\-To: webmaster@example.com' . "\er\en" .
+    'X\-Mailer: PHP/' . phpversion();
+
+mail($to, $subject, $message, $headers);
+?>
+.fi
+.RE
+.PP
+\fBSending mail with extra headers as array\fR
+.PP
+This example sends the same mail as the example immediately above, but passes the additional headers as array (available as of PHP 7.2.0).
+.PP
+.RS 4
+.nf
+<?php
+$to      = 'nobody@example.com';
+$subject = 'the subject';
+$message = 'hello';
+$headers = array(
+    'From' => 'webmaster@example.com',
+    'Reply\-To' => 'webmaster@example.com',
+    'X\-Mailer' => 'PHP/' . phpversion()
+);
+
+mail($to, $subject, $message, $headers);
+?>
+.fi
+.RE
+.PP
+\fBSending mail with an additional command line parameter.\fR
+.PP
+The \fI$additional_params\fR parameter can be used to pass an additional parameter to the program configured to use when sending mail using the \fBsendmail_path\fR.
+.PP
+.RS 4
+.nf
+<?php
+mail('nobody@example.com', 'the subject', 'the message', null,
+   '\-fwebmaster@example.com');
+?>
+.fi
+.RE
+.PP
+\fBSending HTML email\fR
+.PP
+It is also possible to send HTML email with \fBmail()\fR.
+.PP
+.RS 4
+.nf
+<?php
+// Multiple recipients
+$to = 'johny@example.com, sally@example.com'; // note the comma
+
+// Subject
+$subject = 'Birthday Reminders for August';
+
+// Message
+$message = '
+<html>
+<head>
+  <title>Birthday Reminders for August</title>
+</head>
+<body>
+  <p>Here are the birthdays upcoming in August!</p>
+  <table>
+    <tr>
+      <th>Person</th><th>Day</th><th>Month</th><th>Year</th>
+    </tr>
+    <tr>
+      <td>Johny</td><td>10th</td><td>August</td><td>1970</td>
+    </tr>
+    <tr>
+      <td>Sally</td><td>17th</td><td>August</td><td>1973</td>
+    </tr>
+  </table>
+</body>
+</html>
+\&';
+
+// To send HTML mail, the Content\-type header must be set
+$headers[] = 'MIME\-Version: 1.0';
+$headers[] = 'Content\-type: text/html; charset=iso\-8859\-1';
+
+// Additional headers
+$headers[] = 'To: Mary <mary@example.com>, Kelly <kelly@example.com>';
+$headers[] = 'From: Birthday Reminder <birthday@example.com>';
+$headers[] = 'Cc: birthdayarchive@example.com';
+$headers[] = 'Bcc: birthdaycheck@example.com';
+
+// Mail it
+mail($to, $subject, $message, implode("\er\en", $headers));
+?>
+.fi
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+If intending to send HTML or otherwise Complex mails, it is recommended to use the PEAR package PEAR::Mail_Mime.
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+The SMTP implementation (Windows only) of \fBmail()\fR differs in many ways from the sendmail implementation. First, it doesn't use a local binary for composing messages but only operates on direct sockets which means a \fBMTA\fR is needed listening on a network socket (which can either on the localhost or a remote machine).
+.PP
+Second, the custom headers like \fBFrom:\fR, \fBCc:\fR, \fBBcc:\fR and \fBDate:\fR are \fBnot\fR interpreted by the \fBMTA\fR in the first place, but are parsed by PHP.
+.PP
+As such, the \fI$to\fR parameter should not be an address in the form of "Something <someone@example.com>". The mail command may not parse this properly while talking with the MTA.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+It is worth noting that the \fBmail()\fR function is not suitable for larger volumes of email in a loop. This function opens and closes an SMTP socket for each email, which is not very efficient.
+.PP
+For the sending of large amounts of email, see the PEAR::Mail, and PEAR::Mail_Queue packages.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+The following RFCs may be useful: RFC 1896, RFC 2045, RFC 2046, RFC 2047, RFC 2048, RFC 2049, and RFC 2822.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBmb_send_mail()\fR
+.IP \(bu 4
+\fBimap_mail()\fR
+.IP \(bu 4
+PEAR::Mail
+.IP \(bu 4
+PEAR::Mail_Mime
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

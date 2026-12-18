@@ -1,0 +1,224 @@
+.TH "FILTER_VAR" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+filter_var \- Filters a variable with a specified filter
+.SH SYNOPSIS
+\fBfilter_var\fR(mixed \fI$value\fR, int \fI$filter\fR = FILTER_DEFAULT, array|int \fI$options\fR = 0): mixed
+.SH DESCRIPTION
+Filter a variable using a \fBFILTER_VALIDATE_\fI*\fR\fR validation filters, a \fBFILTER_SANITIZE_\fI*\fR\fR sanitization filters, or a custom filter.
+.SH PARAMETERS
+\fI$value\fR
+.RS 4
+.PP
+Value to filter.
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+Scalar values, \fBnull\fR, \fBresource\fR values, and objects with a \fBStringable::__toString\fR method are converted to strings before the filter is applied. Objects without this method fail filtering. When filtering an array, these rules apply to the individual values, including those in nested arrays.
+.RE
+.RE
+.PP
+\fI$filter\fR
+.RS 4
+.PP
+The filter to apply. Can be a validation filter by using one of the \fBFILTER_VALIDATE_\fI*\fR\fR constants, a sanitization filter by using one of the \fBFILTER_SANITIZE_\fI*\fR\fR or \fBFILTER_UNSAFE_RAW\fR, or a custom filter by using \fBFILTER_CALLBACK\fR.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+The default is \fBFILTER_DEFAULT\fR, which is an alias of \fBFILTER_UNSAFE_RAW\fR. This will result in no filtering taking place by default.
+.RE
+.RE
+.PP
+\fI$options\fR
+.RS 4
+.PP
+Either an associative \fBarray\fR of options, or a bitmask of filter flag constants \fBFILTER_FLAG_\fI*\fR\fR.
+.PP
+If the \fI$filter\fR accepts options, flags can be provided by using the \fB"flags"\fR field of array.
+.RE
+.SH RETURN VALUES
+On success returns the filtered data. On failure \fBfalse\fR is returned, unless the \fBFILTER_NULL_ON_FAILURE\fR flag is used, in which case \fBnull\fR is returned.
+.SH ERRORS/EXCEPTIONS
+As of PHP 8.5.0, throws a \fBFilter\eFilterFailedException\fR if the \fBFILTER_THROW_ON_FAILURE\fR flag is used and the filter fails, and a \fBValueError\fR if that flag is used together with \fBFILTER_NULL_ON_FAILURE\fR.
+.SH EXAMPLES
+\fBA filter_var() example\fR
+.PP
+.RS 4
+.nf
+<?php
+var_dump(filter_var('bob@example.com', FILTER_VALIDATE_EMAIL));
+var_dump(filter_var('https://example.com', FILTER_VALIDATE_URL, FILTER_FLAG_PATH_REQUIRED));
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+string(15) "bob@example.com"
+bool(false)
+.fi
+.RE
+.PP
+\fBExample validating entries of an array\fR
+.PP
+.RS 4
+.nf
+<?php
+$emails = [
+    "bob@example.com",
+    "test@example.local",
+    "invalidemail"
+];
+
+var_dump(filter_var($emails, FILTER_VALIDATE_EMAIL, FILTER_REQUIRE_ARRAY));
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+array(3) {
+  [0]=>
+  string(15) "bob@example.com"
+  [1]=>
+  string(18) "test@example.local"
+  [2]=>
+  bool(false)
+}
+.fi
+.RE
+.PP
+\fBExample of passing an array for $options\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$options = [
+    'options' => [
+        'min_range' => 10,
+    ],
+    'flags' => FILTER_FLAG_ALLOW_OCTAL,
+];
+
+var_dump(filter_var('0755', FILTER_VALIDATE_INT, $options));
+var_dump(filter_var('011', FILTER_VALIDATE_INT, $options));
+
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+int(493)
+bool(false)
+.fi
+.RE
+.PP
+\fBProviding flags either directly or via an array\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$str = 'string';
+
+var_dump(filter_var($str, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE));
+var_dump(filter_var($str, FILTER_VALIDATE_BOOLEAN, ['flags' => FILTER_NULL_ON_FAILURE]));
+
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+NULL
+NULL
+.fi
+.RE
+.PP
+\fBCorrectly checking the result of validation\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$value = '0';
+
+// Wrong: 0 is a valid integer, but it is falsy
+if (!filter_var($value, FILTER_VALIDATE_INT)) {
+    echo "Wrong check: '$value' rejected\en";
+}
+
+// Correct: compare strictly against false
+if (filter_var($value, FILTER_VALIDATE_INT) === false) {
+    echo "'$value' is not a valid integer\en";
+} else {
+    echo "'$value' is a valid integer\en";
+}
+
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+Wrong check: '0' rejected
+\&'0' is a valid integer
+.fi
+.RE
+.PP
+\fBChecking the result of boolean validation\fR
+.PP
+.RS 4
+.nf
+<?php
+
+foreach (['yes', 'no', 'maybe'] as $value) {
+    $result = filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+
+    // false is a valid result here, so check for null instead
+    if ($result === null) {
+        echo "'$value' is not a valid boolean\en";
+    } else {
+        echo "'$value' is ", var_export($result, true), "\en";
+    }
+}
+
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+\&'yes' is true
+\&'no' is false
+\&'maybe' is not a valid boolean
+.fi
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBfilter_var_array()\fR
+.IP \(bu 4
+\fBfilter_input()\fR
+.IP \(bu 4
+\fBfilter_input_array()\fR
+.IP \(bu 4
+Validation filters \fBFILTER_VALIDATE_\fI*\fR\fR
+.IP \(bu 4
+Sanitization filters \fBFILTER_SANITIZE_\fI*\fR\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

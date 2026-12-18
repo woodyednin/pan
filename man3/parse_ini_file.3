@@ -1,0 +1,287 @@
+.TH "PARSE_INI_FILE" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+parse_ini_file \- Parse a configuration file
+.SH SYNOPSIS
+\fBparse_ini_file\fR(string \fI$filename\fR, bool \fI$process_sections\fR = false, int \fI$scanner_mode\fR = INI_SCANNER_NORMAL): array|false
+.SH DESCRIPTION
+\fBparse_ini_file()\fR loads in the ini file specified in \fI$filename\fR, and returns the settings in it in an associative array.
+.PP
+The structure of the ini file is the same as the \fBphp.ini\fR's.
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+This function must not be used with untrusted inputs, unless \fI$scanner_mode\fR is \fBINI_SCANNER_RAW\fR since the parsed output might contain the values of sensitive constants, such as constants holding a database password.
+.RE
+.SH PARAMETERS
+\fI$filename\fR
+.RS 4
+.PP
+The filename of the ini file being parsed. If a relative path is used, it is evaluated relative to the current working directory, then the include_path.
+.RE
+.PP
+\fI$process_sections\fR
+.RS 4
+.PP
+By setting the \fI$process_sections\fR parameter to \fBtrue\fR, you get a multidimensional array, with the section names and settings included. The default for \fI$process_sections\fR is \fBfalse\fR
+.RE
+.PP
+\fI$scanner_mode\fR
+.RS 4
+.PP
+Can either be \fBINI_SCANNER_NORMAL\fR (default) or \fBINI_SCANNER_RAW\fR. If \fBINI_SCANNER_RAW\fR is supplied, then option values will not be parsed.
+.PP
+As of PHP 5.6.1 can also be specified as \fBINI_SCANNER_TYPED\fR. In this mode boolean, null and integer types are preserved when possible. String values \fB"true"\fR, \fB"on"\fR and \fB"yes"\fR are converted to \fBtrue\fR. \fB"false"\fR, \fB"off"\fR, \fB"no"\fR and \fB"none"\fR are considered \fBfalse\fR. \fB"null"\fR is converted to \fBnull\fR in typed mode. Also, all numeric strings are converted to integer type if it is possible.
+.RE
+.SH RETURN VALUES
+The settings are returned as an associative \fBarray\fR on success, and \fBfalse\fR on failure.
+.SH EXAMPLES
+\fBContents of sample.ini\fR
+.PP
+.RS 4
+.nf
+; This is a sample configuration file
+; Comments start with ';', as in php.ini
+
+[first_section]
+one = 1
+five = 5
+animal = BIRD
+
+[second_section]
+path = "/usr/local/bin"
+URL = "http://www.example.com/~username"
+
+[third_section]
+phpversion[] = "5.0"
+phpversion[] = "5.1"
+phpversion[] = "5.2"
+phpversion[] = "5.3"
+
+urls[svn] = "http://svn.php.net"
+urls[git] = "http://git.php.net"
+.fi
+.RE
+.PP
+\fBparse_ini_file() example\fR
+.PP
+Constants (but not "magic constants" like \fB__FILE__\fR) may also be parsed in the ini file so if you define a constant as an ini value before running \fBparse_ini_file()\fR, it will be integrated into the results. Only ini values are evaluated, and the value must be just the constant. For example:
+.PP
+.RS 4
+.nf
+<?php
+
+define('BIRD', 'Dodo bird');
+
+// Parse without sections
+$ini_array = parse_ini_file("sample.ini");
+print_r($ini_array);
+
+// Parse with sections
+$ini_array = parse_ini_file("sample.ini", true);
+print_r($ini_array);
+
+?>
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+.RS 4
+.nf
+Array
+(
+    [one] => 1
+    [five] => 5
+    [animal] => Dodo bird
+    [path] => /usr/local/bin
+    [URL] => http://www.example.com/~username
+    [phpversion] => Array
+        (
+            [0] => 5.0
+            [1] => 5.1
+            [2] => 5.2
+            [3] => 5.3
+        )
+
+    [urls] => Array
+        (
+            [svn] => http://svn.php.net
+            [git] => http://git.php.net
+        )
+
+)
+Array
+(
+    [first_section] => Array
+        (
+            [one] => 1
+            [five] => 5
+            [animal] => Dodo bird
+        )
+
+    [second_section] => Array
+        (
+            [path] => /usr/local/bin
+            [URL] => http://www.example.com/~username
+        )
+
+    [third_section] => Array
+        (
+            [phpversion] => Array
+                (
+                    [0] => 5.0
+                    [1] => 5.1
+                    [2] => 5.2
+                    [3] => 5.3
+                )
+
+            [urls] => Array
+                (
+                    [svn] => http://svn.php.net
+                    [git] => http://git.php.net
+                )
+
+        )
+
+)
+.fi
+.RE
+.PP
+\fBparse_ini_file() parsing a php.ini file\fR
+.PP
+.RS 4
+.nf
+<?php
+// A simple function used for comparing the results below
+function yesno($expression)
+{
+    return($expression ? 'Yes' : 'No');
+}
+
+// Get the path to php.ini using the php_ini_loaded_file() function
+$ini_path = php_ini_loaded_file();
+
+// Parse php.ini
+$ini = parse_ini_file($ini_path);
+
+// Print and compare the values, note that using get_cfg_var()
+// will give the same results for parsed and loaded here
+echo '(parsed) magic_quotes_gpc = ' . yesno($ini['magic_quotes_gpc']) . PHP_EOL;
+echo '(loaded) magic_quotes_gpc = ' . yesno(get_cfg_var('magic_quotes_gpc')) . PHP_EOL;
+?>
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+.RS 4
+.nf
+(parsed) magic_quotes_gpc = Yes
+(loaded) magic_quotes_gpc = Yes
+.fi
+.RE
+.PP
+\fBValue Interpolation\fR
+.PP
+In addition to evaluating constants, certain characters have special meaning in an ini value. Additionally, environment variables and previously defined configuration options (see \fBget_cfg_var()\fR) may be read using \fB${}\fR syntax.
+.PP
+.RS 4
+.nf
+; | is used for bitwise OR
+three = 2|3
+
+; & is used for bitwise AND
+four = 6&5
+
+; ^ is used for bitwise XOR
+five = 3^6
+
+; ~ is used for bitwise negate
+negative_two = ~1
+
+; () is used for grouping
+seven = (8|7)&(6|5)
+
+; Interpolate the PATH environment variable
+path = ${PATH}
+
+; Interpolate the configuration option 'memory_limit'
+configured_memory_limit = ${memory_limit}
+.fi
+.RE
+.PP
+\fBEscaping Characters\fR
+.PP
+Some characters have special meaning in double\-quoted strings and must be escaped by the backslash prefix. First of all, these are the double quote \fB"\fR as the boundary marker, and the backslash \fB\e\fR itself (if followed by one of the special characters):
+.PP
+.RS 4
+.nf
+quoted = "She said \e"Exactly my point\e"." ; Results in a string with quote marks in it.
+hint = "Use \e\e\e" to escape double quote" ; Results in: Use \e" to escape double quote
+.fi
+.RE
+.PP
+There is an exception made for Windows\-like paths: it's possible to not escape trailing backslash if the quoted string is directly followed by a linebreak:
+.PP
+.RS 4
+.nf
+save_path = "C:\eTemp\e"
+.fi
+.RE
+.PP
+If one does need to escape double quote followed by linebreak in a multiline value, it's possible to use value concatenation in the following way (there is one double\-quoted string directly followed by another one):
+.PP
+.RS 4
+.nf
+long_text = "Lorem \e"ipsum\e"""
+ dolor" ; Results in: Lorem "ipsum"\en dolor
+.fi
+.RE
+.PP
+Another character with special meaning is \fB$\fR (the dollar sign). It must be escaped if followed by the open curly brace:
+.PP
+.RS 4
+.nf
+code = "\e${test}"
+.fi
+.RE
+.PP
+Escaping characters is not supported in the \fBINI_SCANNER_RAW\fR mode (in this mode all characters are processed "as is").
+.PP
+Note that the ini parser doesn't support standard escape sequences (\fB\en\fR, \fB\et\fR, etc.). If necessary, post\-process the result of \fBparse_ini_file()\fR with \fBstripcslashes()\fR function.
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+This function has nothing to do with the \fBphp.ini\fR file. It is already processed by the time you run your script. This function can be used to read in your own application's configuration files.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+If a value in the ini file contains any non\-alphanumeric characters it needs to be enclosed in double\-quotes (").
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+There are reserved words which must not be used as keys for ini files. These include: \fBnull\fR, \fByes\fR, \fBno\fR, \fBtrue\fR, \fBfalse\fR, \fBon\fR, \fBoff\fR, \fBnone\fR. Values \fBnull\fR, \fBoff\fR, \fBno\fR and \fBfalse\fR result in \fB""\fR, and values \fBon\fR, \fByes\fR and \fBtrue\fR result in \fB"1"\fR, unless \fBINI_SCANNER_TYPED\fR mode is used. Characters \fB?{}|&~!()^"\fR must not be used anywhere in the key and have a special meaning in the value.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Entries without an equal sign are ignored. For example, "foo" is ignored whereas "bar =" is parsed and added with an empty value. For example, MySQL has a "no\-auto\-rehash" setting in \fBmy.cnf\fR that does not take a value, so it is ignored.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+ini files are generally treated as plain text by web servers and thus served to browsers if requested. That means for security you must either keep your ini files outside of your docroot or reconfigure your web server to not serve them. Failure to do either of those may introduce a security risk.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBparse_ini_string()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

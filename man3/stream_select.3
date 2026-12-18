@@ -1,0 +1,164 @@
+.TH "STREAM_SELECT" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+stream_select \- Runs the equivalent of the select() system call on the given arrays of streams with a timeout specified by seconds and microseconds
+.SH SYNOPSIS
+\fBstream_select\fR(?array \fI&$read\fR, ?array \fI&$write\fR, ?array \fI&$except\fR, ?int \fI$seconds\fR, ?int \fI$microseconds\fR = null, ?resource \fI$context\fR = null): int|false
+.SH DESCRIPTION
+The \fBstream_select()\fR function accepts arrays of streams and waits for them to change status. It is the stream counterpart of \fBsocket_select()\fR, but the two do not behave alike in every respect: they report invalid arguments differently, and \fBstream_select()\fR can return without consulting the operating system at all, as described in the notes below.
+.SH PARAMETERS
+\fI$read\fR
+.RS 4
+.PP
+The streams listed in the \fI$read\fR array will be watched to see if characters become available for reading (more precisely, to see if a read will not block \- in particular, a stream resource is also ready on end\-of\-file, in which case an \fBfread()\fR will return a zero length string).
+.RE
+.PP
+\fI$write\fR
+.RS 4
+.PP
+The streams listed in the \fI$write\fR array will be watched to see if a write will not block.
+.RE
+.PP
+\fI$except\fR
+.RS 4
+.PP
+The streams listed in the \fI$except\fR array will be watched for high priority exceptional ("out\-of\-band") data arriving.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+When \fBstream_select()\fR returns, the arrays \fI$read\fR, \fI$write\fR and \fI$except\fR are modified to indicate which stream resource(s) actually changed status. The original keys of the \fBarray\fRs are preserved.
+.RE
+.RE
+.PP
+\fI$seconds\fR
+.RS 4
+.PP
+The \fI$seconds\fR and \fI$microseconds\fR together form the \fItimeout\fR parameter, \fI$seconds\fR specifies the number of seconds while \fI$microseconds\fR the number of microseconds. The \fI$timeout\fR is an upper bound on the amount of time that \fBstream_select()\fR will wait before it returns. If \fI$seconds\fR is set to \fB0\fR and \fI$microseconds\fR is \fB0\fR or \fBnull\fR, \fBstream_select()\fR will not wait for data \- instead it will return immediately, indicating the current status of the streams.
+.PP
+If \fI$seconds\fR is \fBnull\fR \fBstream_select()\fR can block indefinitely, returning only when an event on one of the watched streams occurs (or if a signal interrupts the system call).
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+Using a timeout value of \fB0\fR allows you to instantaneously poll the status of the streams, however, it is NOT a good idea to use a \fB0\fR timeout value in a loop as it will cause your script to consume too much CPU time.
+.PP
+It is much better to specify a timeout value of a few seconds, although if you need to be checking and running other code concurrently, using a timeout value of at least \fB200000\fR microseconds will help reduce the CPU usage of your script.
+.PP
+Remember that the timeout value is the maximum time that will elapse; \fBstream_select()\fR will return as soon as the requested streams are ready for use.
+.RE
+.RE
+.PP
+\fI$microseconds\fR
+.RS 4
+.PP
+See \fI$seconds\fR description.
+.RE
+.PP
+\fI$context\fR
+.RS 4
+.PP
+A context \fBresource\fR created with \fBstream_context_create()\fR, or \fBnull\fR. Its error handling options determine how the stream errors of this call are reported.
+.PP
+The warning raised when the underlying system call fails is not affected by these options.
+.RE
+.SH RETURN VALUES
+On success \fBstream_select()\fR returns the number of stream resources contained in the modified arrays, which may be zero if the timeout expires before anything interesting happens. On error \fBfalse\fR is returned and a warning raised (this can happen if the system call is interrupted by an incoming signal).
+.SH CHANGELOG
+8.6.0
+.RS 4
+.PP
+The optional \fI$context\fR parameter was added.
+.RE
+.PP
+8.1.0
+.RS 4
+.PP
+\fI$microseconds\fR is now nullable.
+.RE
+.SH EXAMPLES
+\fBstream_select() Example\fR
+.PP
+This example checks to see if data has arrived for reading on either \fI$stream1\fR or \fI$stream2\fR. Since the timeout value is \fB0\fR it will return immediately:
+.PP
+.RS 4
+.nf
+<?php
+/* Prepare the read array */
+$read   = array($stream1, $stream2);
+$write  = NULL;
+$except = NULL;
+if (false === ($num_changed_streams = stream_select($read, $write, $except, 0))) {
+    /* Error handling */
+} elseif ($num_changed_streams > 0) {
+    /* At least on one of the streams something interesting happened */
+}
+?>
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+Due to a limitation in the current Zend Engine it is not possible to pass a constant modifier like \fBnull\fR directly as a parameter to a function which expects this parameter to be passed by reference. Instead use a temporary variable or an expression with the leftmost member being a temporary variable:
+.PP
+.RS 4
+.nf
+<?php
+$e = NULL;
+stream_select($r, $w, $e, 0);
+?>
+.fi
+.RE
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Be sure to use the \fB===\fR operator when checking for an error. Since the \fBstream_select()\fR may return 0 the comparison with \fB==\fR would evaluate to \fBtrue\fR:
+.PP
+.RS 4
+.nf
+<?php
+$e = NULL;
+if (false === stream_select($r, $w, $e, 0)) {
+    echo "stream_select() failed\en";
+}
+?>
+.fi
+.RE
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+When reading from or writing to a stream returned in the arrays, be aware that the full amount of data requested is not necessarily read or written. Be prepared for as little as a single byte.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Some streams (like \fBzlib\fR) cannot be selected by this function.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+A stream that already holds buffered data on the PHP side is reported as ready without the underlying \fBselect()\fR call being made. When that happens the \fI$write\fR and \fI$except\fR arrays are emptied without having been examined, so a stream that was ready for writing goes unreported and the return value counts the readable streams only.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+\fBWindows compatibility\fR
+.PP
+\fBSTDIN\fR from a console changes status as soon as \fIany\fR input events are available, but reading from the stream may still block.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBstream_set_blocking()\fR
+.IP \(bu 4
+\fBsocket_select()\fR
+.IP \(bu 4
+\fBIo\ePoll\eContext\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

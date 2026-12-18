@@ -1,0 +1,150 @@
+.TH "STREAM_SOCKET_CLIENT" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+stream_socket_client \- Open Internet or Unix domain socket connection
+.SH SYNOPSIS
+\fBstream_socket_client\fR(string \fI$address\fR, int \fI&$error_code\fR = null, string \fI&$error_message\fR = null, ?float \fI$timeout\fR = null, int \fI$flags\fR = STREAM_CLIENT_CONNECT, ?resource \fI$context\fR = null): resource|false
+.SH DESCRIPTION
+Initiates a stream or datagram connection to the destination specified by \fI$address\fR. The type of socket created is determined by the transport specified using standard URL formatting: \fBtransport://target\fR. For Internet Domain sockets (AF_INET) such as TCP and UDP, the \fBtarget\fR portion of the \fI$address\fR parameter should consist of a hostname or IP address followed by a colon and a port number. For Unix domain sockets, the \fBtarget\fR portion should point to the socket file on the filesystem.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+The stream will by default be opened in blocking mode. You can switch it to non\-blocking mode by using \fBstream_set_blocking()\fR.
+.RE
+.SH PARAMETERS
+\fI$address\fR
+.RS 4
+.PP
+Address to the socket to connect to.
+.RE
+.PP
+\fI$error_code\fR
+.RS 4
+.PP
+Will be set to the system level error number if connection fails.
+.RE
+.PP
+\fI$error_message\fR
+.RS 4
+.PP
+Will be set to the system level error message if the connection fails.
+.RE
+.PP
+\fI$timeout\fR
+.RS 4
+.PP
+Number of seconds until the \fBconnect()\fR system call should timeout. By default, default_socket_timeout is used.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+This parameter only applies when not making asynchronous connection attempts.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+To set a timeout for reading/writing data over the socket, use the \fBstream_set_timeout()\fR, as the \fI$timeout\fR only applies while making connecting the socket.
+.RE
+.RE
+.PP
+\fI$flags\fR
+.RS 4
+.PP
+Bitmask field which may be set to any combination of connection flags. Currently the select of connection flags is limited to \fBSTREAM_CLIENT_CONNECT\fR (default), \fBSTREAM_CLIENT_ASYNC_CONNECT\fR and \fBSTREAM_CLIENT_PERSISTENT\fR.
+.RE
+.PP
+\fI$context\fR
+.RS 4
+.PP
+A valid context resource created with \fBstream_context_create()\fR.
+.RE
+.SH RETURN VALUES
+On success a stream resource is returned which may be used together with the other file functions (such as \fBfgets()\fR, \fBfgetss()\fR, \fBfwrite()\fR, \fBfclose()\fR, and \fBfeof()\fR), \fBfalse\fR on failure.
+.SH ERRORS/EXCEPTIONS
+On failure the \fI$error_code\fR and \fI$error_message\fR arguments will be populated with the actual system level error that occurred in the system\-level \fBconnect()\fR call. If the value returned in \fI$error_code\fR is \fB0\fR and the function returned \fBfalse\fR, it is an indication that the error occurred before the \fBconnect()\fR call. This is most likely due to a problem initializing the socket. Note that the \fI$error_code\fR and \fI$error_message\fR arguments will always be passed by reference.
+.SH CHANGELOG
+8.0.0
+.RS 4
+.PP
+\fI$timeout\fR and \fI$context\fR are now nullable.
+.RE
+.SH EXAMPLES
+\fBstream_socket_client() example\fR
+.PP
+.RS 4
+.nf
+<?php
+$fp = stream_socket_client("tcp://www.example.com:80", $errno, $errstr, 30);
+if (!$fp) {
+    echo "$errstr ($errno)<br />\en";
+} else {
+    fwrite($fp, "GET / HTTP/1.1\er\enHost: www.example.com\er\enConnection: close\er\enAccept: */*\er\en\er\en");
+    while (!feof($fp)) {
+        echo fgets($fp, 1024);
+    }
+    fclose($fp);
+}
+?>
+.fi
+.RE
+.PP
+\fBUsing UDP connection\fR
+.PP
+Retrieving the day and time from the UDP service "daytime" (port 13) on localhost.
+.PP
+.RS 4
+.nf
+<?php
+$fp = stream_socket_client("udp://127.0.0.1:13", $errno, $errstr);
+if (!$fp) {
+    echo "ERROR: $errno \- $errstr<br />\en";
+} else {
+    fwrite($fp, "\en");
+    echo fread($fp, 26);
+    fclose($fp);
+}
+?>
+.fi
+.RE
+.SH NOTES
+\fBWarning:\fR
+.RS 4
+.PP
+UDP sockets will sometimes appear to have opened without an error, even if the remote host is unreachable. The error will only become apparent when you read or write data to/from the socket. The reason for this is because UDP is a "connectionless" protocol, which means that the operating system does not try to establish a link for the socket until it actually needs to send or receive data.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+When specifying a numerical IPv6 address (e.g. \fBfe80::1\fR), you must enclose the IP in square brackets—for example, \fBtcp://[fe80::1]:80\fR.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Depending on the environment, the Unix domain or the optional connect timeout may not be available. A list of available transports can be retrieved using \fBstream_get_transports()\fR. See transports for a list of built in transports.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBstream_socket_server()\fR
+.IP \(bu 4
+\fBstream_set_blocking()\fR
+.IP \(bu 4
+\fBstream_set_timeout()\fR
+.IP \(bu 4
+\fBstream_select()\fR
+.IP \(bu 4
+\fBfgets()\fR
+.IP \(bu 4
+\fBfgetss()\fR
+.IP \(bu 4
+\fBfwrite()\fR
+.IP \(bu 4
+\fBfclose()\fR
+.IP \(bu 4
+\fBfeof()\fR
+.IP \(bu 4
+ref.curl
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

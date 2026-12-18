@@ -1,0 +1,214 @@
+.TH "PCNTL_WAITID" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+pcntl_waitid \- Waits for a child process to change state
+.SH SYNOPSIS
+\fBpcntl_waitid\fR(int \fI$idtype\fR = P_ALL, ?int \fI$id\fR = null, array \fI&$info\fR = [], int \fI$flags\fR = WEXITED, array \fI&$resource_usage\fR = []): bool
+.SH DESCRIPTION
+Obtains status information pertaining to termination, stop, and/or continue events in one of the caller's child processes.
+.PP
+Unless \fBWNOHANG\fR flag is passed, the calling process will become blocked until an error occurs, or status information becomes available that satisfies all of the following:
+.IP \(bu 4
+The status information is from one of the child processes in the set of child processes specified by the \fI$idtype\fR and \fI$id\fR arguments.
+.IP \(bu 4
+The state change in the status information matches one of the state change flags set in the \fI$flags\fR argument.
+.PP
+If matching status information is available prior to the call to \fBpcntl_waitid()\fR, return shall be immediate. If matching status information is available for two or more child processes, the order in which their status is reported is unspecified.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+This documentation covers the POSIX specification of the \fBwaitid\fR function, along with some additional parameters specific to implementations on Linux, NetBSD and FreeBSD. Please see your system's \fBwaitid(2)\fR man page for specific details as to how \fBwaitid\fR works on your system.
+.RE
+.SH PARAMETERS
+\fI$idtype\fR, \fI$id\fR
+.RS 4
+.PP
+The \fI$idtype\fR and \fI$id\fR arguments are used to specify which children to wait for.
+.PP
+\fBPOSIX standard $idtype and $id arguments\fR
+.PP
+If \fI$idtype\fR is \fBP_ALL\fR
+.RS 4
+.PP
+wait for any child process, \fI$id\fR is ignored.
+.RE
+.PP
+If \fI$idtype\fR is \fBP_PID\fR
+.RS 4
+.PP
+wait for the child with process ID equal to \fI$id\fR.
+.RE
+.PP
+If \fI$idtype\fR is \fBP_PGID\fR
+.RS 4
+.PP
+wait for any child with process group ID equal to \fI$id\fR.
+.RE
+.PP
+\fBLinux specific $idtype and $id arguments\fR
+.PP
+If \fI$idtype\fR is \fBP_PIDFD\fR (since Linux 5.4)
+.RS 4
+.PP
+wait for the child referred to by the PID file descriptor specified in \fI$id\fR. (See the Linux \fBpidfd_open(2)\fR man page for further information on PID file descriptors.)
+.RE
+.PP
+\fBNetBSD and FreeBSD specific $idtype and $id arguments\fR
+.PP
+If \fI$idtype\fR is \fBP_UID\fR
+.RS 4
+.PP
+wait for processes whose effective user ID is equal to \fI$id\fR.
+.RE
+.PP
+If \fI$idtype\fR is \fBP_GID\fR
+.RS 4
+.PP
+wait for processes whose effective group ID is equal to \fI$id\fR.
+.RE
+.PP
+If \fI$idtype\fR is \fBP_SID\fR
+.RS 4
+.PP
+wait for processes whose session ID is equal to \fI$id\fR. If the child process started its own session, its session ID will be the same as its process ID. Otherwise the session ID of a child process will match the caller's session ID.
+.RE
+.PP
+\fBFreeBSD specific $idtype and $id arguments\fR
+.PP
+If \fI$idtype\fR is \fBP_JAILID\fR
+.RS 4
+.PP
+wait for processes within a jail whose jail identifier is equal to \fI$id\fR.
+.RE
+.RE
+.PP
+\fI$info\fR
+.RS 4
+.PP
+The \fI$info\fR parameter is set to an array containing information about the signal.
+.PP
+\fI$info\fR array may contain the following keys:
+.IP \(bu 4
+\fBsigno\fR: Signal number
+.IP \(bu 4
+\fBerrno\fR: System error number
+.IP \(bu 4
+\fBcode\fR: Signal code
+.IP \(bu 4
+\fBstatus\fR: Exit value or signal
+.IP \(bu 4
+\fBpid\fR: Sending process ID
+.IP \(bu 4
+\fBuid\fR: Real user ID of sending process
+.IP \(bu 4
+\fButime\fR: User time consumed
+.IP \(bu 4
+\fBstime\fR: System time consumed
+.RE
+.PP
+\fI$flags\fR
+.RS 4
+.PP
+The value of \fI$flags\fR is the value of zero or more of the following constants OR'ed together:
+.PP
+\fBpossible values for $flags\fR
+.PP
+\fBWCONTINUED\fR
+.RS 4
+.PP
+Status shall be returned for any continued child process whose status either has not been reported since it continued from a job control stop or has been reported only by calls to \fBpcntl_waitid()\fR with the \fBWNOWAIT\fR flag set.
+.RE
+.PP
+\fBWEXITED\fR
+.RS 4
+.PP
+Wait for processes that have exited.
+.RE
+.PP
+\fBWNOHANG\fR
+.RS 4
+.PP
+Do not hang if no status is available; return immediately.
+.RE
+.PP
+\fBWNOWAIT\fR
+.RS 4
+.PP
+Keep the process whose status is returned in \fI$info\fR in a waitable state. This shall not affect the state of the process; the process may be waited for again after this call completes.
+.RE
+.PP
+\fBWSTOPPED\fR
+.RS 4
+.PP
+Status shall be returned for any child that has stopped upon receipt of a signal, and whose status either has not been reported since it stopped or has been reported only by calls to \fBpcntl_waitid()\fR with the \fBWNOWAIT\fR flag set.
+.RE
+.RE
+.PP
+\fI$resource_usage\fR
+.RS 4
+.PP
+The \fI$resource_usage\fR parameter is set to an associative \fBarray\fR containing resource usage statistics from the child process. For information on the contents see \fBgetrusage()\fR.
+.PP
+This is only supported if the \fBwait6(2)\fR system call is available, for example on FreeBSD, or on Linux through the raw \fBwaitid(2)\fR system call; otherwise the parameter is left untouched.
+.RE
+.SH RETURN VALUES
+\fBpcntl_waitid()\fR returns \fBtrue\fR if \fBWNOHANG\fR was specified and status is not available for any process specified by \fI$idtype\fR and \fI$id\fR.
+.PP
+\fBpcntl_waitid()\fR returns \fBtrue\fR due to the change of state of one of its children.
+.PP
+Otherwise, \fBfalse\fR is returned and \fBpcntl_get_last_error()\fR can be used to get the \fBerrno\fR error number.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Once an \fBerrno\fR error number has been obtained, \fBpcntl_strerror()\fR can be used to get the text message associated with it.
+.RE
+.SH ERRORS/EXCEPTIONS
+\fBError number (errno) values\fR
+.PP
+\fBECHILD\fR
+.RS 4
+.PP
+The calling process has no existing unwaited\-for child processes.
+.RE
+.PP
+\fBEINTR\fR
+.RS 4
+.PP
+\fBpcntl_waitid()\fR was interrupted by a signal.
+.RE
+.PP
+\fBEINVAL\fR
+.RS 4
+.PP
+An invalid value was specified for \fI$flags\fR, or \fI$idtype\fR and \fI$id\fR specify an invalid set of processes.
+.RE
+.SH CHANGELOG
+8.5.0
+.RS 4
+.PP
+\fI$resource_usage\fR was added.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBpcntl_waitpid()\fR
+.IP \(bu 4
+\fBpcntl_wait()\fR
+.IP \(bu 4
+\fBpcntl_fork()\fR
+.IP \(bu 4
+\fBpcntl_signal()\fR
+.IP \(bu 4
+\fBpcntl_wifexited()\fR
+.IP \(bu 4
+\fBpcntl_wifstopped()\fR
+.IP \(bu 4
+\fBpcntl_wifsignaled()\fR
+.IP \(bu 4
+\fBpcntl_wexitstatus()\fR
+.IP \(bu 4
+\fBpcntl_wtermsig()\fR
+.IP \(bu 4
+\fBpcntl_wstopsig()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

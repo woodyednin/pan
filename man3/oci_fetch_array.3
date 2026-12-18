@@ -1,0 +1,576 @@
+.TH "OCI_FETCH_ARRAY" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+oci_fetch_array \- Returns the next row from a query as an associative or numeric array
+.SH SYNOPSIS
+\fBoci_fetch_array\fR(resource \fI$statement\fR, int \fI$mode\fR = OCI_BOTH | OCI_RETURN_NULLS): array|false
+.SH DESCRIPTION
+Returns an array containing the next result\-set row of a query. Each array entry corresponds to a column of the row. This function is typically called in a loop until it returns \fBfalse\fR, indicating no more rows exist.
+.PP
+If \fI$statement\fR corresponds to a PL/SQL block returning Oracle Database Implicit Result Sets, then rows from all sets are consecutively fetched. If \fI$statement\fR is returned by \fBoci_get_implicit_resultset()\fR, then only the subset of rows for one child query are returned.
+.PP
+For details on the data type mapping performed by the OCI8 extension, see the datatypes supported by the driver
+.SH PARAMETERS
+\fI$statement\fR
+.RS 4
+.PP
+A valid OCI8 statement identifier created by \fBoci_parse()\fR and executed by \fBoci_execute()\fR, or a \fBREF CURSOR\fR statement identifier.
+.PP
+Can also be a statement identifier returned by \fBoci_get_implicit_resultset()\fR.
+.RE
+.PP
+\fI$mode\fR
+.RS 4
+.PP
+An optional second parameter can be any combination of the following constants:
+.PP
+\fBoci_fetch_array() Modes\fR
+.PP
+\fBOCI_BOTH\fR
+.RS 4
+.PP
+Returns an array with both associative and numeric indices. This is the same as \fBOCI_ASSOC\fR + \fBOCI_NUM\fR and is the default behavior.
+.RE
+.PP
+\fBOCI_ASSOC\fR
+.RS 4
+.PP
+Returns an associative array.
+.RE
+.PP
+\fBOCI_NUM\fR
+.RS 4
+.PP
+Returns a numeric array.
+.RE
+.PP
+\fBOCI_RETURN_NULLS\fR
+.RS 4
+.PP
+Creates elements for \fBnull\fR fields. The element values will be a PHP \fBnull\fR.
+.RE
+.PP
+\fBOCI_RETURN_LOBS\fR
+.RS 4
+.PP
+Returns the contents of LOBs instead of the LOB descriptors.
+.RE
+.PP
+The default \fI$mode\fR is \fBOCI_BOTH\fR.
+.PP
+Use the addition operator "+" to specify more than one mode at a time.
+.RE
+.SH RETURN VALUES
+Returns an array with associative and/or numeric indices. If there are no more rows in the \fI$statement\fR then \fBfalse\fR is returned.
+.PP
+By default, \fBLOB\fR columns are returned as LOB descriptors.
+.PP
+\fBDATE\fR columns are returned as strings formatted to the current date format. The default format can be changed with Oracle environment variables such as \fBNLS_LANG\fR or by a previously executed \fBALTER SESSION SET NLS_DATE_FORMAT\fR command.
+.PP
+Oracle's default, non\-case sensitive column names will have uppercase associative indices in the result array. Case\-sensitive column names will have array indices using the exact column case. Use \fBvar_dump()\fR on the result array to verify the appropriate case to use for each query.
+.PP
+The table name is not included in the array index. If your query contains two different columns with the same name, use \fBOCI_NUM\fR or add a column alias to the query to ensure name uniqueness, see example #7. Otherwise only one column will be returned via PHP.
+.SH EXAMPLES
+\fBoci_fetch_array() with OCI_BOTH\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+if (!$conn) {
+    $e = oci_error();
+    exit(htmlentities($e['message'], ENT_QUOTES));
+}
+
+$stid = oci_parse($conn, 'SELECT department_id, department_name FROM departments');
+oci_execute($stid);
+
+while (($row = oci_fetch_array($stid, OCI_BOTH)) != false) {
+    // Use the uppercase column names for the associative array indices
+    echo $row[0] . " and " . $row['DEPARTMENT_ID']   . " are the same<br>\en";
+    echo $row[1] . " and " . $row['DEPARTMENT_NAME'] . " are the same<br>\en";
+}
+
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.PP
+\fBoci_fetch_array() with OCI_NUM\fR
+.PP
+.RS 4
+.nf
+<?php
+
+/*
+  Before running, create the table:
+      CREATE TABLE mytab (id NUMBER, description CLOB);
+      INSERT INTO mytab (id, description) values (1, 'A very long string');
+      COMMIT;
+*/
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+if (!$conn) {
+    $e = oci_error();
+    exit(htmlentities($e['message'], ENT_QUOTES));
+}
+
+$stid = oci_parse($conn, 'SELECT id, description FROM mytab');
+oci_execute($stid);
+
+while (($row = oci_fetch_array($stid, OCI_NUM)) != false) {
+    echo $row[0] . "<br>\en";
+    echo $row[1]\->read(11) . "<br>\en"; // this will output first 11 bytes from DESCRIPTION
+}
+
+// Output is:
+//    1
+//    A very long
+
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.PP
+\fBoci_fetch_array() with OCI_ASSOC\fR
+.PP
+.RS 4
+.nf
+<?php
+
+/*
+  Before running, create the table:
+      CREATE TABLE mytab (id NUMBER, description CLOB);
+      INSERT INTO mytab (id, description) values (1, 'A very long string');
+      COMMIT;
+*/
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+if (!$conn) {
+    $e = oci_error();
+    exit(htmlentities($e['message'], ENT_QUOTES));
+}
+
+$stid = oci_parse($conn, 'SELECT id, description FROM mytab');
+oci_execute($stid);
+
+while (($row = oci_fetch_array($stid, OCI_ASSOC)) != false) {
+    echo $row['ID'] . "<br>\en";
+    echo $row['DESCRIPTION']\->read(11) . "<br>\en"; // this will output first 11 bytes from DESCRIPTION
+}
+
+// Output is:
+//    1
+//    A very long
+
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.PP
+\fBoci_fetch_array() with OCI_RETURN_NULLS\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+if (!$conn) {
+    $e = oci_error();
+    exit(htmlentities($e['message'], ENT_QUOTES));
+}
+
+$stid = oci_parse($conn, 'SELECT 1, null FROM dual');
+oci_execute($stid);
+while (($row = oci_fetch_array ($stid, OCI_ASSOC)) != false) { // Ignore NULLs
+    var_dump($row);
+}
+
+/*
+The above code prints:
+  array(1) {
+    [1]=>
+    string(1) "1"
+  }
+*/
+
+$stid = oci_parse($conn, 'SELECT 1, null FROM dual');
+oci_execute($stid);
+while (($row = oci_fetch_array ($stid, OCI_ASSOC+OCI_RETURN_NULLS)) != false) { // Fetch NULLs
+    var_dump($row);
+}
+
+/*
+The above code prints:
+  array(2) {
+    [1]=>
+    string(1) "1"
+    ["NULL"]=>
+    NULL
+  }
+*/
+
+?>
+.fi
+.RE
+.PP
+\fBoci_fetch_array() with OCI_RETURN_LOBS\fR
+.PP
+.RS 4
+.nf
+<?php
+
+/*
+  Before running, create the table:
+      CREATE TABLE mytab (id NUMBER, description CLOB);
+      INSERT INTO mytab (id, description) values (1, 'A very long string');
+      COMMIT;
+*/
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+if (!$conn) {
+    $e = oci_error();
+    exit(htmlentities($e['message'], ENT_QUOTES));
+}
+
+$stid = oci_parse($conn, 'SELECT id, description FROM mytab');
+oci_execute($stid);
+
+while (($row = oci_fetch_array($stid, OCI_ASSOC+OCI_RETURN_LOBS)) != false) {
+    echo $row['ID'] . "<br>\en";
+    echo $row['DESCRIPTION'] . "<br>\en"; // this contains all of DESCRIPTION
+    // In a loop, freeing the large variable before the 2nd fetch reduces PHP's peak memory usage
+    unset($row); 
+}
+
+// Output is:
+//    1
+//    A very long string
+
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.PP
+\fBoci_fetch_array() with case sensitive column names\fR
+.PP
+.RS 4
+.nf
+<?php
+
+/*
+   Before running, create the table:
+      CREATE TABLE mytab ("Name" VARCHAR2(20), city VARCHAR2(20));
+      INSERT INTO mytab ("Name", city) values ('Chris', 'Melbourne');
+      COMMIT;
+*/
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+if (!$conn) {
+    $e = oci_error();
+    exit(htmlentities($e['message'], ENT_QUOTES));
+}
+
+$stid = oci_parse($conn, 'select * from mytab');
+oci_execute($stid);
+$row = oci_fetch_array($stid, OCI_ASSOC+OCI_RETURN_NULLS);
+
+// Because 'Name' was created as a case\-sensitive column, that same
+// case is used for the array index.  However uppercase 'CITY' must
+// be used for the case\-insensitive column index
+print $row['Name'] . "<br>\en";   //  prints Chris
+print $row['CITY'] . "<br>\en";   //  prints Melbourne
+
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.PP
+\fBoci_fetch_array() with columns having duplicate names\fR
+.PP
+.RS 4
+.nf
+<?php
+
+/*
+  Before running, create the tables:
+      CREATE TABLE mycity (id NUMBER, name VARCHAR2(20));
+      INSERT INTO mycity (id, name) values (1, 'Melbourne');
+      CREATE TABLE mycountry (id NUMBER, name VARCHAR2(20));
+      INSERT INTO mycountry (id, name) values (1, 'Australia');
+      COMMIT;
+*/
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+if (!$conn) {
+    $e = oci_error();
+    exit(htmlentities($e['message'], ENT_QUOTES));
+}
+
+$sql = 'SELECT mycity.name, mycountry.name
+        FROM mycity, mycountry
+        WHERE mycity.id = mycountry.id';
+$stid = oci_parse($conn, $sql);
+oci_execute($stid);
+$row = oci_fetch_array($stid, OCI_ASSOC);
+var_dump($row);
+
+// Output only contains one "NAME" entry:
+//    array(1) {
+//      ["NAME"]=>
+//      string(9) "Australia"
+//    }
+
+// To query a repeated column name, use an SQL column alias like "AS ctnm":
+$sql = 'SELECT mycity.name AS ctnm, mycountry.name 
+        FROM mycity, mycountry 
+        WHERE mycity.id = mycountry.id';
+$stid = oci_parse($conn, $sql);
+oci_execute($stid);
+$row = oci_fetch_array($stid, OCI_ASSOC);
+var_dump($row);
+
+// Output now contains both columns selected:
+//    array(2) {
+//      ["CTNM"]=>
+//      string(9) "Melbourne"
+//      ["NAME"]=>
+//      string(9) "Australia"
+//    }
+
+
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.PP
+\fBoci_fetch_array() with DATE columns\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+if (!$conn) {
+    $e = oci_error();
+    exit(htmlentities($e['message'], ENT_QUOTES));
+}
+
+// Set the date format for this connection.
+// For performance reasons, consider changing the format
+// in a trigger or with environment variables instead
+$stid = oci_parse($conn, "ALTER SESSION SET NLS_DATE_FORMAT = 'YYYY\-MM\-DD'");
+oci_execute($stid);
+
+$stid = oci_parse($conn, 'SELECT hire_date FROM employees WHERE employee_id = 188');
+oci_execute($stid);
+$row = oci_fetch_array($stid, OCI_ASSOC);
+echo $row['HIRE_DATE'] . "<br>\en";  // prints 1997\-06\-14
+
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.PP
+\fBoci_fetch_array() with REF CURSOR\fR
+.PP
+.RS 4
+.nf
+<?php
+/*
+  Create the PL/SQL stored procedure as:
+
+  CREATE OR REPLACE PROCEDURE myproc(p1 OUT SYS_REFCURSOR) AS
+  BEGIN
+    OPEN p1 FOR SELECT * FROM all_objects WHERE ROWNUM < 5000;
+  END;
+*/
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+if (!$conn) {
+    $e = oci_error();
+    exit(htmlentities($e['message'], ENT_QUOTES));
+}
+
+$stid = oci_parse($conn, 'BEGIN myproc(:rc); END;');
+$refcur = oci_new_cursor($conn);
+oci_bind_by_name($stid, ':rc', $refcur, \-1, OCI_B_CURSOR);
+oci_execute($stid);
+
+// Execute the returned REF CURSOR and fetch from it like a statement identifier
+oci_execute($refcur);  
+echo "<table border='1'>\en";
+while (($row = oci_fetch_array($refcur, OCI_ASSOC+OCI_RETURN_NULLS)) != false) {
+    echo "<tr>\en";
+    foreach ($row as $item) {
+        echo "    <td>".($item !== null ? htmlentities($item, ENT_QUOTES) : " ")."</td>\en";
+    }
+    echo "</tr>\en";
+}
+echo "</table>\en";
+
+oci_free_statement($refcur);
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.PP
+\fBPagination with oci_fetch_array() using a LIMIT\-like query\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+if (!$conn) {
+    $e = oci_error();
+    exit(htmlentities($e['message'], ENT_QUOTES));
+}
+
+// Find the version of the database
+preg_match('/Release ([0\-9]+)\e./', oci_server_version($conn), $matches);
+$oracleversion = $matches[1];
+
+// This is the query you want to "page" through
+$sql = 'SELECT city, postal_code FROM locations ORDER BY city';
+
+if ($oracleversion >= 12) {
+    // Make use of Oracle 12c OFFSET / FETCH NEXT syntax
+    $sql = $sql . ' OFFSET :offset ROWS FETCH NEXT :numrows ROWS ONLY';
+} else {
+    // Older Oracle versions need a nested query selecting a subset
+    // from $sql.  Or, if the SQL statement is known at development
+    // time, consider using a row_number() function instead of this
+    // nested solution.  In production environments, be careful to
+    // avoid SQL Injection issues with concatenation.
+    $sql = "SELECT * FROM (SELECT a.*, ROWNUM AS my_rnum
+                           FROM ($sql) a
+                           WHERE ROWNUM <= :offset + :numrows)
+            WHERE my_rnum > :offset";
+}
+
+$offset  = 0;  // skip this many rows
+$numrows = 5;  // return 5 rows
+$stid = oci_parse($conn, $sql);
+oci_bind_by_name($stid, ':numrows', $numrows);
+oci_bind_by_name($stid, ':offset', $offset);
+oci_execute($stid);
+
+while (($row = oci_fetch_array($stid, OCI_ASSOC + OCI_RETURN_NULLS)) != false) {
+    echo $row['CITY'] . " " . $row['POSTAL_CODE'] . "<br>\en";
+}
+
+// Output is:
+//    Beijing 190518
+//    Bern 3095
+//    Bombay 490231
+//    Geneva 1730
+//    Hiroshima 6823
+
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.PP
+\fBoci_fetch_array() with Oracle Database Implicit Result Sets\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$conn = oci_connect('hr', 'welcome', 'localhost/pdborcl');
+if (!$conn) {
+    $e = oci_error();
+    exit(htmlentities($e['message'], ENT_QUOTES));
+}
+
+// Requires OCI8 2.0 (or later) and Oracle Database 12c (or later)
+// Also see oci_get_implicit_resultset()
+$sql = 'DECLARE
+           c1 SYS_REFCURSOR;
+        BEGIN
+           OPEN c1 FOR SELECT city, postal_code FROM locations WHERE ROWNUM < 4 ORDER BY city;
+           DBMS_SQL.RETURN_RESULT(c1);
+           OPEN c1 FOR SELECT country_id FROM locations WHERE ROWNUM < 4 ORDER BY city;
+           DBMS_SQL.RETURN_RESULT(c1);
+        END;';
+
+$stid = oci_parse($conn, $sql);
+oci_execute($stid);
+
+// Note: oci_fetch_all and oci_fetch() cannot be used in this manner
+echo "<table>\en";
+while (($row = oci_fetch_array($stid, OCI_ASSOC+OCI_RETURN_NULLS)) != false) {
+    echo "<tr>\en";
+    foreach ($row as $item) {
+        echo "  <td>".($item!==null?htmlentities($item, ENT_QUOTES|ENT_SUBSTITUTE):" ")."</td>\en";
+    }
+    echo "</tr>\en";
+}
+echo "</table>\en";
+
+// Output is:
+//    Beijing 190518
+//    Bern    3095
+//    Bombay  490231
+//    CN
+//    CH
+//    IN
+
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+Associative array indices need to be in uppercase for standard Oracle columns that were created with case insensitive names.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+For queries returning a large number of rows, performance can be significantly improved by increasing oci8.default_prefetch or using \fBoci_set_prefetch()\fR.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+The function \fBoci_fetch_array()\fR is \fIinsignificantly\fR slower than \fBoci_fetch_assoc()\fR or \fBoci_fetch_row()\fR, but is more flexible.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBoci_fetch()\fR
+.IP \(bu 4
+\fBoci_fetch_all()\fR
+.IP \(bu 4
+\fBoci_fetch_assoc()\fR
+.IP \(bu 4
+\fBoci_fetch_object()\fR
+.IP \(bu 4
+\fBoci_fetch_row()\fR
+.IP \(bu 4
+\fBoci_set_prefetch()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

@@ -1,0 +1,264 @@
+.TH "SETCOOKIE" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+setcookie \- Send a cookie
+.SH SYNOPSIS
+\fBsetcookie\fR(string \fI$name\fR, string \fI$value\fR = "", int \fI$expires_or_options\fR = 0, string \fI$path\fR = "", string \fI$domain\fR = "", bool \fI$secure\fR = false, bool \fI$httponly\fR = false): bool
+.PP
+Alternative signature available as of PHP 7.3.0 (not supported with named parameters):
+.PP
+\fBsetcookie\fR(string \fI$name\fR, string \fI$value\fR = "", array \fI$options\fR = []): bool
+.SH DESCRIPTION
+\fBsetcookie()\fR defines a cookie to be sent along with the rest of the HTTP headers. Like other headers, cookies must be sent \fIbefore\fR any output from the script (this is a protocol restriction). This requires that this function is called prior to any output, including \fB<html>\fR and \fB<head>\fR tags as well as any whitespace.
+.PP
+Once the cookies have been set, they can be accessed on the next page load with the \fI$_COOKIE\fR array. Cookie values may also exist in \fI$_REQUEST\fR.
+.SH PARAMETERS
+RFC 6265 provides the normative reference on how each \fBsetcookie()\fR parameter is interpreted.
+.PP
+\fI$name\fR
+.RS 4
+.PP
+The name of the cookie.
+.RE
+.PP
+\fI$value\fR
+.RS 4
+.PP
+The value of the cookie. This value is stored on the clients computer; do not store sensitive information. Assuming the \fI$name\fR is \fB'cookiename'\fR, this value is retrieved through \fI$_COOKIE['cookiename']\fR
+.RE
+.PP
+\fI$expires_or_options\fR
+.RS 4
+.PP
+The time the cookie expires. This is a Unix timestamp so is in number of seconds since the epoch. One way to set this is by adding the number of seconds before the cookie should expire to the result of calling \fBtime()\fR. For instance, \fBtime()+60*60*24*30\fR will set the cookie to expire in 30 days. Another option is to use the \fBmktime()\fR function. If set to \fB0\fR, or omitted, the cookie will expire at the end of the session (when the browser closes).
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+The \fI$expires_or_options\fR parameter takes a Unix timestamp, as opposed to the date format \fBWdy, DD\-Mon\-YYYY HH:MM:SS GMT\fR, because PHP does this conversion internally.
+.RE
+.RE
+.PP
+\fI$path\fR
+.RS 4
+.PP
+The path on the server in which the cookie will be available on. If set to \fB'/'\fR, the cookie will be available within the entire \fI$domain\fR. If set to \fB'/foo/'\fR, the cookie will only be available within the \fB/foo/\fR directory and all sub\-directories such as \fB/foo/bar/\fR of \fI$domain\fR. The default value is the current directory that the cookie is being set in.
+.RE
+.PP
+\fI$domain\fR
+.RS 4
+.PP
+The (sub)domain that the cookie is available to. Setting this to a subdomain (such as \fB'www.example.com'\fR) will make the cookie available to that subdomain and all other sub\-domains of it (i.e. w2.www.example.com). To make the cookie available to the whole domain (including all subdomains of it), simply set the value to the domain name (\fB'example.com'\fR, in this case).
+.PP
+Older browsers still implementing the deprecated RFC 2109 may require a leading \fB.\fR to match all subdomains.
+.RE
+.PP
+\fI$secure\fR
+.RS 4
+.PP
+Indicates that the cookie should only be transmitted over a secure HTTPS connection from the client. When set to \fBtrue\fR, the cookie will only be set if a secure connection exists. On the server\-side, it's on the programmer to send this kind of cookie only on secure connection (e.g. with respect to \fI$_SERVER["HTTPS"]\fR).
+.RE
+.PP
+\fI$httponly\fR
+.RS 4
+.PP
+When \fBtrue\fR the cookie will be made accessible only through the HTTP protocol. This means that the cookie won't be accessible by scripting languages, such as JavaScript. It has been suggested that this setting can effectively help to reduce identity theft through XSS attacks (although it is not supported by all browsers), but that claim is often disputed. \fBtrue\fR or \fBfalse\fR
+.RE
+.PP
+\fI$options\fR
+.RS 4
+.PP
+An associative \fBarray\fR which may have any of the keys \fBexpires\fR, \fBpath\fR, \fBdomain\fR, \fBsecure\fR, \fBhttponly\fR, \fBpartitioned\fR and \fBsamesite\fR.
+.PP
+The values have the same meaning as described for the parameters with the same name. The value of the \fBsamesite\fR element should be either \fBNone\fR, \fBLax\fR or \fBStrict\fR. If any of the allowed options are not given, their default values are the same as the default values of the explicit parameters. If the \fBsamesite\fR element is omitted, no SameSite cookie attribute is set.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+To set a cookie that includes attributes that aren't among the keys listed, use \fBheader()\fR.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+If \fBsamesite\fR is \fB"None"\fR then \fBsecure\fR must also be enabled or the cookie will be blocked by the client.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+If \fBpartitioned\fR is \fBtrue\fR, then \fBsecure\fR must also be enabled, otherwise a \fBValueError\fR is thrown.
+.RE
+.RE
+.SH RETURN VALUES
+If output exists prior to calling this function, \fBsetcookie()\fR will fail, emit an \fBE_WARNING\fR, and return \fBfalse\fR. If \fBsetcookie()\fR successfully runs, it will return \fBtrue\fR. This does not indicate whether the user accepted the cookie.
+.SH ERRORS/EXCEPTIONS
+Throws a \fBValueError\fR if \fI$name\fR is empty or contains an equals sign, a comma, a semicolon, or a whitespace character, if \fI$path\fR or \fI$domain\fR contains a comma, a semicolon, or a whitespace character, if the expiration time has a year greater than \fB9999\fR, if \fI$options\fR contains an unsupported key, if the \fBpartitioned\fR option is enabled and \fBsecure\fR is not, or, as of PHP 8.6.0, if the \fBsamesite\fR option is not \fB"Strict"\fR, \fB"Lax"\fR, \fB"None"\fR (case\-insensitive), or an empty string.
+.PP
+Throws an \fBArgumentCountError\fR if \fI$expires_or_options\fR is an \fBarray\fR and any argument is passed after it.
+.SH CHANGELOG
+8.6.0
+.RS 4
+.PP
+Now throws a \fBValueError\fR if the \fBsamesite\fR option is not \fB"Strict"\fR, \fB"Lax"\fR, \fB"None"\fR (case\-insensitive), or an empty string.
+.RE
+.PP
+8.5.0
+.RS 4
+.PP
+The "partitioned" entry was added in the \fI$options\fR array. If set to \fBtrue\fR, the cookie will be marked as Partitioned (CHIPS).
+.RE
+.PP
+8.2.0
+.RS 4
+.PP
+The date format of the cookie is now \fB'D, d M Y H:i:s \eG\eM\eT'\fR; previously it was \fB'D, d\-M\-Y H:i:s T'\fR.
+.RE
+.PP
+8.2.0
+.RS 4
+.PP
+The expiration time is now also checked when \fI$value\fR is empty. Previously, a year greater than \fB9999\fR was only rejected if \fI$value\fR was not empty.
+.RE
+.PP
+8.0.0
+.RS 4
+.PP
+Now throws a \fBValueError\fR if \fI$name\fR is empty, if an argument contains a character that is not allowed, or if the expiration time has a year greater than \fB9999\fR, and an \fBArgumentCountError\fR if arguments are passed after the \fI$options\fR array. Previously, an \fBE_WARNING\fR was raised and \fBfalse\fR was returned.
+.RE
+.PP
+8.0.0
+.RS 4
+.PP
+Passing unsupported keys now throws a \fBValueError\fR instead of emitting an \fBE_WARNING\fR.
+.RE
+.PP
+7.3.0
+.RS 4
+.PP
+An alternative signature supporting an \fI$options\fR array has been added. This signature supports also setting of the SameSite cookie attribute.
+.RE
+.SH EXAMPLES
+The effects of the following examples can be observed using the browser developer tools cookie list (usually in the Storage or Application tab).
+.PP
+\fBsetcookie() send example\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$value = 'something from somewhere';
+
+// Set a "session cookie" that expires when the browser is closed
+setcookie("TestCookie", $value);
+// Set a cookie that expires in 1 hour
+setcookie("TestCookie", $value, time()+3600);
+// Set a cookie that applies only to a specific path on a specific domain
+// Note that the domain used should match the site domain
+setcookie("TestCookie", $value, time()+3600, "/~rasmus/", "example.com", true);
+
+?>
+.fi
+.RE
+.PP
+Note that the value portion of the cookie will automatically be urlencoded and decoded by PHP. This can be avoided by using \fBsetrawcookie()\fR instead.
+.PP
+To see the contents of the cookies set in the above example on a later request:
+.PP
+.RS 4
+.nf
+<?php
+// Print an individual cookie
+echo $_COOKIE["TestCookie"];
+
+// Another way to debug/test is to view all cookies
+print_r($_COOKIE);
+?>
+.fi
+.RE
+.PP
+\fBsetcookie() delete example\fR
+.PP
+To delete a cookie, pass an empty value, or set the expiration date to a value in the past (but not zero, which is reserved for session cookies).
+.PP
+To delete the cookies set in previous example:
+.PP
+.RS 4
+.nf
+<?php
+// an empty value deletes the cookie, whatever the expiration date
+setcookie("TestCookie", "", time() \- 3600);
+setcookie("TestCookie", "", time() \- 3600, "/~rasmus/", "example.com", 1);
+?>
+.fi
+.RE
+.PP
+\fBsetcookie() and arrays\fR
+.PP
+An "array of cookies" can be set by using array notation in the cookie name. This has the effect of setting as many cookies as there are array elements, but when the cookie is received by the script, the values are all placed in an array with the cookie's name:
+.PP
+.RS 4
+.nf
+<?php
+// set the cookies
+setcookie("cookie[three]", "cookiethree");
+setcookie("cookie[two]", "cookietwo");
+setcookie("cookie[one]", "cookieone");
+
+// after the page reloads, print them out
+if (isset($_COOKIE['cookie'])) {
+    foreach ($_COOKIE['cookie'] as $name => $value) {
+        $name = htmlspecialchars($name);
+        $value = htmlspecialchars($value);
+        echo "$name : $value <br />\en";
+    }
+}
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+three : cookiethree
+two : cookietwo
+one : cookieone
+.fi
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Using separator characters such as \fB[\fR and \fB]\fR as part of the cookie name is not compliant to RFC 6265, section 4, but supposed to be supported by user agents according to RFC 6265, section 5.
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+Output buffering can be used to allow script output prior to the call of this function. All output will be buffered until it is flushed (either explicitly or at the end of the script execution). This is done by calling \fBob_start()\fR and \fBob_end_flush()\fR in the script, or setting the \fBoutput_buffering\fR configuration directive on in the \fBphp.ini\fR or server configuration files.
+.RE
+.PP
+Common Pitfalls:
+.IP \(bu 4
+Cookies will not become visible until the next loading of a page that the cookie should be visible for. To test if a cookie was successfully set, check for the cookie on a next loading page before the cookie expires. Expire time is set via the \fI$expires_or_options\fR parameter. A nice way to debug the existence of cookies is by simply calling \fBprint_r($_COOKIE);\fR.
+.IP \(bu 4
+If the \fI$value\fR argument is an empty string, \fBsetcookie()\fR tries to delete the cookie with the specified name from the remote client, and the expiration time passed is ignored. This is internally achieved by setting value to \fB'deleted'\fR and expiration time in the past. The client only deletes the cookie if the \fI$path\fR and \fI$domain\fR match those it was set with.
+.IP \(bu 4
+Because setting a cookie with a value of \fBfalse\fR will try to delete the cookie, boolean values should not be used. Instead, use \fI0\fR for \fBfalse\fR and \fI1\fR for \fBtrue\fR.
+.IP \(bu 4
+Cookies names can be set as array names and will be available to the PHP scripts as arrays but separate cookies are stored by the browser. Consider \fBjson_encode()\fR to set one cookie with multiple names and values. It is not recommended to use \fBserialize()\fR for this purpose because it can result in security holes.
+.PP
+Multiple calls to \fBsetcookie()\fR are performed in the order called.
+.SH SEE ALSO
+.IP \(bu 4
+\fBheader()\fR
+.IP \(bu 4
+\fBsetrawcookie()\fR
+.IP \(bu 4
+cookies section
+.IP \(bu 4
+RFC 6265
+.IP \(bu 4
+RFC 2109
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

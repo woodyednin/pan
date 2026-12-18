@@ -1,0 +1,198 @@
+.TH "STREAM_GET_META_DATA" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+stream_get_meta_data \- Retrieves header/meta data from streams/file pointers
+.SH SYNOPSIS
+\fBstream_get_meta_data\fR(resource \fI$stream\fR): array
+.SH DESCRIPTION
+Returns information about an existing \fI$stream\fR.
+.SH PARAMETERS
+\fI$stream\fR
+.RS 4
+.PP
+The stream can be any stream created by \fBfopen()\fR, \fBfsockopen()\fR \fBpfsockopen()\fR and \fBstream_socket_client()\fR.
+.RE
+.SH RETURN VALUES
+The result array contains the following items:
+.IP \(bu 4
+\fBtimed_out\fR (bool) \- \fBtrue\fR if the stream timed out while waiting for data on the last call to \fBfread()\fR or \fBfgets()\fR.
+.IP \(bu 4
+\fBblocked\fR (bool) \- \fBtrue\fR if the stream is in blocking IO mode. See \fBstream_set_blocking()\fR.
+.IP \(bu 4
+\fBeof\fR (bool) \- \fBtrue\fR if the stream has reached end\-of\-file. Note that for socket streams this member can be \fBtrue\fR even when \fBunread_bytes\fR is non\-zero. To determine if there is more data to be read, use \fBfeof()\fR instead of reading this item.
+.IP \(bu 4
+\fBunread_bytes\fR (int) \- the number of bytes currently contained in the PHP's own internal buffer.
+.IP "" 4
+\fBNote:\fR
+.RS 4
+.IP "" 4
+You shouldn't use this value in a script.
+.RE
+.IP \(bu 4
+\fBstream_type\fR (string) \- a label describing the underlying implementation of the stream.
+.IP \(bu 4
+\fBwrapper_type\fR (string) \- a label describing the protocol wrapper implementation layered over the stream. See wrappers for more information about wrappers.
+.IP \(bu 4
+\fBwrapper_data\fR (mixed) \- wrapper specific data attached to this stream. See wrappers for more information about wrappers and their wrapper data.
+.IP \(bu 4
+\fBmode\fR (string) \- the type of access required for this stream (see Table 1 of the fopen() reference)
+.IP \(bu 4
+\fBseekable\fR (bool) \- whether the current stream can be seeked.
+.IP \(bu 4
+\fBuri\fR (string) \- the URI/filename associated with this stream.
+.IP \(bu 4
+\fBcrypto\fR (array) \- the TLS connection metadata for this stream. (Note: Only provided when the resource's stream uses TLS.)
+.SH EXAMPLES
+\fBstream_get_meta_data() example using fopen() with http\fR
+.PP
+.RS 4
+.nf
+<?php
+$url = 'http://www.example.com/';
+
+if (!$fp = fopen($url, 'r')) {
+    exit("Unable to open URL ($url)");
+}
+
+$meta = stream_get_meta_data($fp);
+
+var_dump($meta);
+
+fclose($fp);
+?>
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+.RS 4
+.nf
+array(10) {
+  'timed_out' =>
+  bool(false)
+  'blocked' =>
+  bool(true)
+  'eof' =>
+  bool(false)
+  'wrapper_data' =>
+  array(13) {
+    [0] =>
+    string(15) "HTTP/1.1 200 OK"
+    [1] =>
+    string(11) "Age: 244629"
+    [2] =>
+    string(29) "Cache\-Control: max\-age=604800"
+    [3] =>
+    string(38) "Content\-Type: text/html; charset=UTF\-8"
+    [4] =>
+    string(35) "Date: Sat, 20 Nov 2021 18:17:57 GMT"
+    [5] =>
+    string(24) "Etag: "3147526947+ident""
+    [6] =>
+    string(38) "Expires: Sat, 27 Nov 2021 18:17:57 GMT"
+    [7] =>
+    string(44) "Last\-Modified: Thu, 17 Oct 2019 07:18:26 GMT"
+    [8] =>
+    string(22) "Server: ECS (chb/0286)"
+    [9] =>
+    string(21) "Vary: Accept\-Encoding"
+    [10] =>
+    string(12) "X\-Cache: HIT"
+    [11] =>
+    string(20) "Content\-Length: 1256"
+    [12] =>
+    string(17) "Connection: close"
+  }
+  'wrapper_type' =>
+  string(4) "http"
+  'stream_type' =>
+  string(14) "tcp_socket/ssl"
+  'mode' =>
+  string(1) "r"
+  'unread_bytes' =>
+  int(1256)
+  'seekable' =>
+  bool(false)
+  'uri' =>
+  string(23) "http://www.example.com/"
+}
+.fi
+.RE
+.PP
+\fBstream_get_meta_data() example using stream_socket_client() with https\fR
+.PP
+.RS 4
+.nf
+<?php
+$streamContext = stream_context_create(
+    [
+        'ssl' => [
+            'capture_peer_cert' => true,
+            'capture_peer_cert_chain' => true,
+            'disable_compression' => true,
+        ],
+    ]
+);
+
+$client = stream_socket_client(
+    'ssl://www.example.com:443',
+    $errorNumber,
+    $errorDescription,
+    40,
+    STREAM_CLIENT_CONNECT,
+    $streamContext
+);
+
+
+$meta = stream_get_meta_data($client);
+
+var_dump($meta);
+?>
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+.RS 4
+.nf
+array(8) {
+  'crypto' =>
+  array(4) {
+    'protocol' =>
+    string(7) "TLSv1.3"
+    'cipher_name' =>
+    string(22) "TLS_AES_256_GCM_SHA384"
+    'cipher_bits' =>
+    int(256)
+    'cipher_version' =>
+    string(7) "TLSv1.3"
+  }
+  'timed_out' =>
+  bool(false)
+  'blocked' =>
+  bool(true)
+  'eof' =>
+  bool(false)
+  'stream_type' =>
+  string(14) "tcp_socket/ssl"
+  'mode' =>
+  string(2) "r+"
+  'unread_bytes' =>
+  int(0)
+  'seekable' =>
+  bool(false)
+}
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+This function does NOT work on sockets created by the Socket extension.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBget_headers()\fR
+.IP \(bu 4
+$http_response_header
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

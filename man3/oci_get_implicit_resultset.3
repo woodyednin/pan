@@ -1,0 +1,239 @@
+.TH "OCI_GET_IMPLICIT_RESULTSET" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+oci_get_implicit_resultset \- Returns the next child statement resource from a parent statement resource that has Oracle Database Implicit Result Sets
+.SH SYNOPSIS
+\fBoci_get_implicit_resultset\fR(resource \fI$statement\fR): resource|false
+.SH DESCRIPTION
+Used to fetch consecutive sets of query results after the execution of a stored or anonymous Oracle PL/SQL block where that block returns query results with the Oracle Database 12 (or later) \fIDBMS_SQL.RETURN_RESULT\fR PL/SQL function. This allows PL/SQL blocks to easily return query results.
+.PP
+The child statement can be used with any of the OCI8 fetching functions: \fBoci_fetch()\fR, \fBoci_fetch_all()\fR, \fBoci_fetch_array()\fR, \fBoci_fetch_object()\fR, \fBoci_fetch_assoc()\fR or \fBoci_fetch_row()\fR
+.PP
+Child statements inherit their parent statement's prefetch value, or it can be explicitly set with \fBoci_set_prefetch()\fR.
+.SH PARAMETERS
+\fI$statement\fR
+.RS 4
+.PP
+A valid OCI8 statement identifier created by \fBoci_parse()\fR and executed by \fBoci_execute()\fR. The statement identifier may or may not be associated with a SQL statement that returns Implicit Result Sets.
+.RE
+.SH RETURN VALUES
+Returns a statement handle for the next child statement available on \fI$statement\fR. Returns \fBfalse\fR when child statements do not exist, or all child statements have been returned by previous calls to \fBoci_get_implicit_resultset()\fR.
+.SH EXAMPLES
+\fBFetching Implicit Result Sets in a loop\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$conn = oci_connect('hr', 'welcome', 'localhost/pdborcl');
+if (!$conn) {
+    $e = oci_error();
+    exit(htmlentities($e['message'], ENT_QUOTES));
+}
+
+$sql = 'DECLARE
+            c1 SYS_REFCURSOR;
+        BEGIN
+           OPEN c1 FOR SELECT city, postal_code FROM locations WHERE ROWNUM < 4 ORDER BY city;
+           DBMS_SQL.RETURN_RESULT(c1);
+           OPEN c1 FOR SELECT country_id FROM locations WHERE ROWNUM < 4 ORDER BY city;
+           DBMS_SQL.RETURN_RESULT(c1);
+        END;';
+
+$stid = oci_parse($conn, $sql);
+oci_execute($stid);
+
+while (($stid_c = oci_get_implicit_resultset($stid))) {
+    echo "<h2>New Implicit Result Set:</h2>\en";
+    echo "<table>\en";
+    while (($row = oci_fetch_array($stid_c, OCI_ASSOC+OCI_RETURN_NULLS)) != false) {
+        echo "<tr>\en";
+        foreach ($row as $item) {
+            echo "  <td>".($item!==null?htmlentities($item, ENT_QUOTES|ENT_SUBSTITUTE):" ")."</td>\en";
+        }
+        echo "</tr>\en";
+    }
+    echo "</table>\en";
+}
+
+// Output is:
+//    New Implicit Result Set:
+//     Beijing 190518
+//     Bern    3095
+//     Bombay  490231
+//    New Implicit Result Set:
+//     CN
+//     CH
+//     IN
+
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.PP
+\fBGetting child statement handles individually\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$conn = oci_connect('hr', 'welcome', 'localhost/pdborcl');
+if (!$conn) {
+    $e = oci_error();
+    exit(htmlentities($e['message'], ENT_QUOTES));
+}
+
+$sql = 'DECLARE
+            c1 SYS_REFCURSOR;
+        BEGIN
+           OPEN c1 FOR SELECT city, postal_code FROM locations WHERE ROWNUM < 4 ORDER BY city;
+           DBMS_SQL.RETURN_RESULT(c1);
+           OPEN c1 FOR SELECT country_id FROM locations WHERE ROWNUM < 4 ORDER BY city;
+           DBMS_SQL.RETURN_RESULT(c1);
+        END;';
+
+$stid = oci_parse($conn, $sql);
+oci_execute($stid);
+
+$stid_1 = oci_get_implicit_resultset($stid);
+$stid_2 = oci_get_implicit_resultset($stid);
+
+$row = oci_fetch_array($stid_1, OCI_ASSOC+OCI_RETURN_NULLS);
+var_dump($row);
+$row = oci_fetch_array($stid_2, OCI_ASSOC+OCI_RETURN_NULLS);
+var_dump($row);
+$row = oci_fetch_array($stid_1, OCI_ASSOC+OCI_RETURN_NULLS);
+var_dump($row);
+$row = oci_fetch_array($stid_2, OCI_ASSOC+OCI_RETURN_NULLS);
+var_dump($row);
+
+// Output is:
+//    array(2) {
+//      ["CITY"]=>
+//      string(7) "Beijing"
+//      ["POSTAL_CODE"]=>
+//      string(6) "190518"
+//    }
+//    array(1) {
+//      ["COUNTRY_ID"]=>
+//      string(2) "CN"
+//    }
+//    array(2) {
+//      ["CITY"]=>
+//      string(4) "Bern"
+//      ["POSTAL_CODE"]=>
+//      string(4) "3095"
+//    }
+//    array(1) {
+//      ["COUNTRY_ID"]=>
+//      string(2) "CH"
+//    }
+
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.PP
+\fBExplicitly setting the Prefetch Count\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$conn = oci_connect('hr', 'welcome', 'localhost/pdborcl');
+if (!$conn) {
+    $e = oci_error();
+    exit(htmlentities($e['message'], ENT_QUOTES));
+}
+
+$sql = 'DECLARE
+            c1 SYS_REFCURSOR;
+        BEGIN
+           OPEN c1 FOR SELECT city, postal_code FROM locations ORDER BY city;
+           DBMS_SQL.RETURN_RESULT(c1);
+        END;';
+
+$stid = oci_parse($conn, $sql);
+oci_execute($stid);
+
+$stid_c = oci_get_implicit_resultset($stid);
+oci_set_prefetch($stid_c, 200);   // Set the prefetch before fetching from the child statement
+echo "<table>\en";
+while (($row = oci_fetch_array($stid_c, OCI_ASSOC+OCI_RETURN_NULLS)) != false) {
+    echo "<tr>\en";
+    foreach ($row as $item) {
+        echo "  <td>".($item!==null?htmlentities($item, ENT_QUOTES|ENT_SUBSTITUTE):" ")."</td>\en";
+    }
+    echo "</tr>\en";
+}
+echo "</table>\en";
+
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.PP
+\fBImplicit Result Set example without using oci_get_implicit_resultset()\fR
+.PP
+All results from all queries are returned consecutively.
+.PP
+.RS 4
+.nf
+<?php
+
+$conn = oci_connect('hr', 'welcome', 'localhost/pdborcl');
+if (!$conn) {
+    $e = oci_error();
+    exit(htmlentities($e['message'], ENT_QUOTES));
+}
+
+$sql = 'DECLARE
+            c1 SYS_REFCURSOR;
+        BEGIN
+           OPEN c1 FOR SELECT city, postal_code FROM locations WHERE ROWNUM < 4 ORDER BY city;
+           DBMS_SQL.RETURN_RESULT(c1);
+           OPEN c1 FOR SELECT country_id FROM locations WHERE ROWNUM < 4 ORDER BY city;
+           DBMS_SQL.RETURN_RESULT(c1);
+        END;';
+
+$stid = oci_parse($conn, $sql);
+oci_execute($stid);
+
+// Note: oci_fetch_all and oci_fetch() cannot be used in this manner
+echo "<table>\en";
+while (($row = oci_fetch_array($stid, OCI_ASSOC+OCI_RETURN_NULLS)) != false) {
+    echo "<tr>\en";
+    foreach ($row as $item) {
+        echo "  <td>".($item!==null?htmlentities($item, ENT_QUOTES|ENT_SUBSTITUTE):" ")."</td>\en";
+    }
+    echo "</tr>\en";
+}
+echo "</table>\en";
+
+// Output is:
+//    Beijing 190518
+//    Bern 3095
+//    Bombay 490231
+//    CN
+//    CH
+//    IN
+
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+For queries returning a large number of rows, performance can be significantly improved by increasing oci8.default_prefetch or using \fBoci_set_prefetch()\fR.
+.RE
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

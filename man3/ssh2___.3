@@ -1,0 +1,343 @@
+.TH "SSH2://" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+ssh2:// \- Secure Shell 2
+.SH DESCRIPTION
+\fBssh2.shell://\fR \fBssh2.exec://\fR \fBssh2.tunnel://\fR \fBssh2.sftp://\fR \fBssh2.scp://\fR (PECL)
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+\fBThis wrapper is not enabled by default\fR
+.PP
+In order to use the \fBssh2.*://\fR wrappers, the SSH2 extension available from PECL must be installed.
+.RE
+.PP
+In addition to accepting traditional URI login details, the ssh2 wrappers will also reuse open connections by passing the connection resource in the host portion of the URL.
+.SH USAGE
+.IP \(bu 4
+\fBssh2.shell://user:pass@example.com:22/xterm\fR
+.IP \(bu 4
+\fBssh2.exec://user:pass@example.com:22/usr/local/bin/somecmd\fR
+.IP \(bu 4
+\fBssh2.tunnel://user:pass@example.com:22/192.168.0.1:14\fR
+.IP \(bu 4
+\fBssh2.sftp://user:pass@example.com:22/path/to/filename\fR
+.SH OPTIONS
+\fBWrapper Summary\fR
+.PP
+\fBRestricted by allow_url_fopen\fR
+.RS 4
+.PP
+\fIssh2.shell:\fR
+Yes
+.PP
+\fIssh2.exec:\fR
+Yes
+.PP
+\fIssh2.tunnel:\fR
+Yes
+.PP
+\fIssh2.sftp:\fR
+Yes
+.PP
+\fIssh2.scp:\fR
+Yes
+.RE
+.PP
+\fBAllows Reading\fR
+.RS 4
+.PP
+\fIssh2.shell:\fR
+Yes
+.PP
+\fIssh2.exec:\fR
+Yes
+.PP
+\fIssh2.tunnel:\fR
+Yes
+.PP
+\fIssh2.sftp:\fR
+Yes
+.PP
+\fIssh2.scp:\fR
+Yes
+.RE
+.PP
+\fBAllows Writing\fR
+.RS 4
+.PP
+\fIssh2.shell:\fR
+Yes
+.PP
+\fIssh2.exec:\fR
+Yes
+.PP
+\fIssh2.tunnel:\fR
+Yes
+.PP
+\fIssh2.sftp:\fR
+Yes
+.PP
+\fIssh2.scp:\fR
+No
+.RE
+.PP
+\fBAllows Appending\fR
+.RS 4
+.PP
+\fIssh2.shell:\fR
+No
+.PP
+\fIssh2.exec:\fR
+No
+.PP
+\fIssh2.tunnel:\fR
+No
+.PP
+\fIssh2.sftp:\fR
+Yes (When supported by server)
+.PP
+\fIssh2.scp:\fR
+No
+.RE
+.PP
+\fBAllows Simultaneous Reading and Writing\fR
+.RS 4
+.PP
+\fIssh2.shell:\fR
+Yes
+.PP
+\fIssh2.exec:\fR
+Yes
+.PP
+\fIssh2.tunnel:\fR
+Yes
+.PP
+\fIssh2.sftp:\fR
+Yes
+.PP
+\fIssh2.scp:\fR
+No
+.RE
+.PP
+\fBSupports stat()\fR
+.RS 4
+.PP
+\fIssh2.shell:\fR
+No
+.PP
+\fIssh2.exec:\fR
+No
+.PP
+\fIssh2.tunnel:\fR
+No
+.PP
+\fIssh2.sftp:\fR
+Yes
+.PP
+\fIssh2.scp:\fR
+No
+.RE
+.PP
+\fBSupports unlink()\fR
+.RS 4
+.PP
+\fIssh2.shell:\fR
+No
+.PP
+\fIssh2.exec:\fR
+No
+.PP
+\fIssh2.tunnel:\fR
+No
+.PP
+\fIssh2.sftp:\fR
+Yes
+.PP
+\fIssh2.scp:\fR
+No
+.RE
+.PP
+\fBSupports rename()\fR
+.RS 4
+.PP
+\fIssh2.shell:\fR
+No
+.PP
+\fIssh2.exec:\fR
+No
+.PP
+\fIssh2.tunnel:\fR
+No
+.PP
+\fIssh2.sftp:\fR
+Yes
+.PP
+\fIssh2.scp:\fR
+No
+.RE
+.PP
+\fBSupports mkdir()\fR
+.RS 4
+.PP
+\fIssh2.shell:\fR
+No
+.PP
+\fIssh2.exec:\fR
+No
+.PP
+\fIssh2.tunnel:\fR
+No
+.PP
+\fIssh2.sftp:\fR
+Yes
+.PP
+\fIssh2.scp:\fR
+No
+.RE
+.PP
+\fBSupports rmdir()\fR
+.RS 4
+.PP
+\fIssh2.shell:\fR
+No
+.PP
+\fIssh2.exec:\fR
+No
+.PP
+\fIssh2.tunnel:\fR
+No
+.PP
+\fIssh2.sftp:\fR
+Yes
+.PP
+\fIssh2.scp:\fR
+No
+.RE
+.PP
+\fBContext options\fR
+.PP
+\fBsession\fR
+.RS 4
+.PP
+\fIUsage:\fR
+Preconnected ssh2 resource to be reused
+.RE
+.PP
+\fBsftp\fR
+.RS 4
+.PP
+\fIUsage:\fR
+Preallocated sftp resource to be reused
+.RE
+.PP
+\fBmethods\fR
+.RS 4
+.PP
+\fIUsage:\fR
+Key exchange, hostkey, cipher, compression, and MAC methods to use
+.RE
+.PP
+\fBcallbacks\fR
+.RS 4
+.RE
+.PP
+\fBusername\fR
+.RS 4
+.PP
+\fIUsage:\fR
+Username to connect as
+.RE
+.PP
+\fBpassword\fR
+.RS 4
+.PP
+\fIUsage:\fR
+Password to use with password authentication
+.RE
+.PP
+\fBpubkey_file\fR
+.RS 4
+.PP
+\fIUsage:\fR
+Name of public key file to use for authentication
+.RE
+.PP
+\fBprivkey_file\fR
+.RS 4
+.PP
+\fIUsage:\fR
+Name of private key file to use for authentication
+.RE
+.PP
+\fBenv\fR
+.RS 4
+.PP
+\fIUsage:\fR
+Associate array of environment variables to set
+.RE
+.PP
+\fBterm\fR
+.RS 4
+.PP
+\fIUsage:\fR
+Terminal emulation type to request when allocating a pty
+.RE
+.PP
+\fBterm_width\fR
+.RS 4
+.PP
+\fIUsage:\fR
+Width of terminal requested when allocating a pty
+.RE
+.PP
+\fBterm_height\fR
+.RS 4
+.PP
+\fIUsage:\fR
+Height of terminal requested when allocating a pty
+.RE
+.PP
+\fBterm_units\fR
+.RS 4
+.PP
+\fIUsage:\fR
+Units to use with term_width and term_height
+.PP
+\fIDefault:\fR
+\fBSSH2_TERM_UNIT_CHARS\fR
+.RE
+.SH EXAMPLES
+\fBOpening a stream from an active connection\fR
+.PP
+.RS 4
+.nf
+<?php
+$session = ssh2_connect('example.com', 22);
+ssh2_auth_pubkey_file($session, 'username', '/home/username/.ssh/id_rsa.pub',
+                                            '/home/username/.ssh/id_rsa', 'secret');
+$stream = fopen("ssh2.tunnel://$session/remote.example.com:1234", 'r');
+?>
+.fi
+.RE
+.PP
+\fBThis $session variable must be kept available!\fR
+.PP
+In order to use the \fBssh2.*://$session\fR wrappers, the \fI$session\fR resource variable must be kept. The code below will not have the desired effect:
+.PP
+.RS 4
+.nf
+<?php
+$session = ssh2_connect('example.com', 22);
+ssh2_auth_pubkey_file($session, 'username', '/home/username/.ssh/id_rsa.pub',
+                                            '/home/username/.ssh/id_rsa', 'secret');
+$connection_string = "ssh2.sftp://$session/";
+unset($session);
+$stream = fopen($connection_string . "path/to/file", 'r');
+?>
+.fi
+.RE
+.PP
+unset() closes the session, because \fI$connection_string\fR does not hold a reference to the \fI$session\fR variable, just a string cast derived from it. This also happens when the \fBunset()\fR is implicit because of leaving scope (like in a function).
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

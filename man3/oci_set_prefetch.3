@@ -1,0 +1,146 @@
+.TH "OCI_SET_PREFETCH" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+oci_set_prefetch \- Sets number of rows to be prefetched by queries
+.SH SYNOPSIS
+\fBoci_set_prefetch\fR(resource \fI$statement\fR, int \fI$rows\fR): bool
+.SH DESCRIPTION
+Sets the number of rows to be buffered by the Oracle Client libraries after a successful query call to \fBoci_execute()\fR and for each subsequent internal fetch request to the database. For queries returning a large number of rows, performance can be significantly improved by increasing the prefetch count above the default oci8.default_prefetch value.
+.PP
+Prefetching is Oracle's efficient way of returning more than one data row from the database in each network request. This can result in better network and CPU utilization. The buffering of rows is internal to OCI8 and the behavior of OCI8 fetching functions is unchanged regardless of the prefetch count. For example, \fBoci_fetch_row()\fR will always return one row. The prefetch buffer is per\-statement and is not used by re\-executed statements or by other connections.
+.PP
+Call \fBoci_set_prefetch()\fR before calling \fBoci_execute()\fR.
+.PP
+A tuning goal is to set the prefetch value to a reasonable size for the network and database to handle. For queries returning a very large number of rows, overall system efficiency might be better if rows are retrieved from the database in several chunks (i.e set the prefetch value smaller than the number of rows). This allows the database to handle other users' statements while the PHP script is processing the current set of rows.
+.PP
+Query prefetching was introduced in Oracle 8\fIi\fR. REF CURSOR prefetching was introduced in Oracle 11\fIg\fRR2 and occurs when PHP is linked with Oracle 11\fIg\fRR2 (or later) Client libraries. Nested cursor prefetching was introduced in Oracle 11\fIg\fRR2 and requires both the Oracle Client libraries and the database to be version 11\fIg\fRR2 or greater.
+.PP
+Prefetching is not supported when queries contain LONG or LOB columns. The prefetch value is ignored and single\-row fetches will be used in all the situations when prefetching is not supported.
+.PP
+When using Oracle Database 12\fIc\fR, the prefetch value set by PHP can be overridden by Oracle's client \fBoraaccess.xml\fR configuration file. Refer to Oracle documentation for more detail.
+.SH PARAMETERS
+\fI$statement\fR
+.RS 4
+.PP
+A valid OCI8 statement identifier created by \fBoci_parse()\fR and executed by \fBoci_execute()\fR, or a \fBREF CURSOR\fR statement identifier.
+.RE
+.PP
+\fI$rows\fR
+.RS 4
+.PP
+The number of rows to be prefetched, >= 0
+.RE
+.SH RETURN VALUES
+Returns \fBtrue\fR on success or \fBfalse\fR on failure.
+.SH EXAMPLES
+\fBChanging the default prefetch value for a query\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+
+$stid = oci_parse($conn, 'SELECT * FROM myverybigtable');
+oci_set_prefetch($stid, 300);  // Set before calling oci_execute()
+oci_execute($stid);
+
+echo "<table border='1'>\en";
+while ($row = oci_fetch_array($stid, OCI_ASSOC+OCI_RETURN_NULLS)) {
+    echo "<tr>\en";
+    foreach ($row as $item) {
+        echo "    <td>".($item !== null ? htmlentities($item, ENT_QUOTES) : " ")."</td>\en";
+    }
+    echo "</tr>\en";
+}
+echo "</table>\en";
+
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.PP
+\fBChanging the default prefetch for a REF CURSOR fetch\fR
+.PP
+.RS 4
+.nf
+<?php
+/*
+  Create the PL/SQL stored procedure as:
+
+  CREATE OR REPLACE PROCEDURE myproc(p1 OUT SYS_REFCURSOR) AS
+  BEGIN
+    OPEN p1 FOR SELECT * FROM all_objects WHERE ROWNUM < 5000;
+  END;
+*/
+
+$conn = oci_connect('hr', 'welcome', 'localhost/XE');
+
+$stid = oci_parse($conn, 'BEGIN myproc(:rc); END;');
+$refcur = oci_new_cursor($conn);
+oci_bind_by_name($stid, ':rc', $refcur, \-1, OCI_B_CURSOR);
+oci_execute($stid);
+
+// Change the prefetch before executing the cursor.
+// REF CURSOR prefetching works when PHP is linked with Oracle 11gR2 or later Client libraries
+oci_set_prefetch($refcur, 200);
+oci_execute($refcur);
+
+echo "<table border='1'>\en";
+while ($row = oci_fetch_array($refcur, OCI_ASSOC+OCI_RETURN_NULLS)) {
+    echo "<tr>\en";
+    foreach ($row as $item) {
+        echo "    <td>".($item !== null ? htmlentities($item, ENT_QUOTES) : " ")."</td>\en";
+    }
+    echo "</tr>\en";
+}
+echo "</table>\en";
+
+oci_free_statement($refcur);
+oci_free_statement($stid);
+oci_close($conn);
+
+?>
+.fi
+.RE
+.PP
+If PHP OCI8 fetches from a REF CURSOR and then passes the REF CURSOR back to a second PL/SQL procedure for further processing, then set the REF CURSOR prefetch count to \fB0\fR to avoid rows being "lost" from the result set. The prefetch value is the number of extra rows fetched in each OCI8 internal request to the database, so setting it to \fB0\fR means only fetch one row at a time.
+.PP
+\fBSetting the prefetch value when passing a REF CURSOR back to Oracle\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$conn = oci_connect('hr', 'welcome', 'localhost/orcl');
+
+// get the REF CURSOR
+$stid = oci_parse($conn, 'BEGIN myproc(:rc_out); END;');
+$refcur = oci_new_cursor($conn);
+oci_bind_by_name($stid, ':rc_out', $refcur, \-1, OCI_B_CURSOR);
+oci_execute($stid);
+
+// Display two rows, but don't prefetch any extra rows otherwise
+// those extra rows would not be passed back to myproc_use_rc().
+oci_set_prefetch($refcur, 0);
+oci_execute($refcur);
+$row = oci_fetch_array($refcur);
+var_dump($row);
+$row = oci_fetch_array($refcur);
+var_dump($row);
+
+// pass the REF CURSOR to myproc_use_rc() to do more data processing
+// with the result set
+$stid = oci_parse($conn, 'begin myproc_use_rc(:rc_in); end;'); 
+oci_bind_by_name($stid, ':rc_in', $refcur, \-1, OCI_B_CURSOR);
+oci_execute($stid);
+
+?>
+.fi
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+oci8.default_prefetch ini option
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

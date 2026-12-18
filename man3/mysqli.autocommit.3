@@ -1,0 +1,193 @@
+.TH "MYSQLI::AUTOCOMMIT" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+mysqli::autocommit, mysqli_autocommit \- Turns on or off auto\-committing database modifications
+.SH SYNOPSIS
+Object\-oriented style
+.PP
+public \fBmysqli::autocommit\fR(bool \fI$enable\fR): bool
+.PP
+Procedural style
+.PP
+\fBmysqli_autocommit\fR(mysqli \fI$mysql\fR, bool \fI$enable\fR): bool
+.SH DESCRIPTION
+Turns on or off auto\-commit mode on queries for the database connection.
+.PP
+To determine the current state of autocommit use the SQL command \fBSELECT @@autocommit\fR.
+.SH PARAMETERS
+\fI$mysql\fR
+.RS 4
+.PP
+Procedural style only: A \fBmysqli\fR object returned by \fBmysqli_connect()\fR or \fBmysqli_init()\fR
+.RE
+.PP
+\fI$enable\fR
+.RS 4
+.PP
+Whether to turn on auto\-commit or not.
+.RE
+.SH RETURN VALUES
+Returns \fBtrue\fR on success or \fBfalse\fR on failure.
+.SH ERRORS/EXCEPTIONS
+If mysqli error reporting is enabled (\fBMYSQLI_REPORT_ERROR\fR) and the requested operation fails, a warning is generated. If, in addition, the mode is set to \fBMYSQLI_REPORT_STRICT\fR, a \fBmysqli_sql_exception\fR is thrown instead.
+.SH EXAMPLES
+\fBmysqli::autocommit example\fR
+.PP
+Object\-oriented style
+.PP
+.RS 4
+.nf
+<?php
+
+/* Tell mysqli to throw an exception if an error occurs */
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+$mysqli = new mysqli("localhost", "my_user", "my_password", "world");
+
+/* The table engine has to support transactions */
+$mysqli\->query("CREATE TABLE IF NOT EXISTS language (
+    Code text NOT NULL,
+    Speakers int(11) NOT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
+
+/* Turn autocommit off */
+$mysqli\->autocommit(false);
+
+$result = $mysqli\->query("SELECT @@autocommit");
+$row = $result\->fetch_row();
+printf("Autocommit is %s\en", $row[0]);
+
+try {
+    /* Prepare insert statement */
+    $stmt = $mysqli\->prepare('INSERT INTO language(Code, Speakers) VALUES (?,?)');
+    $stmt\->bind_param('ss', $language_code, $native_speakers);
+
+    /* Insert some values */
+    $language_code = 'DE';
+    $native_speakers = 50_123_456;
+    $stmt\->execute();
+    $language_code = 'FR';
+    $native_speakers = 40_546_321;
+    $stmt\->execute();
+
+    /* Commit the data in the database. This doesn't set autocommit=true */
+    $mysqli\->commit();
+    print "Committed 2 rows in the database\en";
+
+    $result = $mysqli\->query("SELECT @@autocommit");
+    $row = $result\->fetch_row();
+    printf("Autocommit is %s\en", $row[0]);
+
+    /* Try to insert more values */
+    $language_code = 'PL';
+    $native_speakers = 30_555_444;
+    $stmt\->execute();
+    $language_code = 'DK';
+    $native_speakers = 5_222_444;
+    $stmt\->execute();
+
+    /* Setting autocommit=true will trigger a commit */
+    $mysqli\->autocommit(true);
+
+    print "Committed 2 row in the database\en";
+} catch (mysqli_sql_exception $exception) {
+    $mysqli\->rollback();
+
+    throw $exception;
+}
+.fi
+.RE
+.PP
+Procedural style
+.PP
+.RS 4
+.nf
+<?php
+
+/* Tell mysqli to throw an exception if an error occurs */
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+$mysqli = mysqli_connect("localhost", "my_user", "my_password", "world");
+
+/* The table engine has to support transactions */
+mysqli_query($mysqli, "CREATE TABLE IF NOT EXISTS language (
+    Code text NOT NULL,
+    Speakers int(11) NOT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
+
+/* Turn autocommit off */
+mysqli_autocommit($mysqli, false);
+
+$result = mysqli_query($mysqli, "SELECT @@autocommit");
+$row = mysqli_fetch_row($result);
+printf("Autocommit is %s\en", $row[0]);
+
+try {
+    /* Prepare insert statement */
+    $stmt = mysqli_prepare($mysqli, 'INSERT INTO language(Code, Speakers) VALUES (?,?)');
+    mysqli_stmt_bind_param($stmt, 'ss', $language_code, $native_speakers);
+
+    /* Insert some values */
+    $language_code = 'DE';
+    $native_speakers = 50_123_456;
+    mysqli_stmt_execute($stmt);
+    $language_code = 'FR';
+    $native_speakers = 40_546_321;
+    mysqli_stmt_execute($stmt);
+
+    /* Commit the data in the database. This doesn't set autocommit=true */
+    mysqli_commit($mysqli);
+    print "Committed 2 rows in the database\en";
+
+    $result = mysqli_query($mysqli, "SELECT @@autocommit");
+    $row = mysqli_fetch_row($result);
+    printf("Autocommit is %s\en", $row[0]);
+
+    /* Try to insert more values */
+    $language_code = 'PL';
+    $native_speakers = 30_555_444;
+    mysqli_stmt_execute($stmt);
+    $language_code = 'DK';
+    $native_speakers = 5_222_444;
+    mysqli_stmt_execute($stmt);
+
+    /* Setting autocommit=true will trigger a commit */
+    mysqli_autocommit($mysqli, true);
+
+    print "Committed 2 row in the database\en";
+} catch (mysqli_sql_exception $exception) {
+    mysqli_rollback($mysqli);
+
+    throw $exception;
+}
+.fi
+.RE
+.PP
+The above examples will output:
+.PP
+.RS 4
+.nf
+Autocommit is 0
+Committed 2 rows in the database
+Autocommit is 0
+Committed 2 row in the database
+Autocommit is 0
+Committed 2 rows in the database
+Autocommit is 0
+Committed 2 row in the database
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+This function does not work with non transactional table types (like MyISAM or ISAM).
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBmysqli_begin_transaction()\fR
+.IP \(bu 4
+\fBmysqli_commit()\fR
+.IP \(bu 4
+\fBmysqli_rollback()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

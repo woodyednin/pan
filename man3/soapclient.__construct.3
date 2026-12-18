@@ -1,0 +1,410 @@
+.TH "SOAPCLIENT::__CONSTRUCT" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+SoapClient::__construct \- SoapClient constructor
+.SH SYNOPSIS
+public \fBSoapClient::__construct\fR(?string \fI$wsdl\fR, array \fI$options\fR = [])
+.SH DESCRIPTION
+Creates a \fBSoapClient\fR object to connect to a SOAP service.
+.SH PARAMETERS
+\fI$wsdl\fR
+.RS 4
+.PP
+URI of a WSDL file describing the service, which is used to automatically configure the client. If not provided, the client will operate in non\-WSDL mode.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+By default, the WSDL file will be cached for performance. To disable or configure this caching, see SOAP Configure Options and the \fBcache_wsdl\fR option.
+.RE
+.RE
+.PP
+\fI$options\fR
+.RS 4
+.PP
+An associative array specifying additional options for the SOAP client. If \fI$wsdl\fR is provided, this is optional; otherwise, at least \fBlocation\fR and \fBuri\fR must be provided.
+.PP
+\fI$location\fR \fBstring\fR
+.RS 4
+.PP
+The URL of the SOAP server to send the request to.
+.PP
+Required if the \fI$wsdl\fR parameter is not provided. If both a \fI$wsdl\fR parameter and \fBlocation\fR option are provided, the \fBlocation\fR option will over\-ride any location specified in the WSDL file.
+.RE
+.PP
+\fI$uri\fR \fBstring\fR
+.RS 4
+.PP
+The target namespace of the SOAP service.
+.PP
+Required if the \fI$wsdl\fR parameter is not provided; ignored otherwise.
+.RE
+.PP
+\fI$style\fR \fBint\fR
+.RS 4
+.PP
+Specifies the binding style to use for this client, using the constants \fBSOAP_RPC\fR and \fBSOAP_DOCUMENT\fR. \fBSOAP_RPC\fR indicates RPC\-style binding, where the SOAP request body contains a standard encoding of a function call. \fBSOAP_DOCUMENT\fR indicates document\-style binding, where the SOAP request body contains an XML document with service\-defined meaning.
+.PP
+If the \fI$wsdl\fR parameter is provided, this option is ignored, and the style is read from the WSDL file.
+.PP
+If neither this option nor the \fI$wsdl\fR parameter is provided, RPC\-style is used.
+.RE
+.PP
+\fI$use\fR \fBint\fR
+.RS 4
+.PP
+Specifies the encoding style to use for this client, using the constants \fBSOAP_ENCODED\fR or \fBSOAP_LITERAL\fR. \fBSOAP_ENCODED\fR indicates encoding using the types defined in the SOAP specification. \fBSOAP_LITERAL\fR indicates encoding using a schema defined by the service.
+.PP
+If the \fI$wsdl\fR parameter is provided, this option is ignored, and the encoding is read from the WSDL file.
+.PP
+If neither this option nor the \fI$wsdl\fR parameter is provided, the "encoded" style is used.
+.RE
+.PP
+\fI$soap_version\fR \fBint\fR
+.RS 4
+.PP
+Specifies the version of the SOAP protocol to use: \fBSOAP_1_1\fR for SOAP 1.1, or \fBSOAP_1_2\fR for SOAP 1.2.
+.PP
+If omitted, SOAP 1.1 is used.
+.RE
+.PP
+\fI$authentication\fR \fBint\fR
+.RS 4
+.PP
+Specifies the authentication method when using HTTP authentication in requests. The value may be either \fBSOAP_AUTHENTICATION_BASIC\fR or \fBSOAP_AUTHENTICATION_DIGEST\fR.
+.PP
+If omitted, and the \fBlogin\fR option is provided, Basic Authentication is used.
+.RE
+.PP
+\fI$login\fR \fBstring\fR
+.RS 4
+.PP
+Username to use with HTTP Basic or Digest Authentication.
+.RE
+.PP
+\fI$password\fR \fBstring\fR
+.RS 4
+.PP
+Password to use with HTTP Basic or Digest Authentication.
+.PP
+Not to be confused with \fBpassphrase\fR, which is used with HTTPS Client Certificate authentication.
+.RE
+.PP
+\fI$local_cert\fR \fBstring\fR
+.RS 4
+.PP
+Path to a client certificate for use with HTTPS authentication. It must be a PEM encoded file which contains the certificate and private key.
+.PP
+The file can also include a chain of issuers, which must come after the client certificate.
+.PP
+Can also be set via \fI$stream_context\fR, which also supports specifying a separate private key file.
+.RE
+.PP
+\fI$passphrase\fR \fBstring\fR
+.RS 4
+.PP
+Passphrase for the client certificate specified in the \fBlocal_cert\fR option.
+.PP
+Not to be confused with \fBpassword\fR, which is used for Basic or Digest Authentication.
+.PP
+Can also be set via \fI$stream_context\fR.
+.RE
+.PP
+\fI$proxy_host\fR \fBstring\fR
+.RS 4
+.PP
+Hostname to use as a proxy server for HTTP requests.
+.PP
+The \fBproxy_port\fR option must also be specified.
+.RE
+.PP
+\fI$proxy_port\fR \fBint\fR
+.RS 4
+.PP
+TCP port to use when connecting to the proxy server specified in \fBproxy_host\fR.
+.RE
+.PP
+\fI$proxy_login\fR \fBstring\fR
+.RS 4
+.PP
+Optional username to authenticate with the proxy server specified in \fBproxy_host\fR, using HTTP Basic Authentication.
+.RE
+.PP
+\fI$proxy_password\fR \fBstring\fR
+.RS 4
+.PP
+Optional password to authenticate with the proxy server specified in \fBproxy_host\fR, using HTTP Basic Authentication.
+.RE
+.PP
+\fI$compression\fR \fBint\fR
+.RS 4
+.PP
+Enables compression of HTTP SOAP requests and responses.
+.PP
+The value should be the bitwise OR of three parts: an optional \fBSOAP_COMPRESSION_ACCEPT\fR, to send an "Accept\-Encoding" header; either \fBSOAP_COMPRESSION_GZIP\fR or \fBSOAP_COMPRESSION_DEFLATE\fR to indicate the compression algorithm to use; and a number between 1 and 9 to indicate the level of compression to use in the request. For example, to enable two\-way gzip compression with the maximum compression level, use \fBSOAP_COMPRESSION_ACCEPT | SOAP_COMPRESSION_GZIP | 9\fR.
+.RE
+.PP
+\fI$encoding\fR \fBstring\fR
+.RS 4
+.PP
+Defines the internal character encoding. Requests are always sent in UTF\-8, and converted to and from this encoding.
+.RE
+.PP
+\fI$trace\fR \fBbool\fR
+.RS 4
+.PP
+Captures request and response information, which can then be accessed with the methods \fBSoapClient::__getLastRequest\fR, \fBSoapClient::__getLastRequestHeaders\fR, \fBSoapClient::__getLastResponse\fR, and \fBSoapClient::__getLastResponseHeaders\fR.
+.PP
+If omitted, defaults to \fBfalse\fR
+.RE
+.PP
+\fI$classmap\fR \fBarray\fR
+.RS 4
+.PP
+Used to map types defined in the WSDL to PHP classes. It should be specified as an associative \fBarray\fR with type names from the WSDL as keys and names of PHP classes as values. Note that the type name of an element is not necessarily the same as the element (tag) name.
+.PP
+The provided class names should always be fully qualified with any namespaces, and never start with a leading \fB\e\fR. The correct form can be generated by using ::class.
+.PP
+Note that when creating a class, the constructor will not be called, but magic __set() and __get() methods for individual properties will be.
+.PP
+As of PHP 8.4.0, keys may also be specified using Clark notation, in the form \fB{namespace}type\fR, to map a type from a specific XML namespace, for example \fB'{http://example.com}foo'\fR. This is useful when the same type name is defined in more than one namespace.
+.RE
+.PP
+\fI$typemap\fR \fBarray\fR
+.RS 4
+.PP
+Used to define type mappings using user\-defined callback functions. Each type mapping should be an array with keys \fBtype_name\fR (\fBstring\fR specifying the XML element type); \fBtype_ns\fR (\fBstring\fR containing namespace URI); \fBfrom_xml\fR (\fBcallable\fR accepting one string parameter and returning an object) and \fBto_xml\fR (\fBcallable\fR accepting one object parameter and returning a string).
+.PP
+The string returned by \fBto_xml\fR must be a well\-formed XML element, which is copied into the SOAP message with its attributes and children. It must not start with a document type declaration or a processing instruction. If the callback returns anything else, such as plain text, a string that cannot be parsed as XML, or a non\-string value, an empty element is sent, and no error or warning is raised.
+.RE
+.PP
+\fI$exceptions\fR \fBbool\fR
+.RS 4
+.PP
+Defines whether errors throw exceptions of type \fBSoapFault\fR.
+.PP
+Defaults to \fBtrue\fR
+.RE
+.PP
+\fI$connection_timeout\fR \fBint\fR
+.RS 4
+.PP
+Defines a timeout in seconds for the connection to the SOAP service. This option does not define a timeout for services with slow responses. To limit the time to wait for calls to finish the default_socket_timeout configuration option is available.
+.RE
+.PP
+\fI$cache_wsdl\fR \fBint\fR
+.RS 4
+.PP
+If the \fI$wsdl\fR parameter is provided, and the soap.wsdl_cache_enabled configuration option is on, this option determines the type of caching. One of \fBWSDL_CACHE_NONE\fR, \fBWSDL_CACHE_DISK\fR, \fBWSDL_CACHE_MEMORY\fR or \fBWSDL_CACHE_BOTH\fR.
+.PP
+Two types of cache are available: in\-memory caching, which caches the WSDL in the memory of the current process; and disk caching, which caches the WSDL in a file on disk, shared between all processes. The directory to use for the disk cache is determined by the soap.wsdl_cache_dir configuration option. Both caches use the same lifetime, determined by the soap.wsdl_cache_ttl configuration option. The in\-memory cache also has a maximum number of entries determined by the soap.wsdl_cache_limit configuration option.
+.PP
+If not specified, the soap.wsdl_cache configuration option will be used.
+.RE
+.PP
+\fI$user_agent\fR \fBstring\fR
+.RS 4
+.PP
+The value to use in the \fBUser\-Agent\fR HTTP header when making requests.
+.PP
+Can also be set via \fI$stream_context\fR.
+.PP
+If not specified, the user agent will be \fB"PHP\-SOAP/"\fR followed by the value of \fBPHP_VERSION\fR.
+.RE
+.PP
+\fI$stream_context\fR \fBresource\fR
+.RS 4
+.PP
+A stream context created by \fBstream_context_create()\fR, which allows additional options to be set.
+.PP
+The context may include socket context options, SSL context options, plus selected HTTP context options: \fBcontent_type\fR, \fBheader\fR, \fBmax_redirects\fR, \fBprotocol_version\fR, and \fBuser_agent\fR.
+.PP
+Note that the following HTTP headers are always generated automatically or from other options, and will be ignored if specified in the \fB'header'\fR context option: \fBhost\fR, \fBconnection\fR, \fBuser\-agent\fR, \fBcontent\-length\fR, and \fBcontent\-type\fR.
+.PP
+The following headers are only ignored when the client generates them by itself: \fBauthorization\fR when the login option is set, \fBproxy\-authorization\fR when proxy authentication is sent using the proxy_login option, and \fBcookie\fR when the client has cookies to send, for example ones set with \fBSoapClient::__setCookie\fR. Otherwise, they are passed through, so for example a bearer token can be sent in an \fBAuthorization\fR header through the context.
+.RE
+.PP
+\fI$features\fR \fBint\fR
+.RS 4
+.PP
+A bitmask to enable one or more of the following features:
+.PP
+\fBSOAP_SINGLE_ELEMENT_ARRAYS\fR
+.RS 4
+.PP
+When decoding a response to an array, the default behaviour is to detect whether an element name appears once or multiple times in a particular parent element. For elements which appear only once, an object property allows direct access to the content; for elements which appear more than once, the property contains an array with the content of each matching element.
+.PP
+If the \fBSOAP_SINGLE_ELEMENT_ARRAYS\fR feature is enabled, elements which appear only once are placed in a single\-element array, so that access is consistent for all elements. This only has an effect when using a WSDL containing a schema for the response. See Examples section for an illustration.
+.RE
+.PP
+\fBSOAP_USE_XSI_ARRAY_TYPE\fR
+.RS 4
+.PP
+When the \fBuse\fR option or WSDL property is set to \fBencoded\fR, force arrays to use a type of \fBSOAP\-ENC:Array\fR, rather than a schema\-specific type.
+.RE
+.PP
+\fBSOAP_WAIT_ONE_WAY_CALLS\fR
+.RS 4
+.PP
+Wait for a response even if the WSDL indicates a one\-way request.
+.RE
+.RE
+.PP
+\fI$keep_alive\fR \fBbool\fR
+.RS 4
+.PP
+a boolean value defining whether to send the \fBConnection: Keep\-Alive\fR header or \fBConnection: close\fR.
+.PP
+Defaults to \fBtrue\fR
+.RE
+.PP
+\fI$ssl_method\fR \fBstring\fR
+.RS 4
+.PP
+Specifies the SSL or TLS protocol version to use with secure HTTP connections, instead of the default negotiation. Specifying \fBSOAP_SSL_METHOD_SSLv2\fR or \fBSOAP_SSL_METHOD_SSLv3\fR will force use of SSL 2 or SSL 3, respectively. Specifying \fBSOAP_SSL_METHOD_SSLv23\fR has no effect; the constant exists only for backwards compatibility. As of PHP 7.2.0, specifying \fBSOAP_SSL_METHOD_TLS\fR also has no effect; in earlier versions, it forced use of TLS 1.0.
+.PP
+Note that SSL versions 2 and 3 are considered insecure, and may not be supported by the installed OpenSSL library.
+.PP
+This option is \fBdeprecated\fR as of PHP 8.1.0. A more flexible alternative, which allows specifying individual versions of TLS, is to use the \fI$stream_context\fR option with the 'crypto_method' context parameter.
+.PP
+.RS 4
+.nf
+<?php
+
+// Specifying use of TLS 1.3 only
+$context = stream_context_create([
+    'ssl' => [
+        'crypto_method' => STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT
+     ]
+]);
+
+$client = new SoapClient("some.wsdl", ['stream_context' => $context]);
+.fi
+.RE
+.RE
+.RE
+.SH ERRORS/EXCEPTIONS
+\fBSoapClient::__construct\fR will generate an \fBE_ERROR\fR error if the \fBlocation\fR and \fBuri\fR options aren't provided in non\-WSDL mode.
+.PP
+A \fBSoapFault\fR exception will be thrown if the \fI$wsdl\fR URI cannot be loaded.
+.SH EXAMPLES
+\fBSoapClient::__construct example\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$client = new SoapClient("some.wsdl");
+
+$client = new SoapClient("some.wsdl", array('soap_version'   => SOAP_1_2));
+
+$client = new SoapClient("some.wsdl", array('login'          => "some_name",
+                                            'password'       => "some_password"));
+
+$client = new SoapClient("some.wsdl", array('proxy_host'     => "localhost",
+                                            'proxy_port'     => 8080));
+
+$client = new SoapClient("some.wsdl", array('proxy_host'     => "localhost",
+                                            'proxy_port'     => 8080,
+                                            'proxy_login'    => "some_name",
+                                            'proxy_password' => "some_password"));
+
+$client = new SoapClient("some.wsdl", array('local_cert'     => "cert_key.pem"));
+
+$client = new SoapClient(null, array('location' => "http://localhost/soap.php",
+                                     'uri'      => "http://test\-uri/"));
+
+$client = new SoapClient(null, array('location' => "http://localhost/soap.php",
+                                     'uri'      => "http://test\-uri/",
+                                     'style'    => SOAP_DOCUMENT,
+                                     'use'      => SOAP_LITERAL));
+
+$client = new SoapClient("some.wsdl",
+  array('compression' => SOAP_COMPRESSION_ACCEPT | SOAP_COMPRESSION_GZIP | 9));
+
+$client = new SoapClient("some.wsdl", array('encoding'=>'ISO\-8859\-1'));
+
+class MyBook {
+    public $title;
+    public $author;
+}
+
+$client = new SoapClient("books.wsdl", array('classmap' => array('book' => "MyBook")));
+
+$typemap = array(
+    array("type_ns"  => "http://schemas.example.com",
+         "type_name" => "book",
+         "from_xml"  => "unserialize_book",
+         "to_xml"    => "serialize_book")
+);
+$client = new SoapClient("books.wsdl", array('typemap' => $typemap));
+
+?>
+.fi
+.RE
+.PP
+\fBUsing the SOAP_SINGLE_ELEMENT_ARRAYS feature\fR
+.PP
+.RS 4
+.nf
+<?php
+/* Assuming a response like this, and an appropriate WSDL:
+<?xml version="1.0" encoding="UTF\-8"?>
+<SOAP\-ENV:Envelope xmlns:SOAP\-ENV="http://schemas.xmlsoap.org/soap/envelope/" xmlns="urn:example">
+    <SOAP\-ENV:Body>
+        <response>
+            <collection>
+                <item>Single</item>
+            </collection>
+            <collection>
+                <item>First</item>
+                <item>Second</item>
+            </collection>
+        </response>
+    </SOAP\-ENV:Body>
+</SOAP\-ENV:Envelope>
+*/
+
+echo "Default:\en";
+
+$client = new TestSoapClient(__DIR__ . '/temp.wsdl');
+$response = $client\->exampleRequest();
+var_dump( $response\->collection[0]\->item );
+var_dump( $response\->collection[1]\->item );
+
+echo "\enWith SOAP_SINGLE_ELEMENT_ARRAYS:\en";
+
+$client = new TestSoapClient(__DIR__ . '/temp.wsdl', ['features' => SOAP_SINGLE_ELEMENT_ARRAYS]);
+$response = $client\->exampleRequest();
+var_dump( $response\->collection[0]\->item );
+var_dump( $response\->collection[1]\->item );
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+Default:
+string(6) "Single"
+array(2) {
+  [0] =>
+  string(5) "First"
+  [1] =>
+  string(6) "Second"
+}
+
+With SOAP_SINGLE_ELEMENT_ARRAYS:
+array(1) {
+  [0] =>
+  string(6) "Single"
+}
+array(2) {
+  [0] =>
+  string(5) "First"
+  [1] =>
+  string(6) "Second"
+}
+.fi
+.RE
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

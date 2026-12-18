@@ -1,0 +1,136 @@
+.TH "MYSQLI::MULTI_QUERY" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+mysqli::multi_query, mysqli_multi_query \- Performs one or more queries on the database
+.SH SYNOPSIS
+Object\-oriented style
+.PP
+public \fBmysqli::multi_query\fR(string \fI$query\fR): bool
+.PP
+Procedural style
+.PP
+\fBmysqli_multi_query\fR(mysqli \fI$mysql\fR, string \fI$query\fR): bool
+.SH DESCRIPTION
+Executes one or multiple queries which are concatenated by a semicolon.
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+\fBSecurity warning: SQL injection\fR
+.PP
+If the query contains any variable input then parameterized prepared statements should be used instead. Alternatively, the data must be properly formatted and all strings must be escaped using the \fBmysqli_real_escape_string()\fR function.
+.RE
+.PP
+Queries are sent in a single call to the database and processed sequentially. \fBmysqli_multi_query\fR waits for the first query to complete before returning control to PHP. In the meantime, the MySQL server will continue processing the remaining queries asynchronously from PHP and make the results available for fetching.
+.PP
+It is recommended to use do\-while to process multiple queries. The connection will be busy until all queries have completed and their results are fetched to PHP. No other statement can be issued on the same connection until all queries are processed. To proceed to the next query in the sequence, use \fBmysqli_next_result()\fR. If the next result is not ready yet, mysqli will wait for the response from the MySQL server. To check if there are more results, use \fBmysqli_more_results()\fR.
+.PP
+For queries which produce a result set, such as \fBSELECT, SHOW, DESCRIBE\fR or \fBEXPLAIN\fR, \fBmysqli_use_result()\fR or \fBmysqli_store_result()\fR can be used to retrieve the result set. For queries which do not produce a result set, the same functions can be used to retrieve information such as the number of affected rows.
+.PP
+\fBTip:\fR
+.RS 4
+.PP
+Executing \fBCALL\fR statements for stored procedures can produce multiple result sets. If the stored procedure contains \fBSELECT\fR statements, the result sets are returned in the order that they are produced as the procedure executes. In general, the caller cannot know how many result sets a procedure will return and must be prepared to retrieve multiple results. The final result from the procedure is a status result that includes no result set. The status indicates whether the procedure succeeded or an error occurred.
+.RE
+.SH PARAMETERS
+\fI$mysql\fR
+.RS 4
+.PP
+Procedural style only: A \fBmysqli\fR object returned by \fBmysqli_connect()\fR or \fBmysqli_init()\fR
+.RE
+.PP
+\fI$query\fR
+.RS 4
+.PP
+A string containing the queries to be executed. Multiple queries must be separated by a semicolon.
+.RE
+.SH RETURN VALUES
+Returns \fBfalse\fR if the first statement failed. To retrieve subsequent errors from other statements you have to call \fBmysqli_next_result()\fR first.
+.SH ERRORS/EXCEPTIONS
+If mysqli error reporting is enabled (\fBMYSQLI_REPORT_ERROR\fR) and the requested operation fails, a warning is generated. If, in addition, the mode is set to \fBMYSQLI_REPORT_STRICT\fR, a \fBmysqli_sql_exception\fR is thrown instead.
+.SH EXAMPLES
+\fBmysqli::multi_query example\fR
+.PP
+Object\-oriented style
+.PP
+.RS 4
+.nf
+<?php
+
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+$mysqli = new mysqli("localhost", "my_user", "my_password", "world");
+
+$query = "SELECT CURRENT_USER();";
+$query .= "SELECT Name FROM City ORDER BY ID LIMIT 20, 5";
+
+/* execute multi query */
+$mysqli\->multi_query($query);
+do {
+    /* store the result set in PHP */
+    if ($result = $mysqli\->store_result()) {
+        while ($row = $result\->fetch_row()) {
+            printf("%s\en", $row[0]);
+        }
+    }
+    /* print divider */
+    if ($mysqli\->more_results()) {
+        printf("\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\en");
+    }
+} while ($mysqli\->next_result());
+.fi
+.RE
+.PP
+Procedural style
+.PP
+.RS 4
+.nf
+<?php
+
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+$link = mysqli_connect("localhost", "my_user", "my_password", "world");
+
+$query = "SELECT CURRENT_USER();";
+$query .= "SELECT Name FROM City ORDER BY ID LIMIT 20, 5";
+
+/* execute multi query */
+mysqli_multi_query($link, $query);
+do {
+    /* store the result set in PHP */
+    if ($result = mysqli_store_result($link)) {
+        while ($row = mysqli_fetch_row($result)) {
+            printf("%s\en", $row[0]);
+        }
+    }
+    /* print divider */
+    if (mysqli_more_results($link)) {
+        printf("\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\en");
+    }
+} while (mysqli_next_result($link));
+.fi
+.RE
+.PP
+The above examples will output something similar to:
+.PP
+.RS 4
+.nf
+my_user@localhost
+\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-
+Amersfoort
+Maastricht
+Dordrecht
+Leiden
+Haarlemmermeer
+.fi
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBmysqli_query()\fR
+.IP \(bu 4
+\fBmysqli_use_result()\fR
+.IP \(bu 4
+\fBmysqli_store_result()\fR
+.IP \(bu 4
+\fBmysqli_next_result()\fR
+.IP \(bu 4
+\fBmysqli_more_results()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

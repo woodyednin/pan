@@ -1,0 +1,149 @@
+.TH "MYSQLI::QUERY" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+mysqli::query, mysqli_query \- Performs a query on the database
+.SH SYNOPSIS
+Object\-oriented style
+.PP
+public \fBmysqli::query\fR(string \fI$query\fR, int \fI$result_mode\fR = MYSQLI_STORE_RESULT): mysqli_result|bool
+.PP
+Procedural style
+.PP
+\fBmysqli_query\fR(mysqli \fI$mysql\fR, string \fI$query\fR, int \fI$result_mode\fR = MYSQLI_STORE_RESULT): mysqli_result|bool
+.SH DESCRIPTION
+Performs a \fI$query\fR against the database.
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+\fBSecurity warning: SQL injection\fR
+.PP
+If the query contains any variable input then parameterized prepared statements should be used instead. Alternatively, the data must be properly formatted and all strings must be escaped using the \fBmysqli_real_escape_string()\fR function.
+.RE
+.PP
+For non\-DML queries (not INSERT, UPDATE or DELETE), this function is similar to calling \fBmysqli_real_query()\fR followed by either \fBmysqli_use_result()\fR or \fBmysqli_store_result()\fR.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+In the case where a statement is passed to \fBmysqli_query()\fR that is longer than \fBmax_allowed_packet\fR of the server, the returned error codes are different depending on whether you are using MySQL Native Driver (\fBmysqlnd\fR) or MySQL Client Library (\fBlibmysqlclient\fR). The behavior is as follows:
+.IP \(bu 4
+\fBmysqlnd\fR on Linux returns an error code of 1153. The error message means \(lqgot a packet bigger than \fBmax_allowed_packet\fR bytes\(rq.
+.IP \(bu 4
+\fBmysqlnd\fR on Windows returns an error code 2006. This error message means \(lqserver has gone away\(rq.
+.IP \(bu 4
+\fBlibmysqlclient\fR on all platforms returns an error code 2006. This error message means \(lqserver has gone away\(rq.
+.RE
+.SH PARAMETERS
+\fI$mysql\fR
+.RS 4
+.PP
+Procedural style only: A \fBmysqli\fR object returned by \fBmysqli_connect()\fR or \fBmysqli_init()\fR
+.RE
+.PP
+\fI$query\fR
+.RS 4
+.PP
+The query string.
+.RE
+.PP
+\fI$result_mode\fR
+.RS 4
+.PP
+The result mode can be one of 3 constants indicating how the result will be returned from the MySQL server.
+.PP
+\fBMYSQLI_STORE_RESULT\fR (default) \- returns a \fBmysqli_result\fR object with buffered result set.
+.PP
+\fBMYSQLI_USE_RESULT\fR \- returns a \fBmysqli_result\fR object with unbuffered result set. As long as there are pending records waiting to be fetched, the connection line will be busy and all subsequent calls will return error \fBCommands out of sync\fR. To avoid the error all records must be fetched from the server or the result set must be discarded by calling \fBmysqli_free_result()\fR.
+.PP
+\fBMYSQLI_ASYNC\fR (available with mysqlnd) \- the query is performed asynchronously and no result set is immediately returned. \fBmysqli_poll()\fR is then used to get results from such queries. Used in combination with either \fBMYSQLI_STORE_RESULT\fR or \fBMYSQLI_USE_RESULT\fR constant.
+.RE
+.SH RETURN VALUES
+Returns \fBfalse\fR on failure. For successful queries which produce a result set, such as \fBSELECT, SHOW, DESCRIBE\fR or \fBEXPLAIN\fR, \fBmysqli_query()\fR will return a \fBmysqli_result\fR object. For other successful queries, \fBmysqli_query()\fR will return \fBtrue\fR.
+.SH ERRORS/EXCEPTIONS
+If mysqli error reporting is enabled (\fBMYSQLI_REPORT_ERROR\fR) and the requested operation fails, a warning is generated. If, in addition, the mode is set to \fBMYSQLI_REPORT_STRICT\fR, a \fBmysqli_sql_exception\fR is thrown instead.
+.SH CHANGELOG
+8.4.0
+.RS 4
+.PP
+When connecting to MySQL 8.0.24 or later, the error code reported for a server wait timeout is now \fB4031\fR (\fBER_CLIENT_INTERACTION_TIMEOUT\fR) instead of \fB2006\fR (\fBCR_SERVER_GONE_ERROR\fR).
+.RE
+.SH EXAMPLES
+\fBmysqli::query example\fR
+.PP
+Object\-oriented style
+.PP
+.RS 4
+.nf
+<?php
+
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+$mysqli = new mysqli("localhost", "my_user", "my_password", "world");
+
+/* Create table doesn't return a resultset */
+$mysqli\->query("CREATE TEMPORARY TABLE myCity LIKE City");
+printf("Table myCity successfully created.\en");
+
+/* Select queries return a resultset */
+$result = $mysqli\->query("SELECT Name FROM City LIMIT 10");
+printf("Select returned %d rows.\en", $result\->num_rows);
+
+/* If we have to retrieve large amount of data we use MYSQLI_USE_RESULT */
+$result = $mysqli\->query("SELECT * FROM City", MYSQLI_USE_RESULT);
+
+/* Note, that we can't execute any functions which interact with the
+    server until all records have been fully retrieved or the result
+    set was closed. All calls will return an 'out of sync' error */
+$mysqli\->query("SET @a:='this will not work'");
+.fi
+.RE
+.PP
+Procedural style
+.PP
+.RS 4
+.nf
+<?php
+
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+$link = mysqli_connect("localhost", "my_user", "my_password", "world");
+
+/* Create table doesn't return a resultset */
+mysqli_query($link, "CREATE TEMPORARY TABLE myCity LIKE City");
+printf("Table myCity successfully created.\en");
+
+/* Select queries return a resultset */
+$result = mysqli_query($link, "SELECT Name FROM City LIMIT 10");
+printf("Select returned %d rows.\en", mysqli_num_rows($result));
+
+/* If we have to retrieve large amount of data we use MYSQLI_USE_RESULT */
+$result = mysqli_query($link, "SELECT * FROM City", MYSQLI_USE_RESULT);
+
+/* Note, that we can't execute any functions which interact with the
+    server until all records have been fully retrieved or the result
+    set was closed. All calls will return an 'out of sync' error */
+mysqli_query($link, "SET @a:='this will not work'");
+.fi
+.RE
+.PP
+The above examples will output something similar to:
+.PP
+.RS 4
+.nf
+Table myCity successfully created.
+Select returned 10 rows.
+
+Fatal error: Uncaught mysqli_sql_exception: Commands out of sync; you can't run this command now in...
+.fi
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBmysqli_execute_query()\fR
+.IP \(bu 4
+\fBmysqli_real_query()\fR
+.IP \(bu 4
+\fBmysqli_multi_query()\fR
+.IP \(bu 4
+\fBmysqli_prepare()\fR
+.IP \(bu 4
+\fBmysqli_free_result()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

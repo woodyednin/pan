@@ -1,0 +1,321 @@
+.TH "STAT" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+stat \- Gives information about a file
+.SH SYNOPSIS
+\fBstat\fR(string \fI$filename\fR): array|false
+.SH DESCRIPTION
+Gathers the statistics of the file named by \fI$filename\fR. If \fI$filename\fR is a symbolic link, statistics are from the file itself, not the symlink. Prior to PHP 7.4.0, on Windows NTS builds the \fBsize\fR, \fBatime\fR, \fBmtime\fR and \fBctime\fR statistics have been from the symlink, in this case.
+.PP
+\fBlstat()\fR is identical to \fBstat()\fR except it would instead be based off the symlinks status.
+.SH PARAMETERS
+\fI$filename\fR
+.RS 4
+.PP
+Path to the file.
+.RE
+.SH RETURN VALUES
+\fBstat() and fstat() result format\fR
+.PP
+\fB0\fR
+.RS 4
+.PP
+\fIAssociative:\fR
+dev
+.PP
+\fIDescription:\fR
+device number ***
+.RE
+.PP
+\fB1\fR
+.RS 4
+.PP
+\fIAssociative:\fR
+ino
+.PP
+\fIDescription:\fR
+inode number ****
+.RE
+.PP
+\fB2\fR
+.RS 4
+.PP
+\fIAssociative:\fR
+mode
+.PP
+\fIDescription:\fR
+inode protection mode *****
+.RE
+.PP
+\fB3\fR
+.RS 4
+.PP
+\fIAssociative:\fR
+nlink
+.PP
+\fIDescription:\fR
+number of links
+.RE
+.PP
+\fB4\fR
+.RS 4
+.PP
+\fIAssociative:\fR
+uid
+.PP
+\fIDescription:\fR
+userid of owner *
+.RE
+.PP
+\fB5\fR
+.RS 4
+.PP
+\fIAssociative:\fR
+gid
+.PP
+\fIDescription:\fR
+groupid of owner *
+.RE
+.PP
+\fB6\fR
+.RS 4
+.PP
+\fIAssociative:\fR
+rdev
+.PP
+\fIDescription:\fR
+device type, if inode device
+.RE
+.PP
+\fB7\fR
+.RS 4
+.PP
+\fIAssociative:\fR
+size
+.PP
+\fIDescription:\fR
+size in bytes
+.RE
+.PP
+\fB8\fR
+.RS 4
+.PP
+\fIAssociative:\fR
+atime
+.PP
+\fIDescription:\fR
+time of last access (Unix timestamp)
+.RE
+.PP
+\fB9\fR
+.RS 4
+.PP
+\fIAssociative:\fR
+mtime
+.PP
+\fIDescription:\fR
+time of last modification (Unix timestamp)
+.RE
+.PP
+\fB10\fR
+.RS 4
+.PP
+\fIAssociative:\fR
+ctime
+.PP
+\fIDescription:\fR
+time of last inode change (Unix timestamp)
+.RE
+.PP
+\fB11\fR
+.RS 4
+.PP
+\fIAssociative:\fR
+blksize
+.PP
+\fIDescription:\fR
+blocksize of filesystem IO **
+.RE
+.PP
+\fB12\fR
+.RS 4
+.PP
+\fIAssociative:\fR
+blocks
+.PP
+\fIDescription:\fR
+number of 512\-byte blocks allocated **
+.RE
+.PP
+* On Windows this will always be \fB0\fR.
+.PP
+** Only valid on systems supporting the st_blksize type \- other systems (e.g. Windows) return \fB\-1\fR.
+.PP
+*** On Windows, as of PHP 7.4.0, this is the serial number of the volume that contains the file, which is a 64\-bit \fIunsigned\fR integer, so may overflow. Previously, it was the numeric representation of the drive letter (e.g. \fB2\fR for \fBC:\fR) for \fBstat()\fR, and \fB0\fR for \fBlstat()\fR.
+.PP
+**** On Windows, as of PHP 7.4.0, this is the identifier associated with the file, which is a 64\-bit \fIunsigned\fR integer, so may overflow. Previously, it was always \fB0\fR.
+.PP
+***** On Windows, the writable permission bit is set according to the read\-only file attribute, and the same value is reported for all users, group and owner. The ACL is not taken into account, contrary to \fBis_writable()\fR.
+.PP
+The value of \fBmode\fR contains information read by several functions. When written in octal, starting from the right, the first three digits are returned by \fBchmod()\fR. The next digit is ignored by PHP. The next two digits indicate the file type:
+.PP
+\fBmode file types\fR
+.PP
+\fB0140000\fR
+.RS 4
+.PP
+socket
+.RE
+.PP
+\fB0120000\fR
+.RS 4
+.PP
+link
+.RE
+.PP
+\fB0100000\fR
+.RS 4
+.PP
+regular file
+.RE
+.PP
+\fB0060000\fR
+.RS 4
+.PP
+block device
+.RE
+.PP
+\fB0040000\fR
+.RS 4
+.PP
+directory
+.RE
+.PP
+\fB0020000\fR
+.RS 4
+.PP
+character device
+.RE
+.PP
+\fB0010000\fR
+.RS 4
+.PP
+fifo
+.RE
+.PP
+So for example a regular file could be \fB0100644\fR and a directory could be \fB0040755\fR.
+.PP
+In case of error, \fBstat()\fR returns \fBfalse\fR.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Because PHP's integer type is signed and many platforms use 32bit integers, some filesystem functions may return unexpected results for files which are larger than 2GB.
+.RE
+.SH ERRORS/EXCEPTIONS
+Upon failure, an \fBE_WARNING\fR is emitted.
+.PP
+As of PHP 8.6.0, a \fBValueError\fR is thrown if \fI$filename\fR contains \fBNUL\fR bytes.
+.SH CHANGELOG
+8.6.0
+.RS 4
+.PP
+Now throws a \fBValueError\fR when \fI$filename\fR contains \fBNUL\fR bytes.
+.RE
+.PP
+7.4.0
+.RS 4
+.PP
+On Windows, the device number is now the serial number of the volume that contains the file, and the inode number is the identifier associated with the file.
+.RE
+.PP
+7.4.0
+.RS 4
+.PP
+The \fBsize\fR, \fBatime\fR, \fBmtime\fR and \fBctime\fR statistics of symlinks are always those of the target. This was previously not the case for NTS builds on Windows.
+.RE
+.SH EXAMPLES
+\fBstat() example\fR
+.PP
+.RS 4
+.nf
+<?php
+/* Get file stat */
+$stat = stat('C:\ephp\ephp.exe');
+
+/*
+ * Print file access time, this is the same 
+ * as calling fileatime()
+ */
+echo 'Access time: ' . $stat['atime'];
+
+/*
+ * Print file modification time, this is the 
+ * same as calling filemtime()
+ */
+echo 'Modification time: ' . $stat['mtime'];
+
+/* Print the device number */
+echo 'Device number: ' . $stat['dev'];
+?>
+.fi
+.RE
+.PP
+\fBUsing stat() information together with touch()\fR
+.PP
+.RS 4
+.nf
+<?php
+/* Get file stat */
+$stat = stat('C:\ephp\ephp.exe');
+
+/* Did we failed to get stat information? */
+if (!$stat) {
+    echo 'stat() call failed...';
+} else {
+    /*
+     * We want the access time to be 1 week 
+     * after the current access time.
+     */
+    $atime = $stat['atime'] + 604800;
+
+    /* Touch the file */
+    if (!touch('some_file.txt', time(), $atime)) {
+        echo 'Failed to touch file...';
+    } else {
+        echo 'touch() returned success...';
+    }
+}
+?>
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+Note that time resolution may differ from one file system to another.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+The results of this function are cached. See \fBclearstatcache()\fR for more details.
+.RE
+.PP
+\fBTip:\fR
+.RS 4
+.PP
+As of PHP 5.0.0, this function can also be used with \fIsome\fR URL wrappers. Refer to wrappers to determine which wrappers support \fBstat()\fR family of functionality.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBlstat()\fR
+.IP \(bu 4
+\fBfstat()\fR
+.IP \(bu 4
+\fBfilemtime()\fR
+.IP \(bu 4
+\fBfilegroup()\fR
+.IP \(bu 4
+\fBSplFileInfo\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

@@ -1,0 +1,201 @@
+.TH "MYSQLI_STMT::EXECUTE" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+mysqli_stmt::execute, mysqli_stmt_execute \- Executes a prepared statement
+.SH SYNOPSIS
+Object\-oriented style
+.PP
+public \fBmysqli_stmt::execute\fR(?array \fI$params\fR = null): bool
+.PP
+Procedural style
+.PP
+\fBmysqli_stmt_execute\fR(mysqli_stmt \fI$statement\fR, ?array \fI$params\fR = null): bool
+.SH DESCRIPTION
+Executes a previously prepared statement. The statement must be successfully prepared prior to execution, using either the \fBmysqli_prepare()\fR or \fBmysqli_stmt_prepare()\fR function, or by passing the second argument to \fBmysqli_stmt::__construct\fR.
+.PP
+If the statement is \fBUPDATE\fR, \fBDELETE\fR, or \fBINSERT\fR, the total number of affected rows can be determined by using the \fBmysqli_stmt_affected_rows()\fR function. If the query yields a result set, it can be fetched using \fBmysqli_stmt_get_result()\fR function or by fetching it row by row directly from the statement using \fBmysqli_stmt_fetch()\fR function.
+.SH PARAMETERS
+\fI$statement\fR
+.RS 4
+.PP
+Procedural style only: A \fBmysqli_stmt\fR object returned by \fBmysqli_stmt_init()\fR.
+.RE
+.PP
+\fI$params\fR
+.RS 4
+.PP
+An optional list \fBarray\fR with as many elements as there are bound parameters in the SQL statement being executed. Each value is treated as a \fBstring\fR.
+.RE
+.SH RETURN VALUES
+Returns \fBtrue\fR on success or \fBfalse\fR on failure.
+.SH ERRORS/EXCEPTIONS
+If mysqli error reporting is enabled (\fBMYSQLI_REPORT_ERROR\fR) and the requested operation fails, a warning is generated. If, in addition, the mode is set to \fBMYSQLI_REPORT_STRICT\fR, a \fBmysqli_sql_exception\fR is thrown instead.
+.SH CHANGELOG
+8.1.0
+.RS 4
+.PP
+The optional \fI$params\fR parameter has been added.
+.RE
+.SH EXAMPLES
+\fBExecute a prepared statement with bound variables\fR
+.PP
+Object\-oriented style
+.PP
+.RS 4
+.nf
+<?php
+
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+$mysqli = new mysqli("localhost", "my_user", "my_password", "world");
+
+$mysqli\->query("CREATE TEMPORARY TABLE myCity LIKE City");
+
+/* Prepare an insert statement */
+$stmt = $mysqli\->prepare("INSERT INTO myCity (Name, CountryCode, District) VALUES (?,?,?)");
+
+/* Bind variables to parameters */
+$stmt\->bind_param("sss", $val1, $val2, $val3);
+
+$val1 = 'Stuttgart';
+$val2 = 'DEU';
+$val3 = 'Baden\-Wuerttemberg';
+
+/* Execute the statement */
+$stmt\->execute();
+
+$val1 = 'Bordeaux';
+$val2 = 'FRA';
+$val3 = 'Aquitaine';
+
+/* Execute the statement */
+$stmt\->execute();
+
+/* Retrieve all rows from myCity */
+$query = "SELECT Name, CountryCode, District FROM myCity";
+$result = $mysqli\->query($query);
+while ($row = $result\->fetch_row()) {
+    printf("%s (%s,%s)\en", $row[0], $row[1], $row[2]);
+}
+.fi
+.RE
+.PP
+Procedural style
+.PP
+.RS 4
+.nf
+<?php
+
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+$link = mysqli_connect("localhost", "my_user", "my_password", "world");
+
+mysqli_query($link, "CREATE TEMPORARY TABLE myCity LIKE City");
+
+/* Prepare an insert statement */
+$stmt = mysqli_prepare($link, "INSERT INTO myCity (Name, CountryCode, District) VALUES (?,?,?)");
+
+/* Bind variables to parameters */
+mysqli_stmt_bind_param($stmt, "sss", $val1, $val2, $val3);
+
+$val1 = 'Stuttgart';
+$val2 = 'DEU';
+$val3 = 'Baden\-Wuerttemberg';
+
+/* Execute the statement */
+mysqli_stmt_execute($stmt);
+
+$val1 = 'Bordeaux';
+$val2 = 'FRA';
+$val3 = 'Aquitaine';
+
+/* Execute the statement */
+mysqli_stmt_execute($stmt);
+
+/* Retrieve all rows from myCity */
+$query = "SELECT Name, CountryCode, District FROM myCity";
+$result = mysqli_query($link, $query);
+while ($row = mysqli_fetch_row($result)) {
+    printf("%s (%s,%s)\en", $row[0], $row[1], $row[2]);
+}
+.fi
+.RE
+.PP
+The above examples will output:
+.PP
+.RS 4
+.nf
+Stuttgart (DEU,Baden\-Wuerttemberg)
+Bordeaux (FRA,Aquitaine)
+.fi
+.RE
+.PP
+\fBExecute a prepared statement with an array of values\fR
+.PP
+Object\-oriented style
+.PP
+.RS 4
+.nf
+<?php
+
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+$mysqli = new mysqli('localhost', 'my_user', 'my_password', 'world');
+
+$mysqli\->query('CREATE TEMPORARY TABLE myCity LIKE City');
+
+/* Prepare an insert statement */
+$stmt = $mysqli\->prepare('INSERT INTO myCity (Name, CountryCode, District) VALUES (?,?,?)');
+
+/* Execute the statement */
+$stmt\->execute(['Stuttgart', 'DEU', 'Baden\-Wuerttemberg']);
+
+/* Retrieve all rows from myCity */
+$query = 'SELECT Name, CountryCode, District FROM myCity';
+$result = $mysqli\->query($query);
+while ($row = $result\->fetch_row()) {
+    printf("%s (%s,%s)\en", $row[0], $row[1], $row[2]);
+}
+.fi
+.RE
+.PP
+Procedural style
+.PP
+.RS 4
+.nf
+<?php
+
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+$link = mysqli_connect('localhost', 'my_user', 'my_password', 'world');
+
+mysqli_query($link, 'CREATE TEMPORARY TABLE myCity LIKE City');
+
+/* Prepare an insert statement */
+$stmt = mysqli_prepare($link, 'INSERT INTO myCity (Name, CountryCode, District) VALUES (?,?,?)');
+
+/* Execute the statement */
+mysqli_stmt_execute($stmt, ['Stuttgart', 'DEU', 'Baden\-Wuerttemberg']);
+
+/* Retrieve all rows from myCity */
+$query = 'SELECT Name, CountryCode, District FROM myCity';
+$result = mysqli_query($link, $query);
+while ($row = mysqli_fetch_row($result)) {
+    printf("%s (%s,%s)\en", $row[0], $row[1], $row[2]);
+}
+.fi
+.RE
+.PP
+The above examples will output:
+.PP
+.RS 4
+.nf
+Stuttgart (DEU,Baden\-Wuerttemberg)
+.fi
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBmysqli_execute_query()\fR
+.IP \(bu 4
+\fBmysqli_prepare()\fR
+.IP \(bu 4
+\fBmysqli_stmt_bind_param()\fR
+.IP \(bu 4
+\fBmysqli_stmt_get_result()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

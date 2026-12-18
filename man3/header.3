@@ -1,0 +1,192 @@
+.TH "HEADER" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+header \- Send a raw HTTP header
+.SH SYNOPSIS
+\fBheader\fR(string \fI$header\fR, bool \fI$replace\fR = true, int \fI$response_code\fR = 0): void
+.SH DESCRIPTION
+\fBheader()\fR is used to send a raw HTTP header. See the HTTP/1.1 specification for more information on HTTP headers.
+.PP
+Remember that \fBheader()\fR must be called before any actual output is sent, either by normal HTML tags, blank lines in a file, or from PHP. It is a very common error to read code with \fBinclude()\fR, or \fBrequire()\fR, functions, or another file access function, and have spaces or empty lines that are output before \fBheader()\fR is called. The same problem exists when using a single PHP/HTML file.
+.PP
+.RS 4
+.nf
+<html>
+<?php
+/* This will give an error. Note the output
+ * above, which is before the header() call */
+header('Location: http://www.example.com/');
+exit;
+?>
+.fi
+.RE
+.SH PARAMETERS
+\fI$header\fR
+.RS 4
+.PP
+The header string.
+.PP
+There are two special\-case header calls. The first is a header that starts with the string "\fBHTTP/\fR" (case is not significant), which will be used to figure out the HTTP status code to send. For example, if you have configured Apache to use a PHP script to handle requests for missing files (using the \fBErrorDocument\fR directive), you may want to make sure that your script generates the proper status code.
+.PP
+.RS 4
+.nf
+<?php
+// This example illustrates the "HTTP/" special case
+// Better alternatives in typical use cases include:
+// 1. header($_SERVER["SERVER_PROTOCOL"] . " 404 Not Found");
+//    (to override http status messages for clients that are still using HTTP/1.0)
+// 2. http_response_code(404); (to use the default message)
+header("HTTP/1.1 404 Not Found");
+?>
+.fi
+.RE
+.PP
+The second special case is the "Location:" header. Not only does it send this header back to the browser, but it also returns a \fBREDIRECT\fR (302) status code to the browser unless the \fB201\fR or a \fB3xx\fR status code has already been set.
+.PP
+.RS 4
+.nf
+<?php
+header("Location: http://www.example.com/"); /* Redirect browser */
+
+/* Make sure that code below does not get executed when we redirect. */
+exit;
+?>
+.fi
+.RE
+.RE
+.PP
+\fI$replace\fR
+.RS 4
+.PP
+The optional \fI$replace\fR parameter indicates whether the header should replace a previous similar header, or add a second header of the same type. By default it will replace, but if you pass in \fBfalse\fR as the second argument you can force multiple headers of the same type. For example:
+.PP
+.RS 4
+.nf
+<?php
+header('WWW\-Authenticate: Negotiate');
+header('WWW\-Authenticate: NTLM', false);
+?>
+.fi
+.RE
+.RE
+.PP
+\fI$response_code\fR
+.RS 4
+.PP
+Forces the HTTP response code to the specified value. Note that this parameter only has an effect if the \fI$header\fR is not empty.
+.RE
+.SH RETURN VALUES
+No value is returned.
+.SH ERRORS/EXCEPTIONS
+On failure to schedule the header to be sent, \fBheader()\fR issues an \fBE_WARNING\fR level error.
+.SH EXAMPLES
+\fBDownload dialog\fR
+.PP
+If you want the user to be prompted to save the data you are sending, such as a generated PDF file, you can use the Content\-Disposition header to supply a recommended filename and force the browser to display the save dialog.
+.PP
+.RS 4
+.nf
+<?php
+// We'll be outputting a PDF
+header('Content\-Type: application/pdf');
+
+// It will be called downloaded.pdf
+header('Content\-Disposition: attachment; filename="downloaded.pdf"');
+
+// The PDF source is in original.pdf
+readfile('original.pdf');
+?>
+.fi
+.RE
+.PP
+\fBCaching directives\fR
+.PP
+PHP scripts often generate dynamic content that must not be cached by the client browser or any proxy caches between the server and the client browser. Many proxies and clients can be forced to disable caching with:
+.PP
+.RS 4
+.nf
+<?php
+header("Cache\-Control: no\-cache, must\-revalidate"); // HTTP/1.1
+header("Expires: Sat, 26 Jul 1997 05:00:00 GMT"); // Date in the past
+?>
+.fi
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+You may find that your pages aren't cached even if you don't output all of the headers above. There are a number of options that users may be able to set for their browser that change its default caching behavior. By sending the headers above, you should override any settings that may otherwise cause the output of your script to be cached.
+.PP
+Additionally, \fBsession_cache_limiter()\fR and the \fBsession.cache_limiter\fR configuration setting can be used to automatically generate the correct caching\-related headers when sessions are being used.
+.RE
+.PP
+\fBSetting a cookie\fR
+.PP
+\fBsetcookie()\fR provides a convenient way to set cookies. To set a cookie that includes attributes which \fBsetcookie()\fR doesn't support, \fBheader()\fR can be used.
+.PP
+For example, the following sets a cookie that includes a \fBPartitioned\fR attribute.
+.PP
+.RS 4
+.nf
+<?php
+header('Set\-Cookie: name=value; Secure; Path=/; SameSite=None; Partitioned;');
+?>
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+Headers will only be accessible and output when a SAPI that supports them is in use.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Output buffering can be used to avoid the requirement that nothing is output before \fBheader()\fR is called, with the overhead of all of your output to the browser being buffered in the server until you send it. You can do this by calling \fBob_start()\fR and \fBob_end_flush()\fR in your script, or setting the \fBoutput_buffering\fR configuration directive on in your \fBphp.ini\fR or server configuration files.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+The HTTP status header line will always be the first sent to the client, regardless of the actual \fBheader()\fR call being the first or not. The status may be overridden by calling \fBheader()\fR with a new status line at any time unless the HTTP headers have already been sent.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Most contemporary clients accept relative URIs as argument to Location:, but some older clients require an absolute URI including the scheme, hostname and absolute path. You can usually use \fI$_SERVER['HTTP_HOST']\fR, \fI$_SERVER['PHP_SELF']\fR and \fBdirname()\fR to make an absolute URI from a relative one yourself:
+.PP
+.RS 4
+.nf
+<?php
+/* Redirect to a different page in the current directory that was requested */
+$host  = $_SERVER['HTTP_HOST'];
+$uri   = rtrim(dirname($_SERVER['PHP_SELF']), '/\e\e');
+$extra = 'mypage.php';
+header("Location: http://$host$uri/$extra");
+exit;
+?>
+.fi
+.RE
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Session ID is not passed with Location header even if session.use_trans_sid is enabled. It must by passed manually using \fBSID\fR constant.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBheaders_sent()\fR
+.IP \(bu 4
+\fBsetcookie()\fR
+.IP \(bu 4
+\fBhttp_response_code()\fR
+.IP \(bu 4
+\fBheader_remove()\fR
+.IP \(bu 4
+\fBheaders_list()\fR
+.IP \(bu 4
+The section on HTTP authentication
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

@@ -1,0 +1,174 @@
+.TH "PARSE_URL" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+parse_url \- Parse a URL and return its components
+.SH SYNOPSIS
+\fBparse_url\fR(string \fI$url\fR, int \fI$component\fR = \-1): int|string|array|null|false
+.SH DESCRIPTION
+This function parses a URL and returns an associative array containing any of the various components of the URL that are present. The values of the array elements are \fInot\fR URL decoded.
+.PP
+This function is \fBnot\fR meant to validate the given URL, it only breaks it up into the parts listed below. Partial and invalid URLs are also accepted, \fBparse_url()\fR tries its best to parse them correctly.
+.PP
+\fBCaution:\fR
+.RS 4
+.PP
+This function does not follow any established URI or URL standard. It will return incorrect or non\-sense results for relative or malformed URLs. Even for valid URLs the result may differ from that of a different URL parser, since there are multiple different URL\-related standards that target different use cases and that differ in their requirements.
+.PP
+Processing an URL with parsers following different URL standards is a common source of security vulnerabilities. As an example, validating an URL against an allow\-list of acceptable hostnames with parser A might be ineffective when the actual retrieval of the resource uses parser B that extracts hostnames differently.
+.PP
+The \fBUri\eRfc3986\eUri\fR and \fBUri\eWhatWg\eUrl\fR classes strictly follow the RFC 3986 and WHATWG URL Standards respectively. It is strongly recommended to use these classes for all newly written code and to migrate existing uses of the \fBparse_url()\fR function to these classes, unless the \fBparse_url()\fR behavior needs to be preserved for compatibility reasons. When choosing a replacement, consider how the software component that consumes the URI interprets it, especially if the parsed host is used to make an access\-control decision.
+.RE
+.SH PARAMETERS
+\fI$url\fR
+.RS 4
+.PP
+The URL to parse.
+.RE
+.PP
+\fI$component\fR
+.RS 4
+.PP
+Specify one of \fBPHP_URL_SCHEME\fR, \fBPHP_URL_HOST\fR, \fBPHP_URL_PORT\fR, \fBPHP_URL_USER\fR, \fBPHP_URL_PASS\fR, \fBPHP_URL_PATH\fR, \fBPHP_URL_QUERY\fR or \fBPHP_URL_FRAGMENT\fR to retrieve just a specific URL component as a \fBstring\fR (except when \fBPHP_URL_PORT\fR is given, in which case the return value will be an \fBint\fR).
+.RE
+.SH RETURN VALUES
+On seriously malformed URLs, \fBparse_url()\fR may return \fBfalse\fR.
+.PP
+If the \fI$component\fR parameter is omitted, an associative \fBarray\fR is returned. At least one element will be present within the array. Potential keys within this array are:
+.IP \(bu 4
+\fIscheme\fR \- e.g. \fBhttp\fR
+.IP \(bu 4
+\fIhost\fR
+.IP \(bu 4
+\fIport\fR
+.IP \(bu 4
+\fIuser\fR
+.IP \(bu 4
+\fIpass\fR
+.IP \(bu 4
+\fIpath\fR
+.IP \(bu 4
+\fIquery\fR \- after the question mark \fB?\fR
+.IP \(bu 4
+\fIfragment\fR \- after the hashmark \fB#\fR
+.PP
+If the \fI$component\fR parameter is specified, \fBparse_url()\fR returns a \fBstring\fR (or an \fBint\fR, in the case of \fBPHP_URL_PORT\fR) instead of an \fBarray\fR. If the requested component doesn't exist within the given URL, \fBnull\fR will be returned. As of PHP 8.0.0, \fBparse_url()\fR distinguishes absent and empty queries and fragments:
+.PP
+.RS 4
+.nf
+http://example.com/foo → query = null, fragment = null
+http://example.com/foo? → query = "",   fragment = null
+http://example.com/foo# → query = null, fragment = ""
+http://example.com/foo?# → query = "",   fragment = ""
+.fi
+.RE
+.PP
+Previously all cases resulted in query and fragment being \fBnull\fR.
+.PP
+Note that control characters (cf. \fBctype_cntrl()\fR) in the components are replaced with underscores (\fB_\fR).
+.SH CHANGELOG
+8.0.0
+.RS 4
+.PP
+\fBparse_url()\fR will now distinguish absent and empty queries and fragments.
+.RE
+.SH EXAMPLES
+\fBA parse_url() example\fR
+.PP
+.RS 4
+.nf
+<?php
+$url = 'http://username:password@hostname:9090/path?arg=value#anchor';
+
+var_dump(parse_url($url));
+var_dump(parse_url($url, PHP_URL_SCHEME));
+var_dump(parse_url($url, PHP_URL_USER));
+var_dump(parse_url($url, PHP_URL_PASS));
+var_dump(parse_url($url, PHP_URL_HOST));
+var_dump(parse_url($url, PHP_URL_PORT));
+var_dump(parse_url($url, PHP_URL_PATH));
+var_dump(parse_url($url, PHP_URL_QUERY));
+var_dump(parse_url($url, PHP_URL_FRAGMENT));
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+array(8) {
+  ["scheme"]=>
+  string(4) "http"
+  ["host"]=>
+  string(8) "hostname"
+  ["port"]=>
+  int(9090)
+  ["user"]=>
+  string(8) "username"
+  ["pass"]=>
+  string(8) "password"
+  ["path"]=>
+  string(5) "/path"
+  ["query"]=>
+  string(9) "arg=value"
+  ["fragment"]=>
+  string(6) "anchor"
+}
+string(4) "http"
+string(8) "username"
+string(8) "password"
+string(8) "hostname"
+int(9090)
+string(5) "/path"
+string(9) "arg=value"
+string(6) "anchor"
+.fi
+.RE
+.PP
+\fBA parse_url() example with missing scheme\fR
+.PP
+.RS 4
+.nf
+<?php
+$url = '//www.example.com/path?googleguy=googley';
+
+// Prior to 5.4.7 this would show the path as "//www.example.com/path"
+var_dump(parse_url($url));
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+array(3) {
+  ["host"]=>
+  string(15) "www.example.com"
+  ["path"]=>
+  string(5) "/path"
+  ["query"]=>
+  string(17) "googleguy=googley"
+}
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+This function is intended specifically for the purpose of parsing URLs and not URIs. However, to comply with PHP's backwards compatibility requirements it makes an exception for the \fBfile://\fR scheme where triple slashes (\fBfile:///...\fR) are allowed. For any other scheme this is invalid.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBpathinfo()\fR
+.IP \(bu 4
+\fBparse_str()\fR
+.IP \(bu 4
+\fBhttp_build_query()\fR
+.IP \(bu 4
+\fBdirname()\fR
+.IP \(bu 4
+\fBbasename()\fR
+.IP \(bu 4
+RFC 3986
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

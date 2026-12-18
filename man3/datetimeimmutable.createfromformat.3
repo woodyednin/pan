@@ -1,0 +1,659 @@
+.TH "DATETIMEIMMUTABLE::CREATEFROMFORMAT" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+DateTimeImmutable::createFromFormat, date_create_immutable_from_format \- Parses a time string according to a specified format
+.SH SYNOPSIS
+Object\-oriented style
+.PP
+public static \fBDateTimeImmutable::createFromFormat\fR(string \fI$format\fR, string \fI$datetime\fR, ?DateTimeZone \fI$timezone\fR = null): DateTimeImmutable|false
+.PP
+Procedural style
+.PP
+\fBdate_create_immutable_from_format\fR(string \fI$format\fR, string \fI$datetime\fR, ?DateTimeZone \fI$timezone\fR = null): DateTimeImmutable|false
+.SH DESCRIPTION
+Returns a new DateTimeImmutable object representing the date and time specified by the \fI$datetime\fR string, which was formatted in the given \fI$format\fR.
+.SH PARAMETERS
+\fI$format\fR
+.RS 4
+.PP
+The format that the passed in \fBstring\fR should be in. See the formatting options below. In most cases, the same letters as for the \fBdate()\fR can be used.
+.PP
+All fields are initialised with the current date/time. In most cases you would want to reset these to "zero" (the Unix epoch, \fB1970\-01\-01 00:00:00 UTC\fR). You do that by including the \fB!\fR character as first character in your \fI$format\fR, or \fB|\fR as your last. Please see the documentation for each character below for more information.
+.PP
+The format is parsed from left to right, which means that in some situations the order in which the format characters are present affects the result. In the case of \fBz\fR (the day of the year), it is required that a year has already been parsed, for example through the \fBY\fR or \fBy\fR characters.
+.PP
+Letters that are used for parsing numbers allow a wide range of values, outside of what the logical range would be. For example, the \fBd\fR (day of the month) accepts values in the range from \fB00\fR to \fB99\fR. The only constraint is on the amount of digits. The date/time parser's overflow mechanism is used when out\-of\-range values are given. The examples below show some of this behaviour.
+.PP
+This also means that the data parsed for a format letter is greedy, and will read up to the amount of digits its format allows for. That can then also mean that there are no longer enough characters in the \fI$datetime\fR string for following format characters. An example on this page also illustrates this issue.
+.PP
+\fBThe following characters are recognized in the $format parameter string\fR
+.PP
+\fBDay\fR
+.RS 4
+.PP
+\fIDescription:\fR
+\-\-\-
+.PP
+\fIExample parsable values:\fR
+\-\-\-
+.RE
+.PP
+\fBd and j\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Day of the month, 2 digits with or without leading zeros
+.PP
+\fIExample parsable values:\fR
+\fB01\fR to \fB31\fR or \fB1\fR to \fB31\fR. (2 digit numbers higher than the number of days in the month are accepted, in which case they will make the month overflow. For example using 33 with January, means February 2nd)
+.RE
+.PP
+\fBD and l\fR
+.RS 4
+.PP
+\fIDescription:\fR
+A textual representation of a day
+.PP
+\fIExample parsable values:\fR
+\fBMon\fR through \fBSun\fR or \fBSunday\fR through \fBSaturday\fR. If the day name given is different than the day name belonging to a parsed (or default) date is different, then an overflow occurs to the \fInext\fR date with the given day name. See the examples below for an explanation.
+.RE
+.PP
+\fBS\fR
+.RS 4
+.PP
+\fIDescription:\fR
+English ordinal suffix for the day of the month, 2 characters. It's ignored while processing.
+.PP
+\fIExample parsable values:\fR
+\fBst\fR, \fBnd\fR, \fBrd\fR or \fBth\fR.
+.RE
+.PP
+\fBz\fR
+.RS 4
+.PP
+\fIDescription:\fR
+The day of the year (starting from 0); must be preceded by \fBY\fR or \fBy\fR.
+.PP
+\fIExample parsable values:\fR
+\fB0\fR through \fB365\fR. (3 digit numbers higher than the numbers in a year are accepted, in which case they will make the year overflow. For example using 366 with 2022, means January 2nd, 2023)
+.RE
+.PP
+\fBMonth\fR
+.RS 4
+.PP
+\fIDescription:\fR
+\-\-\-
+.PP
+\fIExample parsable values:\fR
+\-\-\-
+.RE
+.PP
+\fBF and M\fR
+.RS 4
+.PP
+\fIDescription:\fR
+A textual representation of a month, such as January or Sept
+.PP
+\fIExample parsable values:\fR
+\fBJanuary\fR through \fBDecember\fR or \fBJan\fR through \fBDec\fR
+.RE
+.PP
+\fBm and n\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Numeric representation of a month, with or without leading zeros
+.PP
+\fIExample parsable values:\fR
+\fB01\fR through \fB12\fR or \fB1\fR through \fB12\fR. (2 digit numbers higher than 12 are accepted, in which case they will make the year overflow. For example using 13 means January in the next year)
+.RE
+.PP
+\fBYear\fR
+.RS 4
+.PP
+\fIDescription:\fR
+\-\-\-
+.PP
+\fIExample parsable values:\fR
+\-\-\-
+.RE
+.PP
+\fBX and x\fR
+.RS 4
+.PP
+\fIDescription:\fR
+A full numeric representation of a year, \fIup to\fR 19 digits, optionally prefixed by \fB+\fR or \fB\-\fR
+.PP
+\fIExample parsable values:\fR
+Examples: \fB0055\fR, \fB787\fR, \fB1999\fR, \fB\-2003\fR, \fB+10191\fR
+.RE
+.PP
+\fBY\fR
+.RS 4
+.PP
+\fIDescription:\fR
+A full numeric representation of a year, \fIup to\fR 4 digits
+.PP
+\fIExample parsable values:\fR
+Examples: \fB25\fR (same as \fB0025\fR), \fB787\fR, \fB1999\fR, \fB2003\fR
+.RE
+.PP
+\fBy\fR
+.RS 4
+.PP
+\fIDescription:\fR
+A two digit representation of a year (which is assumed to be in the range 1970\-2069, inclusive)
+.PP
+\fIExample parsable values:\fR
+Examples: \fB99\fR or \fB03\fR (which will be interpreted as \fB1999\fR and \fB2003\fR, respectively)
+.RE
+.PP
+\fBTime\fR
+.RS 4
+.PP
+\fIDescription:\fR
+\-\-\-
+.PP
+\fIExample parsable values:\fR
+\-\-\-
+.RE
+.PP
+\fBa and A\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Ante meridiem and Post meridiem
+.PP
+\fIExample parsable values:\fR
+\fBam\fR or \fBpm\fR
+.RE
+.PP
+\fBg and h\fR
+.RS 4
+.PP
+\fIDescription:\fR
+12\-hour format of an hour with or without leading zero
+.PP
+\fIExample parsable values:\fR
+\fB1\fR through \fB12\fR or \fB01\fR through \fB12\fR (2 digit numbers higher than 12 are accepted, in which case they will make the day overflow. For example using \fB14\fR means \fB02\fR in the next AM/PM period)
+.RE
+.PP
+\fBG and H\fR
+.RS 4
+.PP
+\fIDescription:\fR
+24\-hour format of an hour with or without leading zeros
+.PP
+\fIExample parsable values:\fR
+\fB0\fR through \fB23\fR or \fB00\fR through \fB23\fR (2 digit numbers higher than 24 are accepted, in which case they will make the day overflow. For example using \fB26\fR means \fB02:00\fR the next day)
+.RE
+.PP
+\fBi\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Minutes with leading zeros
+.PP
+\fIExample parsable values:\fR
+\fB00\fR to \fB59\fR. (2 digit numbers higher than 59 are accepted, in which case they will make the hour overflow. For example using \fB66\fR means \fB:06\fR the next hour)
+.RE
+.PP
+\fBs\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Seconds, with leading zeros
+.PP
+\fIExample parsable values:\fR
+\fB00\fR through \fB59\fR (2 digit numbers higher than 59 are accepted, in which case they will make the minute overflow. For example using \fB90\fR means \fB:30\fR the next minute)
+.RE
+.PP
+\fBv\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Fraction in milliseconds (up to three digits)
+.PP
+\fIExample parsable values:\fR
+Example: \fB12\fR (\fB0.12\fR seconds), \fB345\fR (\fB0.345\fR seconds)
+.RE
+.PP
+\fBu\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Fraction in microseconds (up to six digits)
+.PP
+\fIExample parsable values:\fR
+Example: \fB45\fR (\fB0.45\fR seconds), \fB654321\fR (\fB0.654321\fR seconds)
+.RE
+.PP
+\fBTimezone\fR
+.RS 4
+.PP
+\fIDescription:\fR
+\-\-\-
+.PP
+\fIExample parsable values:\fR
+\-\-\-
+.RE
+.PP
+\fBe, O, p, P and T\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Timezone identifier, or difference to UTC in hours, or difference to UTC with colon between hours and minutes, or timezone abbreviation
+.PP
+\fIExample parsable values:\fR
+Examples: \fBUTC\fR, \fBGMT\fR, \fBAtlantic/Azores\fR or \fB+0200\fR or \fB+02:00\fR or \fBEST\fR, \fBMDT\fR
+.RE
+.PP
+\fBFull Date/Time\fR
+.RS 4
+.PP
+\fIDescription:\fR
+\-\-\-
+.PP
+\fIExample parsable values:\fR
+\-\-\-
+.RE
+.PP
+\fBU\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Seconds since the Unix Epoch (January 1 1970 00:00:00 GMT)
+.PP
+\fIExample parsable values:\fR
+Example: \fB1292177455\fR
+.RE
+.PP
+\fBWhitespace and Separators\fR
+.RS 4
+.PP
+\fIDescription:\fR
+\-\-\-
+.PP
+\fIExample parsable values:\fR
+\-\-\-
+.RE
+.PP
+\fB  (space)\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Zero or more spaces, tabs, NBSP (U+A0), or NNBSP (U+202F) characters
+.PP
+\fIExample parsable values:\fR
+Example: \fB"\et"\fR, \fB" "\fR
+.RE
+.PP
+\fB#\fR
+.RS 4
+.PP
+\fIDescription:\fR
+One of the following separation symbol: \fB;\fR, \fB:\fR, \fB/\fR, \fB.\fR, \fB,\fR, \fB\-\fR, \fB(\fR or \fB)\fR
+.PP
+\fIExample parsable values:\fR
+Example: \fB/\fR
+.RE
+.PP
+\fB;, :, /, ., ,, \-, ( or )\fR
+.RS 4
+.PP
+\fIDescription:\fR
+The specified character.
+.PP
+\fIExample parsable values:\fR
+Example: \fB\-\fR
+.RE
+.PP
+\fB?\fR
+.RS 4
+.PP
+\fIDescription:\fR
+A random byte
+.PP
+\fIExample parsable values:\fR
+Example: \fB^\fR (Be aware that for UTF\-8 characters you might need more than one \fB?\fR. In this case, using \fB*\fR is probably what you want instead)
+.RE
+.PP
+\fB*\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Random bytes until the next separator or digit
+.PP
+\fIExample parsable values:\fR
+Example: \fB*\fR in \fBY\-*\-d\fR with the string \fB2009\-aWord\-08\fR will match \fBaWord\fR
+.RE
+.PP
+\fB!\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Resets all fields (year, month, day, hour, minute, second, fraction and timezone information) to zero\-like values ( \fB0\fR for hour, minute, second and fraction, \fB1\fR for month and day, \fB1970\fR for year and the default timezone)
+.PP
+\fIExample parsable values:\fR
+Without \fB!,\fR all fields will be set to the current date and time.
+.RE
+.PP
+\fB|\fR
+.RS 4
+.PP
+\fIDescription:\fR
+Resets all fields (year, month, day, hour, minute, second, fraction and timezone information) to zero\-like values if they have not been parsed yet
+.PP
+\fIExample parsable values:\fR
+\fBY\-m\-d|\fR will set the year, month and day to the information found in the string to parse, and sets the hour, minute and second to 0.
+.RE
+.PP
+\fB+\fR
+.RS 4
+.PP
+\fIDescription:\fR
+If this format specifier is present, trailing data in the string will not cause an error, but a warning instead
+.PP
+\fIExample parsable values:\fR
+Use \fBDateTimeImmutable::getLastErrors\fR to find out whether trailing data was present.
+.RE
+.PP
+Unrecognized characters in the format string will cause the parsing to fail and an error message is appended to the returned structure. You can query error messages with \fBDateTimeImmutable::getLastErrors\fR.
+.PP
+To include literal characters in \fI$format\fR, you have to escape them with a backslash (\fB\e\fR).
+.PP
+If \fI$format\fR does not contain the character \fB!\fR then portions of the generated date/time which are not specified in \fI$format\fR will be set to the current system time.
+.PP
+If \fI$format\fR contains the character \fB!\fR, then portions of the generated date/time not provided in \fI$format\fR, as well as values to the left\-hand side of the \fB!\fR, will be set to corresponding values from the Unix epoch.
+.PP
+If any time character is parsed, then all other time\-related fields are set to "0", unless also parsed.
+.PP
+The Unix epoch is 1970\-01\-01 00:00:00 UTC.
+.RE
+.PP
+\fI$datetime\fR
+.RS 4
+.PP
+String representing the time.
+.RE
+.PP
+\fI$timezone\fR
+.RS 4
+.PP
+A \fBDateTimeZone\fR object representing the desired time zone.
+.PP
+If \fI$timezone\fR is omitted or \fBnull\fR and \fI$datetime\fR contains no timezone, the current timezone will be used.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+The \fI$timezone\fR parameter and the current timezone are ignored when the \fI$datetime\fR parameter either contains a UNIX timestamp (e.g. \fB946684800\fR) or specifies a timezone (e.g. \fB2010\-01\-28T15:00:00+02:00\fR).
+.RE
+.RE
+.SH RETURN VALUES
+Returns a new DateTimeImmutable instance or \fBfalse\fR on failure.
+.SH ERRORS/EXCEPTIONS
+This method throws \fBValueError\fR when the \fI$datetime\fR contains NULL\-bytes.
+.SH CHANGELOG
+8.2.9
+.RS 4
+.PP
+The \fB \fR (space) specifier now also supports NBSP (U+A0) and NNBSP (U+202F) characters.
+.RE
+.PP
+8.2.0
+.RS 4
+.PP
+The \fBX\fR and \fBx\fR \fI$format\fR specifiers have been added.
+.RE
+.PP
+8.0.21, 8.1.8, 8.2.0
+.RS 4
+.PP
+Now throws \fBValueError\fR when NULL\-bytes are passed into \fI$datetime\fR, which previously was silently ignored.
+.RE
+.PP
+7.3.0
+.RS 4
+.PP
+The \fBv\fR \fI$format\fR specifier has been added.
+.RE
+.SH EXAMPLES
+\fBDateTimeImmutable::createFromFormat() example\fR
+.PP
+Object\-oriented style
+.PP
+.RS 4
+.nf
+<?php
+$date = DateTimeImmutable::createFromFormat('j\-M\-Y', '15\-Feb\-2009');
+echo $date\->format('Y\-m\-d');
+.fi
+.RE
+.PP
+\fBUsing predefined format constants with DateTimeImmutable::createFromFormat()\fR
+.PP
+Object\-oriented style
+.PP
+.RS 4
+.nf
+<?php
+$date = DateTimeImmutable::createFromFormat(
+    DateTimeInterface::ISO8601,
+    '2004\-02\-12T15:19:21+00:00'
+);
+echo $date\->format('c e') . "\en";
+
+$date = DateTimeImmutable::createFromFormat(
+    DateTimeInterface::RFC3339_EXTENDED,
+    '2013\-10\-14T09:00:00.000+02:00'
+);
+echo $date\->format('c e') . "\en";
+.fi
+.RE
+.PP
+The formatting constants as used in this example consist of a string of characters for formatting a \fBDateTimeImmutable\fR object. In most cases, these letters match with the same elements of date/time information as the ones defined in the parameters section above, but they tend to be more lenient.
+.PP
+\fBIntricacies of DateTimeImmutable::createFromFormat()\fR
+.PP
+.RS 4
+.nf
+<?php
+echo 'Current time: ' . date('Y\-m\-d H:i:s') . "\en";
+
+$format = 'Y\-m\-d';
+$date = DateTimeImmutable::createFromFormat($format, '2009\-02\-15');
+echo "Format: $format; " . $date\->format('Y\-m\-d H:i:s') . "\en";
+
+$format = 'Y\-m\-d H:i:s';
+$date = DateTimeImmutable::createFromFormat($format, '2009\-02\-15 15:16:17');
+echo "Format: $format; " . $date\->format('Y\-m\-d H:i:s') . "\en";
+
+$format = 'Y\-m\-!d H:i:s';
+$date = DateTimeImmutable::createFromFormat($format, '2009\-02\-15 15:16:17');
+echo "Format: $format; " . $date\->format('Y\-m\-d H:i:s') . "\en";
+
+$format = '!d';
+$date = DateTimeImmutable::createFromFormat($format, '15');
+echo "Format: $format; " . $date\->format('Y\-m\-d H:i:s') . "\en";
+
+$format = 'i';
+$date = DateTimeImmutable::createFromFormat($format, '15');
+echo "Format: $format; " . $date\->format('Y\-m\-d H:i:s') . "\en";
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+.RS 4
+.nf
+Current time: 2022\-06\-02 15:50:46
+Format: Y\-m\-d; 2009\-02\-15 15:50:46
+Format: Y\-m\-d H:i:s; 2009\-02\-15 15:16:17
+Format: Y\-m\-!d H:i:s; 1970\-01\-15 15:16:17
+Format: !d; 1970\-01\-15 00:00:00
+Format: i; 2022\-06\-02 00:15:00
+.fi
+.RE
+.PP
+\fBFormat string with literal characters\fR
+.PP
+.RS 4
+.nf
+<?php
+echo DateTimeImmutable::createFromFormat('H\eh i\em s\es','23h 15m 03s')\->format('H:i:s');
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+.RS 4
+.nf
+23:15:03
+.fi
+.RE
+.PP
+\fBOverflow behaviour\fR
+.PP
+.RS 4
+.nf
+<?php
+echo DateTimeImmutable::createFromFormat('Y\-m\-d H:i:s', '2021\-17\-35 16:60:97')\->format(DateTimeImmutable::RFC2822);
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+.RS 4
+.nf
+Sat, 04 Jun 2022 17:01:37 +0000
+.fi
+.RE
+.PP
+Although the result looks odd, it is correct, as the following overflows happen:
+.IP 1. 4
+\fB97\fR seconds overflows to \fB1\fR minute, leaving \fB37\fR seconds.
+.IP 2. 4
+\fB61\fR minutes overflows to \fB1\fR hour, leaving \fB1\fR minutes.
+.IP 3. 4
+\fB35\fR days overflows to \fB1\fR month, leaving \fB4\fR days. The amount of days that are left over depends on the month, as not every month has the same amount of days.
+.IP 4. 4
+\fB18\fR months overflows to \fB1\fR year, leaving \fB6\fR months.
+.PP
+\fBOverflowing day name behaviour\fR
+.PP
+.RS 4
+.nf
+<?php
+$d = DateTime::createFromFormat(DateTimeInterface::RFC1123, 'Mon, 3 Aug 2020 25:00:00 +0000');
+echo $d\->format(DateTime::RFC1123), "\en";
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+.RS 4
+.nf
+Mon, 10 Aug 2020 01:00:00 +0000
+.fi
+.RE
+.PP
+Although the result looks odd, it is correct, as the following overflows happen:
+.IP 1. 4
+\fB3 Aug 2020 25:00:00\fR overflows to \fB(Tue) 4 Aug 2020 01:00\fR.
+.IP 2. 4
+\fBMon\fR gets applied, which advances the date to \fBMon, 10 Aug 2020 01:00:00\fR. The explanation of relative keywords such as \fBMon\fR is explained in the section on relative formats.
+.PP
+In order to detect overflows in dates, you can use \fBDateTimeImmutable::getLastErrors\fR, which will include a warning if an overflow occurred.
+.PP
+\fBDetecting overflown dates\fR
+.PP
+.RS 4
+.nf
+<?php
+$d = DateTimeImmutable::createFromFormat('Y\-m\-d H:i:s', '2021\-17\-35 16:60:97');
+echo $d\->format(DateTimeImmutable::RFC2822), "\en\en";
+
+var_dump(DateTimeImmutable::getLastErrors());
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+.RS 4
+.nf
+Sat, 04 Jun 2022 17:01:37 +0000
+
+array(4) {
+  'warning_count' =>
+  int(2)
+  'warnings' =>
+  array(1) {
+    [19] =>
+    string(27) "The parsed date was invalid"
+  }
+  'error_count' =>
+  int(0)
+  'errors' =>
+  array(0) {
+  }
+}
+.fi
+.RE
+.PP
+\fBGreedy parsing behaviour\fR
+.PP
+.RS 4
+.nf
+<?php
+print_r(date_parse_from_format('Gis', '60101'));
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+.RS 4
+.nf
+Array
+(
+    [year] =>
+    [month] =>
+    [day] =>
+    [hour] => 60
+    [minute] => 10
+    [second] => 0
+    [fraction] => 0
+    [warning_count] => 1
+    [warnings] => Array
+        (
+            [5] => The parsed time was invalid
+        )
+
+    [error_count] => 1
+    [errors] => Array
+        (
+            [4] => A two digit second could not be found
+        )
+
+    [is_localtime] =>
+)
+.fi
+.RE
+.PP
+The \fBG\fR format is to parse 24 hour clock hours, with or without leading zero. This requires to parse 1 or 2 digits. Because there are two following digits, it greedily reads this as \fB60\fR.
+.PP
+The following \fBi\fR and \fBs\fR format characters both require two digits. This means that \fB10\fR is passed as minute (\fBi\fR), and that there are then not enough digits left to parse for as second (\fBs\fR).
+.PP
+The \fBerrors\fR array indicates this problem.
+.PP
+Additionally, an hour of \fB60\fR is outside the range \fB0\fR\-\fB24\fR, which causes the \fBwarnings\fR array to include a warning that the time is invalid.
+.SH SEE ALSO
+.IP \(bu 4
+\fBDateTimeImmutable::__construct()\fR
+.IP \(bu 4
+\fBDateTimeImmutable::getLastErrors()\fR
+.IP \(bu 4
+\fBcheckdate()\fR
+.IP \(bu 4
+\fBstrptime()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

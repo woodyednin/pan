@@ -1,0 +1,210 @@
+.TH "HTMLSPECIALCHARS" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+htmlspecialchars \- Convert special characters to HTML entities
+.SH SYNOPSIS
+\fBhtmlspecialchars\fR(string \fI$string\fR, int \fI$flags\fR = ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401, ?string \fI$encoding\fR = null, bool \fI$double_encode\fR = true): string
+.SH DESCRIPTION
+Certain characters have special significance in HTML, and should be represented by HTML entities if they are to preserve their meanings. This function returns a string with these conversions made. If you require all input substrings that have associated named entities to be translated, use \fBhtmlentities()\fR instead.
+.PP
+If the input string passed to this function and the final document share the same character set, this function is sufficient to prepare input for inclusion in most contexts of an HTML document. If, however, the input can represent characters that are not coded in the final document character set and you wish to retain those characters (as numeric or named entities), both this function and \fBhtmlentities()\fR (which only encodes substrings that have named entity equivalents) may be insufficient. You may have to use \fBmb_encode_numericentity()\fR instead.
+.PP
+\fBPerformed translations\fR
+.PP
+\fB& (ampersand)\fR
+.RS 4
+.PP
+\fB&amp;\fR
+.RE
+.PP
+\fB" (double quote)\fR
+.RS 4
+.PP
+\fB&quot;\fR, unless \fBENT_NOQUOTES\fR is set
+.RE
+.PP
+\fB' (single quote)\fR
+.RS 4
+.PP
+\fB&#039;\fR (for \fBENT_HTML401\fR) or \fB&apos;\fR (for \fBENT_XML1\fR, \fBENT_XHTML\fR or \fBENT_HTML5\fR), but only when \fBENT_QUOTES\fR is set
+.RE
+.PP
+\fB< (less than)\fR
+.RS 4
+.PP
+\fB&lt;\fR
+.RE
+.PP
+\fB> (greater than)\fR
+.RS 4
+.PP
+\fB&gt;\fR
+.RE
+.SH PARAMETERS
+\fI$string\fR
+.RS 4
+.PP
+The \fBstring\fR being converted.
+.RE
+.PP
+\fI$flags\fR
+.RS 4
+.PP
+A bitmask of one or more of the following flags, which specify how to handle quotes, invalid code unit sequences and the used document type. The default is \fBENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401\fR.
+.PP
+\fBAvailable $flags constants\fR
+.PP
+\fBENT_COMPAT\fR
+.RS 4
+.PP
+Will convert double\-quotes and leave single\-quotes alone.
+.RE
+.PP
+\fBENT_QUOTES\fR
+.RS 4
+.PP
+Will convert both double and single quotes.
+.RE
+.PP
+\fBENT_NOQUOTES\fR
+.RS 4
+.PP
+Will leave both double and single quotes unconverted.
+.RE
+.PP
+\fBENT_IGNORE\fR
+.RS 4
+.PP
+Silently discard invalid code unit sequences instead of returning an empty string. Using this flag is discouraged as it may have security implications.
+.RE
+.PP
+\fBENT_SUBSTITUTE\fR
+.RS 4
+.PP
+Replace invalid code unit sequences with a Unicode Replacement Character U+FFFD (UTF\-8) or &#xFFFD; (otherwise) instead of returning an empty string.
+.RE
+.PP
+\fBENT_DISALLOWED\fR
+.RS 4
+.PP
+Replace invalid code points for the given document type with a Unicode Replacement Character U+FFFD (UTF\-8) or &#xFFFD; (otherwise) instead of leaving them as is. This may be useful, for instance, to ensure the well\-formedness of XML documents with embedded external content.
+.RE
+.PP
+\fBENT_HTML401\fR
+.RS 4
+.PP
+Handle code as HTML 4.01.
+.RE
+.PP
+\fBENT_XML1\fR
+.RS 4
+.PP
+Handle code as XML 1.
+.RE
+.PP
+\fBENT_XHTML\fR
+.RS 4
+.PP
+Handle code as XHTML.
+.RE
+.PP
+\fBENT_HTML5\fR
+.RS 4
+.PP
+Handle code as HTML 5.
+.RE
+.RE
+.PP
+\fI$encoding\fR
+.RS 4
+.PP
+An optional argument defining the encoding used when converting characters.
+.PP
+If omitted, \fI$encoding\fR defaults to the value of the default_charset configuration option.
+.PP
+Although this argument is technically optional, you are highly encouraged to specify the correct value for your code if the default_charset configuration option may be set incorrectly for the given input.
+.PP
+For the purposes of this function, the encodings \fBISO\-8859\-1\fR, \fBISO\-8859\-15\fR, \fBUTF\-8\fR, \fBcp866\fR, \fBcp1251\fR, \fBcp1252\fR, and \fBKOI8\-R\fR are effectively equivalent, provided the \fI$string\fR itself is valid for the encoding, as the characters affected by \fBhtmlspecialchars()\fR occupy the same positions in all of these encodings.
+.PP
+reference.strings.charsets
+.RE
+.PP
+\fI$double_encode\fR
+.RS 4
+.PP
+When \fI$double_encode\fR is turned off PHP will not encode existing html entities, the default is to convert everything.
+.RE
+.SH RETURN VALUES
+The converted \fBstring\fR.
+.PP
+If the input \fI$string\fR contains an invalid code unit sequence within the given \fI$encoding\fR an empty string will be returned, unless either the \fBENT_IGNORE\fR or \fBENT_SUBSTITUTE\fR flags are set.
+.SH CHANGELOG
+8.1.0
+.RS 4
+.PP
+\fI$flags\fR changed from \fBENT_COMPAT\fR to \fBENT_QUOTES\fR | \fBENT_SUBSTITUTE\fR | \fBENT_HTML401\fR.
+.RE
+.SH EXAMPLES
+\fBhtmlspecialchars() example\fR
+.PP
+.RS 4
+.nf
+<?php
+$new = htmlspecialchars("<a href='test'>Test</a>", ENT_QUOTES);
+echo $new; // &lt;a href=&#039;test&#039;&gt;Test&lt;/a&gt;
+?>
+.fi
+.RE
+.PP
+\fBENT_IGNORE and ENT_SUBSTITUTE with invalid UTF\-8 sequences\fR
+.PP
+.RS 4
+.nf
+<?php
+// "\ex80" is not a valid UTF\-8 byte sequence.
+$input = "atta\ex80ck";
+
+// ENT_IGNORE silently drops the invalid byte \- output: "attack"
+echo bin2hex(htmlspecialchars($input, ENT_QUOTES | ENT_IGNORE, 'UTF\-8')), "\en";
+// 61747461636b
+
+// ENT_SUBSTITUTE replaces the invalid byte with U+FFFD \- output: "atta" + replacement char + "ck"
+echo bin2hex(htmlspecialchars($input, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF\-8')), "\en";
+// 61747461efbfbd636b
+?>
+.fi
+.RE
+.SH NOTES
+\fBNote:\fR
+.RS 4
+.PP
+Note that this function does not translate anything beyond what is listed above. For full entity translation, see \fBhtmlentities()\fR.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+In case of an ambiguous \fI$flags\fR value, the following rules apply:
+.IP \(bu 4
+When neither of \fBENT_COMPAT\fR, \fBENT_QUOTES\fR, \fBENT_NOQUOTES\fR is present, the default is \fBENT_NOQUOTES\fR.
+.IP \(bu 4
+When more than one of \fBENT_COMPAT\fR, \fBENT_QUOTES\fR, \fBENT_NOQUOTES\fR is present, \fBENT_QUOTES\fR takes the highest precedence, followed by \fBENT_COMPAT\fR.
+.IP \(bu 4
+When neither of \fBENT_HTML401\fR, \fBENT_HTML5\fR, \fBENT_XHTML\fR, \fBENT_XML1\fR is present, the default is \fBENT_HTML401\fR.
+.IP \(bu 4
+When more than one of \fBENT_HTML401\fR, \fBENT_HTML5\fR, \fBENT_XHTML\fR, \fBENT_XML1\fR is present, \fBENT_HTML5\fR takes the highest precedence, followed by \fBENT_XHTML\fR, \fBENT_XML1\fR and \fBENT_HTML401\fR.
+.IP \(bu 4
+When more than one of \fBENT_DISALLOWED\fR, \fBENT_IGNORE\fR, \fBENT_SUBSTITUTE\fR are present, \fBENT_IGNORE\fR takes the highest precedence, followed by \fBENT_SUBSTITUTE\fR.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBget_html_translation_table()\fR
+.IP \(bu 4
+\fBhtmlspecialchars_decode()\fR
+.IP \(bu 4
+\fBstrip_tags()\fR
+.IP \(bu 4
+\fBhtmlentities()\fR
+.IP \(bu 4
+\fBnl2br()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

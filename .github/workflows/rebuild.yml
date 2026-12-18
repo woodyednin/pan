@@ -1,0 +1,34 @@
+name: rebuild pages
+
+# Rebuilds the man pages from the latest PHP manual source every week,
+# and commits only if something changed.
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch PHP manual source
+        run: git clone --depth 1 https://github.com/php/doc-en.git "$RUNNER_TEMP/doc-en"
+
+      - name: Build
+        run: php -d memory_limit=1G tools/build.php "$RUNNER_TEMP/doc-en" .
+
+      - name: Commit if changed
+        run: |
+          git add -A man3 index.tsv SOURCE
+          if git diff --cached --quiet -- man3 index.tsv; then
+            echo "no changes"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Rebuild pages from doc-en $(cut -d' ' -f2 SOURCE)"
+          git push

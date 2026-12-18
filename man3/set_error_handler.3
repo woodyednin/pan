@@ -1,0 +1,287 @@
+.TH "SET_ERROR_HANDLER" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+set_error_handler \- Sets a user\-defined error handler function
+.SH SYNOPSIS
+\fBset_error_handler\fR(?callable \fI$callback\fR, int \fI$error_levels\fR = E_ALL): ?callable
+.SH DESCRIPTION
+Sets a user function (\fI$callback\fR) to handle errors in a script. The handler that was active until then is saved on an internal stack of error handlers, from which \fBrestore_error_handler()\fR pops it back.
+.PP
+This function can be used to define custom error handlers during runtime, for example in applications which need to do file/data cleanup when a critical error happens, or when triggering an error in response to certain conditions (using \fBtrigger_error()\fR).
+.PP
+It is important to remember that the standard PHP error handler is completely bypassed for the error types specified by \fI$error_levels\fR unless the callback function returns \fBfalse\fR. \fBerror_reporting()\fR settings will have no effect and the error handler will be called regardless \- however, it's still possible to read the current value of error_reporting and act appropriately.
+.PP
+A user\-defined handler can stop execution, for example by calling \fBexit()\fR. If the handler returns a value other than \fBfalse\fR, execution resumes where the error occurred. If the handler returns \fBfalse\fR, the standard PHP error handler takes over. For example, the standard handler terminates execution for \fBE_USER_ERROR\fR.
+.PP
+The following error types cannot be handled with a user defined function: \fBE_ERROR\fR, \fBE_PARSE\fR, \fBE_CORE_ERROR\fR, \fBE_CORE_WARNING\fR, \fBE_COMPILE_ERROR\fR, \fBE_COMPILE_WARNING\fR independent of where they were raised, and most of \fBE_STRICT\fR raised in the file where \fBset_error_handler()\fR is called.
+.PP
+If errors occur before the script is executed (e.g. on file uploads) the custom error handler cannot be called since it is not registered at that time.
+.SH PARAMETERS
+\fI$callback\fR
+.RS 4
+.PP
+If \fBnull\fR is passed, no user\-defined handler is left active and errors fall back to the built\-in error handler. The handler that was active until then is still saved on the stack and can be brought back with \fBrestore_error_handler()\fR. Otherwise, the handler is a callback with the following signature:
+.PP
+\fBhandler\fR(int \fI$errno\fR, string \fI$errstr\fR, string \fI$errfile\fR, int \fI$errline\fR): bool
+.PP
+As of PHP 8.0.0, four arguments are passed to the handler. A user\-defined handler does not need to declare parameters for arguments it does not use. These arguments remain accessible through \fBfunc_get_args()\fR.
+.PP
+\fI$errno\fR
+.RS 4
+.PP
+The first parameter, \fI$errno\fR, will be passed the level of the error raised, as an integer.
+.RE
+.PP
+\fI$errstr\fR
+.RS 4
+.PP
+The second parameter, \fI$errstr\fR, will be passed the error message, as a string.
+.RE
+.PP
+\fI$errfile\fR
+.RS 4
+.PP
+The third argument is the filename in which the error was raised.
+.RE
+.PP
+\fI$errline\fR
+.RS 4
+.PP
+The fourth argument is the line number at which the error was raised.
+.RE
+.PP
+\fI$errcontext\fR
+.RS 4
+.PP
+Prior to PHP 8.0.0, a fifth parameter, \fI$errcontext\fR, could receive an array of variables in the scope in which the error was raised. User error handlers were not permitted to modify the error context.
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+This parameter has been \fIDEPRECATED\fR as of PHP 7.2.0, and \fIREMOVED\fR as of PHP 8.0.0. If the function defines this parameter without a default, an error of "too few arguments" will be raised when it is called.
+.RE
+.RE
+.PP
+If the function returns \fBfalse\fR then the normal error handler continues.
+.RE
+.PP
+\fI$error_levels\fR
+.RS 4
+.PP
+Can be used to mask the triggering of the \fI$callback\fR function just like the error_reporting ini setting controls which errors are shown. Without this mask set the \fI$callback\fR will be called for every error regardless to the setting of the error_reporting setting.
+.RE
+.SH RETURN VALUES
+Returns the previously defined error handler (if any), as the exact value that was passed to \fBset_error_handler()\fR to define it. If the built\-in error handler is used \fBnull\fR is returned.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+The returned value is not necessarily \fBcallable\fR from the scope that receives it. For example, an \fBarray\fR that refers to a private method was callable where the handler was set, inside the class, but is not callable from outside of it.
+.RE
+.SH CHANGELOG
+8.0.0
+.RS 4
+.PP
+\fI$errcontext\fR was removed, and will no longer be passed to user callbacks.
+.RE
+.PP
+7.2.0
+.RS 4
+.PP
+\fI$errcontext\fR became deprecated. Usage of this parameter now emits an \fBE_DEPRECATED\fR notice.
+.RE
+.SH EXAMPLES
+\fBError handling with set_error_handler() and trigger_error()\fR
+.PP
+The example below shows the handling of internal exceptions by triggering errors and handling them with a user defined function:
+.PP
+.RS 4
+.nf
+<?php
+// error handler function
+function myErrorHandler($errno, $errstr, $errfile, $errline)
+{
+    if (!(error_reporting() & $errno)) {
+        // This error code is not included in error_reporting, so let it fall
+        // through to the standard PHP error handler
+        return false;
+    }
+
+    // $errstr may need to be escaped:
+    $errstr = htmlspecialchars($errstr);
+
+    switch ($errno) {
+    case E_USER_ERROR:
+        echo "<b>My ERROR</b> [$errno] $errstr<br />\en";
+        echo "  Fatal error on line $errline in file $errfile";
+        echo ", PHP " . PHP_VERSION . " (" . PHP_OS . ")<br />\en";
+        echo "Aborting...<br />\en";
+        exit(1);
+
+    case E_USER_WARNING:
+        echo "<b>My WARNING</b> [$errno] $errstr<br />\en";
+        break;
+
+    case E_USER_NOTICE:
+        echo "<b>My NOTICE</b> [$errno] $errstr<br />\en";
+        break;
+
+    default:
+        echo "Unknown error type: [$errno] $errstr<br />\en";
+        break;
+    }
+
+    /* Don't execute PHP internal error handler */
+    return true;
+}
+
+// function to test the error handling
+function scale_by_log($vect, $scale)
+{
+    if (!is_numeric($scale) || $scale <= 0) {
+        trigger_error("log(x) for x <= 0 is undefined, you used: scale = $scale", E_USER_ERROR);
+    }
+
+    if (!is_array($vect)) {
+        trigger_error("Incorrect input vector, array of values expected", E_USER_WARNING);
+        return null;
+    }
+
+    $temp = array();
+    foreach($vect as $pos => $value) {
+        if (!is_numeric($value)) {
+            trigger_error("Value at position $pos is not a number, using 0 (zero)", E_USER_NOTICE);
+            $value = 0;
+        }
+        $temp[$pos] = log($scale) * $value;
+    }
+
+    return $temp;
+}
+
+// set to the user defined error handler
+$old_error_handler = set_error_handler("myErrorHandler");
+
+// trigger some errors, first define a mixed array with a non\-numeric item
+echo "vector a\en";
+$a = array(2, 3, "foo", 5.5, 43.3, 21.11);
+print_r($a);
+
+// now generate second array
+echo "\-\-\-\-\envector b \- a notice (b = log(PI) * a)\en";
+/* Value at position $pos is not a number, using 0 (zero) */
+$b = scale_by_log($a, M_PI);
+print_r($b);
+
+// this is trouble, we pass a string instead of an array
+echo "\-\-\-\-\envector c \- a warning\en";
+/* Incorrect input vector, array of values expected */
+$c = scale_by_log("not array", 2.3);
+var_dump($c); // NULL
+
+// this is a critical error, log of zero or negative number is undefined
+echo "\-\-\-\-\envector d \- fatal error\en";
+/* log(x) for x <= 0 is undefined, you used: scale = $scale" */
+$d = scale_by_log($a, \-2.5);
+var_dump($d); // Never reached
+?>
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+.RS 4
+.nf
+vector a
+Array
+(
+    [0] => 2
+    [1] => 3
+    [2] => foo
+    [3] => 5.5
+    [4] => 43.3
+    [5] => 21.11
+)
+\-\-\-\-
+vector b \- a notice (b = log(PI) * a)
+<b>My NOTICE</b> [1024] Value at position 2 is not a number, using 0 (zero)<br />
+Array
+(
+    [0] => 2.2894597716988
+    [1] => 3.4341896575482
+    [2] => 0
+    [3] => 6.2960143721717
+    [4] => 49.566804057279
+    [5] => 24.165247890281
+)
+\-\-\-\-
+vector c \- a warning
+<b>My WARNING</b> [512] Incorrect input vector, array of values expected<br />
+NULL
+\-\-\-\-
+vector d \- fatal error
+<b>My ERROR</b> [256] log(x) for x <= 0 is undefined, you used: scale = \-2.5<br />
+  Fatal error on line 35 in file trigger_error.php, PHP 5.2.1 (FreeBSD)<br />
+Aborting...<br />
+.fi
+.RE
+.PP
+\fBCalling the previous handler from the new one\fR
+.PP
+The return value of \fBset_error_handler()\fR is the handler that was active until then. Calling it from the new handler keeps the existing behaviour while adding to it. This only works if that handler is a user defined function; \fBnull\fR is returned when the built\-in one was active.
+.PP
+.RS 4
+.nf
+<?php
+function logging_handler(int $errno, string $errstr): bool
+{
+    echo "logged: $errstr\en";
+    return true;
+}
+
+set_error_handler('logging_handler');
+
+$previous = set_error_handler(function (int $errno, string $errstr) use (&$previous): bool {
+    echo "counted: $errstr\en";
+    return $previous !== null ? $previous($errno, $errstr) : false;
+});
+
+trigger_error("something happened", E_USER_WARNING);
+
+restore_error_handler();
+trigger_error("only logged now", E_USER_WARNING);
+
+restore_error_handler();
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+counted: something happened
+logged: something happened
+logged: only logged now
+.fi
+.RE
+.SH NOTES
+\fBCaution:\fR
+.RS 4
+.PP
+Do not revert to the previous handler by passing the return value of \fBset_error_handler()\fR back to it. Doing so pushes a further entry onto the stack instead of removing one, so the stack grows without bound in loops and long\-running processes, and \fI$error_levels\fR is reset to \fBE_ALL\fR, silently widening the range of errors the restored handler receives. \fBrestore_error_handler()\fR is the intended way to revert to the previous handler.
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBErrorException\fR
+.IP \(bu 4
+\fBerror_reporting()\fR
+.IP \(bu 4
+\fBrestore_error_handler()\fR
+.IP \(bu 4
+\fBget_error_handler()\fR
+.IP \(bu 4
+\fBtrigger_error()\fR
+.IP \(bu 4
+error level constants
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

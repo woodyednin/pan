@@ -1,0 +1,366 @@
+.TH "DATE_PARSE" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+date_parse \- Returns associative array with detailed info about given date/time
+.SH SYNOPSIS
+\fBdate_parse\fR(string \fI$datetime\fR): array
+.SH DESCRIPTION
+\fBdate_parse()\fR parses the given \fI$datetime\fR string according to the same rules as \fBstrtotime()\fR and \fBDateTimeImmutable::__construct()\fR. Instead of returning a Unix timestamp (with \fBstrtotime()\fR) or a \fBDateTimeImmutable\fR object (with \fBDateTimeImmutable::__construct()\fR), it returns an associative array with the information that it could detect in the given \fI$datetime\fR string.
+.PP
+If no information about a certain group of elements can be found, these array elements will be set to \fBfalse\fR or are missing. If needed for constructing a timestamp or \fBDateTimeImmutable\fR object from the same \fI$datetime\fR string, more fields can be set to a non\-\fBfalse\fR value. See the examples for cases where that happens.
+.SH PARAMETERS
+\fI$datetime\fR
+.RS 4
+.PP
+Date/time in format accepted by \fBDateTimeImmutable::__construct()\fR.
+.RE
+.SH RETURN VALUES
+Returns \fBarray\fR with information about the parsed date/time.
+.PP
+The returned array has keys for \fByear\fR, \fBmonth\fR, \fBday\fR, \fBhour\fR, \fBminute\fR, \fBsecond\fR, \fBfraction\fR, and \fBis_localtime\fR.
+.PP
+If \fBis_localtime\fR is present then \fBzone_type\fR indicates the type of timezone. For type \fB1\fR (UTC offset) the \fBzone\fR, \fBis_dst\fR fields are added; for type \fB2\fR (abbreviation) the fields \fBtz_abbr\fR, \fBis_dst\fR are added; and for type \fB3\fR (timezone identifier) the \fBtz_abbr\fR, \fBtz_id\fR are added.
+.PP
+If relative time elements are present in the \fI$datetime\fR string such as \fB+3 days\fR, the returned array includes a nested array with the key \fBrelative\fR. This array then contains the keys \fByear\fR, \fBmonth\fR, \fBday\fR, \fBhour\fR, \fBminute\fR, \fBsecond\fR, and if necessary \fBweekday\fR, and \fBweekdays\fR, depending on the string that was passed in.
+.PP
+The array includes \fBwarning_count\fR and \fBwarnings\fR fields. The first one indicate how many warnings there were. The keys of elements \fBwarnings\fR array indicate the position in the given \fI$datetime\fR where the warning occurred, with the string value describing the warning itself.
+.PP
+The array also contains \fBerror_count\fR and \fBerrors\fR fields. The first one indicate how many errors were found. The keys of elements \fBerrors\fR array indicate the position in the given \fI$datetime\fR where the error occurred, with the string value describing the error itself.
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+The number of array elements in the \fBwarnings\fR and \fBerrors\fR arrays might be less than \fBwarning_count\fR or \fBerror_count\fR if they occurred at the same position.
+.RE
+.SH ERRORS/EXCEPTIONS
+In case the date/time format has an error, the element 'errors' will contain the error messages.
+.SH CHANGELOG
+7.2.0
+.RS 4
+.PP
+The \fBzone\fR element of the returned array represents seconds instead of minutes now, and its sign is inverted. For instance \fB\-120\fR is now \fB7200\fR.
+.RE
+.SH EXAMPLES
+\fBA date_parse() example with a comprehensive $datetime string\fR
+.PP
+.RS 4
+.nf
+<?php
+var_dump(date_parse("2006\-12\-12 10:00:00.5"));
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+array(12) {
+  ["year"]=>
+  int(2006)
+  ["month"]=>
+  int(12)
+  ["day"]=>
+  int(12)
+  ["hour"]=>
+  int(10)
+  ["minute"]=>
+  int(0)
+  ["second"]=>
+  int(0)
+  ["fraction"]=>
+  float(0.5)
+  ["warning_count"]=>
+  int(0)
+  ["warnings"]=>
+  array(0) {
+  }
+  ["error_count"]=>
+  int(0)
+  ["errors"]=>
+  array(0) {
+  }
+  ["is_localtime"]=>
+  bool(false)
+}
+.fi
+.RE
+.PP
+The timezone elements only show up if they are included in the given \fI$datetime\fR string. In that case there will always be a \fBzone_type\fR element and a few more depending on its value.
+.PP
+\fBdate_parse() with timezone abbreviation information\fR
+.PP
+.RS 4
+.nf
+<?php
+var_dump(date_parse("June 2nd, 2022, 10:28:17 BST"));
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+array(16) {
+  ["year"]=>
+  int(2022)
+  ["month"]=>
+  int(6)
+  ["day"]=>
+  int(2)
+  ["hour"]=>
+  int(10)
+  ["minute"]=>
+  int(28)
+  ["second"]=>
+  int(17)
+  ["fraction"]=>
+  float(0)
+  ["warning_count"]=>
+  int(0)
+  ["warnings"]=>
+  array(0) {
+  }
+  ["error_count"]=>
+  int(0)
+  ["errors"]=>
+  array(0) {
+  }
+  ["is_localtime"]=>
+  bool(true)
+  ["zone_type"]=>
+  int(2)
+  ["zone"]=>
+  int(0)
+  ["is_dst"]=>
+  bool(true)
+  ["tz_abbr"]=>
+  string(3) "BST"
+}
+.fi
+.RE
+.PP
+\fBdate_parse() with timezone identifier information\fR
+.PP
+.RS 4
+.nf
+<?php
+var_dump(date_parse("June 2nd, 2022, 10:28:17 Europe/London"));
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+array(14) {
+  ["year"]=>
+  int(2022)
+  ["month"]=>
+  int(6)
+  ["day"]=>
+  int(2)
+  ["hour"]=>
+  int(10)
+  ["minute"]=>
+  int(28)
+  ["second"]=>
+  int(17)
+  ["fraction"]=>
+  float(0)
+  ["warning_count"]=>
+  int(0)
+  ["warnings"]=>
+  array(0) {
+  }
+  ["error_count"]=>
+  int(0)
+  ["errors"]=>
+  array(0) {
+  }
+  ["is_localtime"]=>
+  bool(true)
+  ["zone_type"]=>
+  int(3)
+  ["tz_id"]=>
+  string(13) "Europe/London"
+}
+.fi
+.RE
+.PP
+If a more minimal \fI$datetime\fR string is parsed, less information is available. In this example, all the time parts are returned as \fBfalse\fR.
+.PP
+\fBdate_parse() with a minimal string\fR
+.PP
+.RS 4
+.nf
+<?php
+var_dump(date_parse("June 2nd, 2022"));
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+array(12) {
+  ["year"]=>
+  int(2022)
+  ["month"]=>
+  int(6)
+  ["day"]=>
+  int(2)
+  ["hour"]=>
+  bool(false)
+  ["minute"]=>
+  bool(false)
+  ["second"]=>
+  bool(false)
+  ["fraction"]=>
+  bool(false)
+  ["warning_count"]=>
+  int(0)
+  ["warnings"]=>
+  array(0) {
+  }
+  ["error_count"]=>
+  int(0)
+  ["errors"]=>
+  array(0) {
+  }
+  ["is_localtime"]=>
+  bool(false)
+}
+.fi
+.RE
+.PP
+Relative formats do not influence the values parsed from absolute formats, but are parsed into the "relative" element.
+.PP
+\fBdate_parse() with relative formats\fR
+.PP
+.RS 4
+.nf
+<?php
+var_dump(date_parse("2006\-12\-12 10:00:00.5 +1 week +1 hour"));
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+array(13) {
+  ["year"]=>
+  int(2006)
+  ["month"]=>
+  int(12)
+  ["day"]=>
+  int(12)
+  ["hour"]=>
+  int(10)
+  ["minute"]=>
+  int(0)
+  ["second"]=>
+  int(0)
+  ["fraction"]=>
+  float(0.5)
+  ["warning_count"]=>
+  int(0)
+  ["warnings"]=>
+  array(0) {
+  }
+  ["error_count"]=>
+  int(0)
+  ["errors"]=>
+  array(0) {
+  }
+  ["is_localtime"]=>
+  bool(false)
+  ["relative"]=>
+  array(6) {
+    ["year"]=>
+    int(0)
+    ["month"]=>
+    int(0)
+    ["day"]=>
+    int(7)
+    ["hour"]=>
+    int(1)
+    ["minute"]=>
+    int(0)
+    ["second"]=>
+    int(0)
+  }
+}
+.fi
+.RE
+.PP
+Some stanzas, such as \fBThursday\fR will set the time portion of the string to \fB0\fR. If \fBThursday\fR is passed to \fBDateTimeImmutable::__construct()\fR it would also have resulted in the hour, minute, second, and fraction being set to \fB0\fR. In the example below, the year element is however left as \fBfalse\fR.
+.PP
+\fBdate_parse() with side\-effects\fR
+.PP
+.RS 4
+.nf
+<?php
+var_dump(date_parse("Thursday, June 2nd"));
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+array(13) {
+  ["year"]=>
+  bool(false)
+  ["month"]=>
+  int(6)
+  ["day"]=>
+  int(2)
+  ["hour"]=>
+  int(0)
+  ["minute"]=>
+  int(0)
+  ["second"]=>
+  int(0)
+  ["fraction"]=>
+  float(0)
+  ["warning_count"]=>
+  int(0)
+  ["warnings"]=>
+  array(0) {
+  }
+  ["error_count"]=>
+  int(0)
+  ["errors"]=>
+  array(0) {
+  }
+  ["is_localtime"]=>
+  bool(false)
+  ["relative"]=>
+  array(7) {
+    ["year"]=>
+    int(0)
+    ["month"]=>
+    int(0)
+    ["day"]=>
+    int(0)
+    ["hour"]=>
+    int(0)
+    ["minute"]=>
+    int(0)
+    ["second"]=>
+    int(0)
+    ["weekday"]=>
+    int(4)
+  }
+}
+.fi
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBdate_parse_from_format()\fR for parsing a \fI$datetime\fR with a specific given format
+.IP \(bu 4
+\fBcheckdate()\fR for Gregorian date validation
+.IP \(bu 4
+\fBgetdate()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

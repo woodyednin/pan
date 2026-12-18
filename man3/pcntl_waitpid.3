@@ -1,0 +1,159 @@
+.TH "PCNTL_WAITPID" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+pcntl_waitpid \- Waits on or returns the status of a forked child
+.SH SYNOPSIS
+\fBpcntl_waitpid\fR(int \fI$process_id\fR, int \fI&$status\fR, int \fI$flags\fR = 0, array \fI&$resource_usage\fR = []): int
+.SH DESCRIPTION
+Suspends execution of the current process until a child as specified by the \fI$process_id\fR argument has exited, or until a signal is delivered whose action is to terminate the current process or to call a signal handling function.
+.PP
+If a child as requested by \fI$process_id\fR has already exited by the time of the call (a so\-called "zombie" process), the function returns immediately. Any system resources used by the child are freed. Please see your system's waitpid(2) man page for specific details as to how waitpid works on your system.
+.SH PARAMETERS
+\fI$process_id\fR
+.RS 4
+.PP
+The value of \fI$process_id\fR can be one of the following:
+.PP
+\fBpossible values for $process_id\fR
+.PP
+\fB< \-1\fR
+.RS 4
+.PP
+wait for any child process whose process group ID is equal to the absolute value of \fI$process_id\fR.
+.RE
+.PP
+\fB\-1\fR
+.RS 4
+.PP
+wait for any child process; this is the same behaviour that the \fBpcntl_wait()\fR function exhibits.
+.RE
+.PP
+\fB0\fR
+.RS 4
+.PP
+wait for any child process whose process group ID is equal to that of the calling process.
+.RE
+.PP
+\fB> 0\fR
+.RS 4
+.PP
+wait for the child whose process ID is equal to the value of \fI$process_id\fR.
+.RE
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Specifying \fB\-1\fR as the \fI$process_id\fR is equivalent to the functionality \fBpcntl_wait()\fR provides (minus \fI$flags\fR).
+.RE
+.RE
+.PP
+\fI$status\fR
+.RS 4
+.PP
+\fBpcntl_waitpid()\fR will store status information in the \fI$status\fR parameter which can be evaluated using the following functions: \fBpcntl_wifexited()\fR, \fBpcntl_wifstopped()\fR, \fBpcntl_wifsignaled()\fR, \fBpcntl_wexitstatus()\fR, \fBpcntl_wtermsig()\fR and \fBpcntl_wstopsig()\fR.
+.RE
+.PP
+\fI$flags\fR
+.RS 4
+.PP
+The value of \fI$flags\fR is the value of zero or more of the following two global constants \fBOR\fR'ed together:
+.PP
+\fBpossible values for $flags\fR
+.PP
+\fBWNOHANG\fR
+.RS 4
+.PP
+return immediately if no child has exited.
+.RE
+.PP
+\fBWUNTRACED\fR
+.RS 4
+.PP
+return for children which are stopped, and whose status has not been reported.
+.RE
+.RE
+.PP
+\fI$resource_usage\fR
+.RS 4
+.PP
+The \fI$resource_usage\fR parameter is set to an associative \fBarray\fR containing resource usage statistics from the child process. For information on the contents see \fBgetrusage()\fR.
+.PP
+This is only supported if the \fBwait4(2)\fR system call is available on the system; otherwise the parameter is left untouched. If no child process was reaped, that is if the function returns \fB0\fR or \fB\-1\fR, the parameter is set to an empty \fBarray\fR.
+.RE
+.SH RETURN VALUES
+\fBpcntl_waitpid()\fR returns the process ID of the child which exited, \-1 on error or zero if \fBWNOHANG\fR was used and no child was available
+.SH EXAMPLES
+\fBpcntl_waitpid() example\fR
+.PP
+.RS 4
+.nf
+<?php
+function checkChild(int $pid, bool $wait): void
+{
+    $flags = ($wait ? 0 : WNOHANG);
+    $deadPid = pcntl_waitpid($pid, $status, $flags, $rusage);
+    if ($deadPid === \-1) {
+        $errNo = pcntl_get_last_error();
+        $errMsg = pcntl_strerror($errNo);
+        print "PARENT pcntl_waitpid FAILED ({$errNo}): {$errMsg}\en";
+    } elseif ($deadPid === 0) {
+        print "PARENT pcntl_waitpid: No exited children.\en";
+    } elseif (pcntl_wifexited($status)) {
+        print "PARENT pcntl_waitpid: Child PID {$deadPid} exited with status: "
+            . pcntl_wexitstatus($status) . "\en";
+        var_dump($rusage);
+    } else {
+        print "PARENT pcntl_waitpid: Child PID {$deadPid} was terminated by signal: "
+            . pcntl_wtermsig($status) . "\en";
+    }
+}
+
+$parentPid = getmypid();
+$forkedPid = pcntl_fork();
+if ($forkedPid == \-1) {
+    die('Could not fork');
+} else if ($forkedPid) {
+    // Parent process
+    print "PARENT {$parentPid} has forked {$forkedPid}\en";
+
+    print "PARENT is checking for exited children\en";
+    checkChild($forkedPid, false);
+
+    // Prevents children remaining as a "zombie process"
+    print "PARENT is waiting for a child to exit\en";
+    checkChild($forkedPid, true);
+
+    print "PARENT is checking for exited children\en";
+    checkChild($forkedPid, false);
+
+    print "PARENT is exiting\en";
+} else {
+    // Child process
+    $pid = getmypid();
+    print "CHILD {$pid} is sleeping\en";
+    sleep(10);
+    print "CHILD is exiting\en";
+    exit(7);
+}
+.fi
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBpcntl_fork()\fR
+.IP \(bu 4
+\fBpcntl_signal()\fR
+.IP \(bu 4
+\fBpcntl_wait()\fR
+.IP \(bu 4
+\fBpcntl_wifexited()\fR
+.IP \(bu 4
+\fBpcntl_wifstopped()\fR
+.IP \(bu 4
+\fBpcntl_wifsignaled()\fR
+.IP \(bu 4
+\fBpcntl_wexitstatus()\fR
+.IP \(bu 4
+\fBpcntl_wtermsig()\fR
+.IP \(bu 4
+\fBpcntl_wstopsig()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

@@ -1,0 +1,343 @@
+.TH "FPRINTF" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+fprintf \- Write a formatted string to a stream
+.SH SYNOPSIS
+\fBfprintf\fR(resource \fI$stream\fR, string \fI$format\fR, mixed \fI...$values\fR): int
+.SH DESCRIPTION
+Write a string produced according to \fI$format\fR to the stream resource specified by \fI$stream\fR.
+.SH PARAMETERS
+\fI$stream\fR
+.RS 4
+.PP
+A file system pointer \fBresource\fR that is typically created using \fBfopen()\fR.
+.RE
+.PP
+\fI$format\fR
+.RS 4
+.PP
+The format string is composed of zero or more directives: ordinary characters (excluding \fB%\fR) that are copied directly to the result and \fIconversion specifications\fR, each of which results in fetching its own parameter.
+.PP
+A conversion specification follows this prototype: \fB%[argnum$][flags][width][.precision]specifier\fR.
+.PP
+\fBArgnum\fR
+.PP
+\fBArgnum\fR
+.PP
+An integer followed by a dollar sign \fB$\fR, to specify which number argument to treat in the conversion.
+.PP
+\fBFlags\fR
+.PP
+\fBFlags\fR
+.PP
+\fB\-\fR
+.RS 4
+.PP
+Left\-justify within the given field width; Right justification is the default
+.RE
+.PP
+\fB+\fR
+.RS 4
+.PP
+Prefix positive numbers with a plus sign \fB+\fR. By default only negative numbers are prefixed with a negative sign.
+.RE
+.PP
+\fB (space)\fR
+.RS 4
+.PP
+Pads the result with spaces. This is the default.
+.RE
+.PP
+\fB0\fR
+.RS 4
+.PP
+Only left\-pads numbers with zeros. With \fBs\fR specifiers this can also right\-pad with zeros.
+.RE
+.PP
+\fB'(char)\fR
+.RS 4
+.PP
+Pads the result with the character (char).
+.RE
+.PP
+The padding flags (space), \fB0\fR and \fB'\fR(char) are mutually exclusive: if several of them are given, only the last one is applied.
+.PP
+\fBWidth\fR
+.PP
+\fBWidth\fR
+.PP
+Either an integer that says how many characters (minimum) this conversion should result in, or \fB*\fR. If \fB*\fR is used, then the width is supplied as an additional integer value preceding the one formatted by the specifier.
+.PP
+\fBPrecision\fR
+.PP
+\fBPrecision\fR
+.PP
+A period \fB.\fR optionally followed by either an integer or \fB*\fR, whose meaning depends on the specifier:
+.IP \(bu 4
+For \fBe\fR, \fBE\fR, \fBf\fR and \fBF\fR specifiers: this is the number of digits to be printed after the decimal point (by default, this is 6).
+.IP \(bu 4
+For \fBg\fR, \fBG\fR, \fBh\fR and \fBH\fR specifiers: this is the maximum number of significant digits to be printed.
+.IP \(bu 4
+For \fBs\fR specifier: it acts as a cutoff point, setting a maximum character limit to the string.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+If the period is specified without an explicit value for precision, 0 is assumed. If \fB*\fR is used, the precision is supplied as an additional integer value preceding the one formatted by the specifier.
+.RE
+.PP
+\fBSpecifiers\fR
+.PP
+\fB%\fR
+.RS 4
+.PP
+A literal percent character. No argument is required.
+.RE
+.PP
+\fBb\fR
+.RS 4
+.PP
+The argument is treated as an integer and presented as a binary number.
+.RE
+.PP
+\fBc\fR
+.RS 4
+.PP
+The argument is treated as an integer and presented as the character with that ASCII value.
+.RE
+.PP
+\fBd\fR
+.RS 4
+.PP
+The argument is treated as an integer and presented as a (signed) decimal number.
+.RE
+.PP
+\fBe\fR
+.RS 4
+.PP
+The argument is treated as scientific notation (e.g. 1.2e+2).
+.RE
+.PP
+\fBE\fR
+.RS 4
+.PP
+Like the \fBe\fR specifier but uses uppercase letter (e.g. 1.2E+2).
+.RE
+.PP
+\fBf\fR
+.RS 4
+.PP
+The argument is treated as a float and presented as a floating\-point number (locale aware).
+.RE
+.PP
+\fBF\fR
+.RS 4
+.PP
+The argument is treated as a float and presented as a floating\-point number (non\-locale aware).
+.RE
+.PP
+\fBg\fR
+.RS 4
+.PP
+General format.
+.PP
+Let P equal the precision if nonzero, 6 if the precision is omitted, or 1 if the precision is zero. Then, if a conversion with style E would have an exponent of X:
+.PP
+If P > X ≥ −4, the conversion is with style f and precision P − (X + 1). Otherwise, the conversion is with style e and precision P − 1.
+.RE
+.PP
+\fBG\fR
+.RS 4
+.PP
+Like the \fBg\fR specifier but uses \fBE\fR and \fBf\fR.
+.RE
+.PP
+\fBh\fR
+.RS 4
+.PP
+Like the \fBg\fR specifier but uses \fBF\fR. Available as of PHP 8.0.0.
+.RE
+.PP
+\fBH\fR
+.RS 4
+.PP
+Like the \fBg\fR specifier but uses \fBE\fR and \fBF\fR. Available as of PHP 8.0.0.
+.RE
+.PP
+\fBo\fR
+.RS 4
+.PP
+The argument is treated as an integer and presented as an octal number.
+.RE
+.PP
+\fBs\fR
+.RS 4
+.PP
+The argument is treated and presented as a string.
+.RE
+.PP
+\fBu\fR
+.RS 4
+.PP
+The argument is treated as an integer and presented as an unsigned decimal number.
+.RE
+.PP
+\fBx\fR
+.RS 4
+.PP
+The argument is treated as an integer and presented as a hexadecimal number (with lowercase letters).
+.RE
+.PP
+\fBX\fR
+.RS 4
+.PP
+The argument is treated as an integer and presented as a hexadecimal number (with uppercase letters).
+.RE
+.PP
+A single lowercase \fBl\fR immediately before an argument type specifier is accepted and ignored. For example, \fB%lu\fR behaves the same as \fB%u\fR.
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+The \fBc\fR type specifier ignores padding and width.
+.RE
+.PP
+\fBWarning:\fR
+.RS 4
+.PP
+Attempting to use a combination of the string and width specifiers with character sets that require more than one byte per character may result in unexpected results.
+.RE
+.PP
+Variables will be coerced to a suitable type for the specifier:
+.PP
+\fBType Handling\fR
+.PP
+\fBstring\fR
+.RS 4
+.PP
+\fBs\fR
+.RE
+.PP
+\fBint\fR
+.RS 4
+.PP
+\fBd\fR, \fBu\fR, \fBc\fR, \fBo\fR, \fBx\fR, \fBX\fR, \fBb\fR
+.RE
+.PP
+\fBfloat\fR
+.RS 4
+.PP
+\fBe\fR, \fBE\fR, \fBf\fR, \fBF\fR, \fBg\fR, \fBG\fR, \fBh\fR, \fBH\fR
+.RE
+.RE
+.PP
+\fI$values\fR
+.RS 4
+.RE
+.SH RETURN VALUES
+Returns the length of the string written.
+.SH ERRORS/EXCEPTIONS
+As of PHP 8.0.0, a \fBValueError\fR is thrown if the number of arguments is zero. Prior to PHP 8.0.0, an \fBE_WARNING\fR was emitted instead.
+.PP
+As of PHP 8.0.0, a \fBValueError\fR is thrown if \fB[width]\fR is less than zero or bigger than \fBPHP_INT_MAX\fR. Prior to PHP 8.0.0, an \fBE_WARNING\fR was emitted instead.
+.PP
+As of PHP 8.0.0, a \fBValueError\fR is thrown if \fB[precision]\fR is less than zero or bigger than \fBPHP_INT_MAX\fR. Prior to PHP 8.0.0, an \fBE_WARNING\fR was emitted instead.
+.PP
+As of PHP 8.0.0, an \fBArgumentCountError\fR is thrown when less arguments are given than required. Prior to PHP 8.0.0, \fBfalse\fR was returned and an \fBE_WARNING\fR emitted instead.
+.SH CHANGELOG
+8.5.0
+.RS 4
+.PP
+A formatter that does not specify a precision now correctly treats it as a precision of \fB0\fR, instead of incorrectly resetting the precision.
+.RE
+.PP
+8.0.0
+.RS 4
+.PP
+This function no longer returns \fBfalse\fR on failure.
+.RE
+.PP
+8.0.0
+.RS 4
+.PP
+Throws a \fBValueError\fR if the number of arguments is zero; previously this function emitted an \fBE_WARNING\fR instead.
+.RE
+.PP
+8.0.0
+.RS 4
+.PP
+Throws a \fBValueError\fR if \fB[width]\fR is less than zero or bigger than \fBPHP_INT_MAX\fR; previously this function emitted an \fBE_WARNING\fR instead.
+.RE
+.PP
+8.0.0
+.RS 4
+.PP
+Throws a \fBValueError\fR if \fB[precision]\fR is less than zero or bigger than \fBPHP_INT_MAX\fR; previously this function emitted an \fBE_WARNING\fR instead.
+.RE
+.PP
+8.0.0
+.RS 4
+.PP
+Throws an \fBArgumentCountError\fR when fewer arguments are given than required; previously this function emitted an \fBE_WARNING\fR instead.
+.RE
+.SH EXAMPLES
+\fBfprintf(): zero\-padded integers\fR
+.PP
+.RS 4
+.nf
+<?php
+if (!($fp = fopen('date.txt', 'w'))) {
+    return;
+}
+
+$year = 2005;
+$month = 5;
+$day = 6;
+
+fprintf($fp, "%04d\-%02d\-%02d", $year, $month, $day);
+// will write the formatted ISO date to date.txt
+?>
+.fi
+.RE
+.PP
+\fBfprintf(): formatting currency\fR
+.PP
+.RS 4
+.nf
+<?php
+if (!($fp = fopen('currency.txt', 'w'))) {
+    return;
+}
+
+$money1 = 68.75;
+$money2 = 54.35;
+$money = $money1 + $money2;
+// echo $money will output "123.1";
+$len = fprintf($fp, '%01.2f', $money);
+// will write "123.10" to currency.txt
+
+echo "wrote $len bytes to currency.txt";
+// use the return value of fprintf to determine how many bytes we wrote
+?>
+.fi
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBprintf()\fR
+.IP \(bu 4
+\fBsprintf()\fR
+.IP \(bu 4
+\fBvprintf()\fR
+.IP \(bu 4
+\fBvsprintf()\fR
+.IP \(bu 4
+\fBvfprintf()\fR
+.IP \(bu 4
+\fBsscanf()\fR
+.IP \(bu 4
+\fBfscanf()\fR
+.IP \(bu 4
+\fBnumber_format()\fR
+.IP \(bu 4
+\fBdate()\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

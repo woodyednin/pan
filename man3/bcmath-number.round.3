@@ -1,0 +1,508 @@
+.TH "BCMATH\eNUMBER::ROUND" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+BcMath\eNumber::round \- Rounds an arbitrary precision number
+.SH SYNOPSIS
+public \fBBcMath\eNumber::round\fR(int \fI$precision\fR = 0, RoundingMode \fI$mode\fR = RoundingMode::HalfAwayFromZero): BcMath\eNumber
+.SH DESCRIPTION
+Returns the rounded value of \fI$this\fR to specified \fI$precision\fR (number of digits after the decimal point). \fI$precision\fR can also be negative or zero (default).
+.SH PARAMETERS
+\fI$mode\fR
+.RS 4
+.PP
+Specifies the rounding mode. For more information about modes, see \fBRoundingMode\fR.
+.RE
+.SH RETURN VALUES
+Returns the result as a new \fBBcMath\eNumber\fR object.
+.SH ERRORS/EXCEPTIONS
+This method throws a \fBValueError\fR if an invalid \fI$mode\fR is specified.
+.SH EXAMPLES
+\fBBcMath\eNumber::round example\fR
+.PP
+.RS 4
+.nf
+<?php
+var_dump(
+    new BcMath\eNumber('3.4')\->round(),
+    new BcMath\eNumber('3.5')\->round(),
+    new BcMath\eNumber('3.6')\->round(),
+    new BcMath\eNumber('3.6')\->round(0),
+    new BcMath\eNumber('5.045')\->round(2),
+    new BcMath\eNumber('5.055')\->round(2),
+    new BcMath\eNumber('345')\->round(\-2),
+    new BcMath\eNumber('345')\->round(\-3),
+    new BcMath\eNumber('678')\->round(\-2),
+    new BcMath\eNumber('678')\->round(\-3),
+);
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+object(BcMath\eNumber)#2 (2) {
+  ["value"]=>
+  string(1) "3"
+  ["scale"]=>
+  int(0)
+}
+object(BcMath\eNumber)#3 (2) {
+  ["value"]=>
+  string(1) "4"
+  ["scale"]=>
+  int(0)
+}
+object(BcMath\eNumber)#4 (2) {
+  ["value"]=>
+  string(1) "4"
+  ["scale"]=>
+  int(0)
+}
+object(BcMath\eNumber)#5 (2) {
+  ["value"]=>
+  string(1) "4"
+  ["scale"]=>
+  int(0)
+}
+object(BcMath\eNumber)#6 (2) {
+  ["value"]=>
+  string(4) "5.05"
+  ["scale"]=>
+  int(2)
+}
+object(BcMath\eNumber)#7 (2) {
+  ["value"]=>
+  string(4) "5.06"
+  ["scale"]=>
+  int(2)
+}
+object(BcMath\eNumber)#8 (2) {
+  ["value"]=>
+  string(3) "300"
+  ["scale"]=>
+  int(0)
+}
+object(BcMath\eNumber)#9 (2) {
+  ["value"]=>
+  string(1) "0"
+  ["scale"]=>
+  int(0)
+}
+object(BcMath\eNumber)#10 (2) {
+  ["value"]=>
+  string(3) "700"
+  ["scale"]=>
+  int(0)
+}
+object(BcMath\eNumber)#11 (2) {
+  ["value"]=>
+  string(4) "1000"
+  ["scale"]=>
+  int(0)
+}
+.fi
+.RE
+.PP
+\fBExample of using BcMath\eNumber::round with different $precision values\fR
+.PP
+.RS 4
+.nf
+<?php
+$number = new BcMath\eNumber('123.45');
+
+var_dump(
+    $number\->round(3),
+    $number\->round(2),
+    $number\->round(1),
+    $number\->round(0),
+    $number\->round(\-1),
+    $number\->round(\-2),
+    $number\->round(\-3),
+);
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+object(BcMath\eNumber)#2 (2) {
+  ["value"]=>
+  string(7) "123.450"
+  ["scale"]=>
+  int(3)
+}
+object(BcMath\eNumber)#3 (2) {
+  ["value"]=>
+  string(6) "123.45"
+  ["scale"]=>
+  int(2)
+}
+object(BcMath\eNumber)#4 (2) {
+  ["value"]=>
+  string(5) "123.5"
+  ["scale"]=>
+  int(1)
+}
+object(BcMath\eNumber)#5 (2) {
+  ["value"]=>
+  string(3) "123"
+  ["scale"]=>
+  int(0)
+}
+object(BcMath\eNumber)#6 (2) {
+  ["value"]=>
+  string(3) "120"
+  ["scale"]=>
+  int(0)
+}
+object(BcMath\eNumber)#7 (2) {
+  ["value"]=>
+  string(3) "100"
+  ["scale"]=>
+  int(0)
+}
+object(BcMath\eNumber)#8 (2) {
+  ["value"]=>
+  string(1) "0"
+  ["scale"]=>
+  int(0)
+}
+.fi
+.RE
+.PP
+\fBExample of using BcMath\eNumber::round with different $mode values\fR
+.PP
+.RS 4
+.nf
+<?php
+echo 'Rounding modes with 9.5' . PHP_EOL;
+$number = new BcMath\eNumber('9.5');
+var_dump(
+    $number\->round(0, RoundingMode::HalfAwayFromZero),
+    $number\->round(0, RoundingMode::HalfTowardsZero),
+    $number\->round(0, RoundingMode::HalfEven),
+    $number\->round(0, RoundingMode::HalfOdd),
+    $number\->round(0, RoundingMode::TowardsZero),
+    $number\->round(0, RoundingMode::AwayFromZero),
+    $number\->round(0, RoundingMode::NegativeInfinity),
+    $number\->round(0, RoundingMode::PositiveInfinity),
+);
+
+echo PHP_EOL;
+echo 'Rounding modes with 8.5' . PHP_EOL;
+$number = new BcMath\eNumber('8.5');
+var_dump(
+    $number\->round(0, RoundingMode::HalfAwayFromZero),
+    $number\->round(0, RoundingMode::HalfTowardsZero),
+    $number\->round(0, RoundingMode::HalfEven),
+    $number\->round(0, RoundingMode::HalfOdd),
+    $number\->round(0, RoundingMode::TowardsZero),
+    $number\->round(0, RoundingMode::AwayFromZero),
+    $number\->round(0, RoundingMode::NegativeInfinity),
+    $number\->round(0, RoundingMode::PositiveInfinity),
+);
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+Rounding modes with 9.5
+object(BcMath\eNumber)#3 (2) {
+  ["value"]=>
+  string(2) "10"
+  ["scale"]=>
+  int(0)
+}
+object(BcMath\eNumber)#5 (2) {
+  ["value"]=>
+  string(1) "9"
+  ["scale"]=>
+  int(0)
+}
+object(BcMath\eNumber)#7 (2) {
+  ["value"]=>
+  string(2) "10"
+  ["scale"]=>
+  int(0)
+}
+object(BcMath\eNumber)#9 (2) {
+  ["value"]=>
+  string(1) "9"
+  ["scale"]=>
+  int(0)
+}
+object(BcMath\eNumber)#11 (2) {
+  ["value"]=>
+  string(1) "9"
+  ["scale"]=>
+  int(0)
+}
+object(BcMath\eNumber)#13 (2) {
+  ["value"]=>
+  string(2) "10"
+  ["scale"]=>
+  int(0)
+}
+object(BcMath\eNumber)#15 (2) {
+  ["value"]=>
+  string(1) "9"
+  ["scale"]=>
+  int(0)
+}
+object(BcMath\eNumber)#17 (2) {
+  ["value"]=>
+  string(2) "10"
+  ["scale"]=>
+  int(0)
+}
+
+Rounding modes with 8.5
+object(BcMath\eNumber)#1 (2) {
+  ["value"]=>
+  string(1) "9"
+  ["scale"]=>
+  int(0)
+}
+object(BcMath\eNumber)#15 (2) {
+  ["value"]=>
+  string(1) "8"
+  ["scale"]=>
+  int(0)
+}
+object(BcMath\eNumber)#13 (2) {
+  ["value"]=>
+  string(1) "8"
+  ["scale"]=>
+  int(0)
+}
+object(BcMath\eNumber)#11 (2) {
+  ["value"]=>
+  string(1) "9"
+  ["scale"]=>
+  int(0)
+}
+object(BcMath\eNumber)#9 (2) {
+  ["value"]=>
+  string(1) "8"
+  ["scale"]=>
+  int(0)
+}
+object(BcMath\eNumber)#7 (2) {
+  ["value"]=>
+  string(1) "9"
+  ["scale"]=>
+  int(0)
+}
+object(BcMath\eNumber)#5 (2) {
+  ["value"]=>
+  string(1) "8"
+  ["scale"]=>
+  int(0)
+}
+object(BcMath\eNumber)#3 (2) {
+  ["value"]=>
+  string(1) "9"
+  ["scale"]=>
+  int(0)
+}
+.fi
+.RE
+.PP
+\fBExample of using BcMath\eNumber::round with different $mode values when specifying $precision\fR
+.PP
+.RS 4
+.nf
+<?php
+$positive = new BcMath\eNumber('1.55');
+$negative = new BcMath\eNumber('\-1.55');
+
+echo 'Using RoundingMode::HalfAwayFromZero with 1 decimal digit precision' . PHP_EOL;
+var_dump(
+    $positive\->round(1, RoundingMode::HalfAwayFromZero),
+    $negative\->round(1, RoundingMode::HalfAwayFromZero),
+);
+
+echo PHP_EOL;
+echo 'Using RoundingMode::HalfTowardsZero with 1 decimal digit precision' . PHP_EOL;
+var_dump(
+    $positive\->round(1, RoundingMode::HalfTowardsZero),
+    $negative\->round(1, RoundingMode::HalfTowardsZero),
+);
+
+echo PHP_EOL;
+echo 'Using RoundingMode::HalfEven with 1 decimal digit precision' . PHP_EOL;
+var_dump(
+    $positive\->round(1, RoundingMode::HalfEven),
+    $negative\->round(1, RoundingMode::HalfEven),
+);
+
+echo PHP_EOL;
+echo 'Using RoundingMode::HalfOdd with 1 decimal digit precision' . PHP_EOL;
+var_dump(
+    $positive\->round(1, RoundingMode::HalfOdd),
+    $negative\->round(1, RoundingMode::HalfOdd),
+);
+
+echo PHP_EOL;
+echo 'Using RoundingMode::TowardsZero with 1 decimal digit precision' . PHP_EOL;
+var_dump(
+    $positive\->round(1, RoundingMode::TowardsZero),
+    $negative\->round(1, RoundingMode::TowardsZero),
+);
+
+echo PHP_EOL;
+echo 'Using RoundingMode::AwayFromZero with 1 decimal digit precision' . PHP_EOL;
+var_dump(
+    $positive\->round(1, RoundingMode::AwayFromZero),
+    $negative\->round(1, RoundingMode::AwayFromZero),
+);
+
+echo PHP_EOL;
+echo 'Using RoundingMode::NegativeInfinity with 1 decimal digit precision' . PHP_EOL;
+var_dump(
+    $positive\->round(1, RoundingMode::NegativeInfinity),
+    $negative\->round(1, RoundingMode::NegativeInfinity),
+);
+
+echo PHP_EOL;
+echo 'Using RoundingMode::PositiveInfinity with 1 decimal digit precision' . PHP_EOL;
+var_dump(
+    $positive\->round(1, RoundingMode::PositiveInfinity),
+    $negative\->round(1, RoundingMode::PositiveInfinity),
+);
+?>
+.fi
+.RE
+.PP
+The above example will output:
+.PP
+.RS 4
+.nf
+Using RoundingMode::HalfAwayFromZero with 1 decimal digit precision
+object(BcMath\eNumber)#4 (2) {
+  ["value"]=>
+  string(3) "1.6"
+  ["scale"]=>
+  int(1)
+}
+object(BcMath\eNumber)#5 (2) {
+  ["value"]=>
+  string(4) "\-1.6"
+  ["scale"]=>
+  int(1)
+}
+
+Using RoundingMode::HalfTowardsZero with 1 decimal digit precision
+object(BcMath\eNumber)#4 (2) {
+  ["value"]=>
+  string(3) "1.5"
+  ["scale"]=>
+  int(1)
+}
+object(BcMath\eNumber)#6 (2) {
+  ["value"]=>
+  string(4) "\-1.5"
+  ["scale"]=>
+  int(1)
+}
+
+Using RoundingMode::HalfEven with 1 decimal digit precision
+object(BcMath\eNumber)#4 (2) {
+  ["value"]=>
+  string(3) "1.6"
+  ["scale"]=>
+  int(1)
+}
+object(BcMath\eNumber)#7 (2) {
+  ["value"]=>
+  string(4) "\-1.6"
+  ["scale"]=>
+  int(1)
+}
+
+Using RoundingMode::HalfOdd with 1 decimal digit precision
+object(BcMath\eNumber)#4 (2) {
+  ["value"]=>
+  string(3) "1.5"
+  ["scale"]=>
+  int(1)
+}
+object(BcMath\eNumber)#8 (2) {
+  ["value"]=>
+  string(4) "\-1.5"
+  ["scale"]=>
+  int(1)
+}
+
+Using RoundingMode::TowardsZero with 1 decimal digit precision
+object(BcMath\eNumber)#4 (2) {
+  ["value"]=>
+  string(3) "1.5"
+  ["scale"]=>
+  int(1)
+}
+object(BcMath\eNumber)#9 (2) {
+  ["value"]=>
+  string(4) "\-1.5"
+  ["scale"]=>
+  int(1)
+}
+
+Using RoundingMode::AwayFromZero with 1 decimal digit precision
+object(BcMath\eNumber)#4 (2) {
+  ["value"]=>
+  string(3) "1.6"
+  ["scale"]=>
+  int(1)
+}
+object(BcMath\eNumber)#10 (2) {
+  ["value"]=>
+  string(4) "\-1.6"
+  ["scale"]=>
+  int(1)
+}
+
+Using RoundingMode::NegativeInfinity with 1 decimal digit precision
+object(BcMath\eNumber)#4 (2) {
+  ["value"]=>
+  string(3) "1.5"
+  ["scale"]=>
+  int(1)
+}
+object(BcMath\eNumber)#11 (2) {
+  ["value"]=>
+  string(4) "\-1.6"
+  ["scale"]=>
+  int(1)
+}
+
+Using RoundingMode::PositiveInfinity with 1 decimal digit precision
+object(BcMath\eNumber)#4 (2) {
+  ["value"]=>
+  string(3) "1.6"
+  ["scale"]=>
+  int(1)
+}
+object(BcMath\eNumber)#12 (2) {
+  ["value"]=>
+  string(4) "\-1.5"
+  ["scale"]=>
+  int(1)
+}
+.fi
+.RE
+.SH SEE ALSO
+.IP \(bu 4
+\fBbcround()\fR
+.IP \(bu 4
+\fBBcMath\eNumber::ceil\fR
+.IP \(bu 4
+\fBBcMath\eNumber::floor\fR
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.

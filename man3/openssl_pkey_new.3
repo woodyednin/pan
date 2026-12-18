@@ -1,0 +1,667 @@
+.TH "OPENSSL_PKEY_NEW" 3 "" "PHP Manual" "PHP Manual"
+.SH NAME
+openssl_pkey_new \- Generates a new private key
+.SH SYNOPSIS
+\fBopenssl_pkey_new\fR(?array \fI$options\fR = null): OpenSSLAsymmetricKey|false
+.SH DESCRIPTION
+\fBopenssl_pkey_new()\fR generates a new private key. How to obtain the public component of the key is shown in an example below.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+You need to have a valid \fBopenssl.cnf\fR installed for this function to operate correctly. See the notes under the installation section for more information.
+.RE
+.SH PARAMETERS
+\fI$options\fR
+.RS 4
+.PP
+It is possible to fine\-tune the key generation (e.g. specifying the number of bits or parameters) using the \fI$options\fR parameter. These options can either be algorithm\-specific parameters used for key generation, or generic options used also in CSRgeneration if not specified. See \fBopenssl_csr_new()\fR for more information about how to use \fI$options\fR for a CSR. Among those options only \fBprivate_key_bits\fR, \fBprivate_key_type\fR, \fBcurve_name\fR, and \fBconfig\fR are used for key generation. Algorithm\-specific options are used if the associative array includes one of the specific keys.
+.IP \(bu 4
+\fB"rsa"\fR key for setting RSA parameters.
+.IP "" 4
+\fB"n"\fR
+.RS 4
+.IP "" 4
+\fItype:\fR
+\fBstring\fR
+.IP "" 4
+\fIformat:\fR
+binary number
+.IP "" 4
+\fIrequired:\fR
+yes
+.IP "" 4
+\fIdescription:\fR
+modulus
+.RE
+.IP "" 4
+\fB"e"\fR
+.RS 4
+.IP "" 4
+\fItype:\fR
+\fBstring\fR
+.IP "" 4
+\fIformat:\fR
+binary number
+.IP "" 4
+\fIrequired:\fR
+no
+.IP "" 4
+\fIdescription:\fR
+public exponent
+.RE
+.IP "" 4
+\fB"d"\fR
+.RS 4
+.IP "" 4
+\fItype:\fR
+\fBstring\fR
+.IP "" 4
+\fIformat:\fR
+binary number
+.IP "" 4
+\fIrequired:\fR
+yes
+.IP "" 4
+\fIdescription:\fR
+private exponent
+.RE
+.IP "" 4
+\fB"p"\fR
+.RS 4
+.IP "" 4
+\fItype:\fR
+\fBstring\fR
+.IP "" 4
+\fIformat:\fR
+binary number
+.IP "" 4
+\fIrequired:\fR
+no
+.IP "" 4
+\fIdescription:\fR
+prime 1
+.RE
+.IP "" 4
+\fB"q"\fR
+.RS 4
+.IP "" 4
+\fItype:\fR
+\fBstring\fR
+.IP "" 4
+\fIformat:\fR
+binary number
+.IP "" 4
+\fIrequired:\fR
+no
+.IP "" 4
+\fIdescription:\fR
+prime 2
+.RE
+.IP "" 4
+\fB"dmp1"\fR
+.RS 4
+.IP "" 4
+\fItype:\fR
+\fBstring\fR
+.IP "" 4
+\fIformat:\fR
+binary number
+.IP "" 4
+\fIrequired:\fR
+no
+.IP "" 4
+\fIdescription:\fR
+exponent1, d mod (p\-1)
+.RE
+.IP "" 4
+\fB"dmq1"\fR
+.RS 4
+.IP "" 4
+\fItype:\fR
+\fBstring\fR
+.IP "" 4
+\fIformat:\fR
+binary number
+.IP "" 4
+\fIrequired:\fR
+no
+.IP "" 4
+\fIdescription:\fR
+exponent2, d mod (q\-1)
+.RE
+.IP "" 4
+\fB"iqmp"\fR
+.RS 4
+.IP "" 4
+\fItype:\fR
+\fBstring\fR
+.IP "" 4
+\fIformat:\fR
+binary number
+.IP "" 4
+\fIrequired:\fR
+no
+.IP "" 4
+\fIdescription:\fR
+coefficient, (inverse of q) mod p
+.RE
+.IP \(bu 4
+\fB"dsa"\fR key for setting DSA parameters.
+.IP "" 4
+\fB"p"\fR
+.RS 4
+.IP "" 4
+\fItype:\fR
+\fBstring\fR
+.IP "" 4
+\fIformat:\fR
+binary number
+.IP "" 4
+\fIrequired:\fR
+no
+.IP "" 4
+\fIdescription:\fR
+prime number (public)
+.RE
+.IP "" 4
+\fB"q"\fR
+.RS 4
+.IP "" 4
+\fItype:\fR
+\fBstring\fR
+.IP "" 4
+\fIformat:\fR
+binary number
+.IP "" 4
+\fIrequired:\fR
+no
+.IP "" 4
+\fIdescription:\fR
+160\-bit subprime, q | p\-1 (public)
+.RE
+.IP "" 4
+\fB"g"\fR
+.RS 4
+.IP "" 4
+\fItype:\fR
+\fBstring\fR
+.IP "" 4
+\fIformat:\fR
+binary number
+.IP "" 4
+\fIrequired:\fR
+no
+.IP "" 4
+\fIdescription:\fR
+generator of subgroup (public)
+.RE
+.IP "" 4
+\fB"priv_key"\fR
+.RS 4
+.IP "" 4
+\fItype:\fR
+\fBstring\fR
+.IP "" 4
+\fIformat:\fR
+PEM key
+.IP "" 4
+\fIrequired:\fR
+no
+.IP "" 4
+\fIdescription:\fR
+private key x
+.RE
+.IP "" 4
+\fB"pub_key"\fR
+.RS 4
+.IP "" 4
+\fItype:\fR
+\fBstring\fR
+.IP "" 4
+\fIformat:\fR
+PEM key
+.IP "" 4
+\fIrequired:\fR
+no
+.IP "" 4
+\fIdescription:\fR
+public key y = g^x
+.RE
+.IP \(bu 4
+\fB"dh"\fR key for DH (Diffie–Hellman key exchange) parameters.
+.IP "" 4
+\fB"p"\fR
+.RS 4
+.IP "" 4
+\fIType:\fR
+\fBstring\fR
+.IP "" 4
+\fIFormat:\fR
+binary number
+.IP "" 4
+\fIRequired:\fR
+no
+.IP "" 4
+\fIDescription:\fR
+prime number (shared)
+.RE
+.IP "" 4
+\fB"g"\fR
+.RS 4
+.IP "" 4
+\fIType:\fR
+\fBstring\fR
+.IP "" 4
+\fIFormat:\fR
+binary number
+.IP "" 4
+\fIRequired:\fR
+no
+.IP "" 4
+\fIDescription:\fR
+generator of Z_p (shared)
+.RE
+.IP "" 4
+\fB"priv_key"\fR
+.RS 4
+.IP "" 4
+\fIType:\fR
+\fBstring\fR
+.IP "" 4
+\fIFormat:\fR
+PEM key
+.IP "" 4
+\fIRequired:\fR
+no
+.IP "" 4
+\fIDescription:\fR
+private DH value x
+.RE
+.IP "" 4
+\fB"pub_key"\fR
+.RS 4
+.IP "" 4
+\fIType:\fR
+\fBstring\fR
+.IP "" 4
+\fIFormat:\fR
+PEM key
+.IP "" 4
+\fIRequired:\fR
+no
+.IP "" 4
+\fIDescription:\fR
+public DH value g^x
+.RE
+.IP \(bu 4
+\fB"ec"\fR key for Elliptic curve parameters
+.IP "" 4
+\fB"curve_name"\fR
+.RS 4
+.IP "" 4
+\fIType:\fR
+\fBstring\fR
+.IP "" 4
+\fIFormat:\fR
+name
+.IP "" 4
+\fIRequired:\fR
+no
+.IP "" 4
+\fIDescription:\fR
+name of curve, see \fBopenssl_get_curve_names()\fR
+.RE
+.IP "" 4
+\fB"p"\fR
+.RS 4
+.IP "" 4
+\fIType:\fR
+\fBstring\fR
+.IP "" 4
+\fIFormat:\fR
+binary number
+.IP "" 4
+\fIRequired:\fR
+no
+.IP "" 4
+\fIDescription:\fR
+prime of the field for curve over Fp
+.RE
+.IP "" 4
+\fB"a"\fR
+.RS 4
+.IP "" 4
+\fIType:\fR
+\fBstring\fR
+.IP "" 4
+\fIFormat:\fR
+binary number
+.IP "" 4
+\fIRequired:\fR
+no
+.IP "" 4
+\fIDescription:\fR
+coefficient a of the curve for Fp: y^2 mod p = x^3 + ax + b mod p
+.RE
+.IP "" 4
+\fB"b"\fR
+.RS 4
+.IP "" 4
+\fIType:\fR
+\fBstring\fR
+.IP "" 4
+\fIFormat:\fR
+binary number
+.IP "" 4
+\fIRequired:\fR
+no
+.IP "" 4
+\fIDescription:\fR
+coefficient b of the curve for Fp: y^2 mod p = x^3 + ax + b mod p
+.RE
+.IP "" 4
+\fB"seed"\fR
+.RS 4
+.IP "" 4
+\fIType:\fR
+\fBstring\fR
+.IP "" 4
+\fIFormat:\fR
+binary number
+.IP "" 4
+\fIRequired:\fR
+no
+.IP "" 4
+\fIDescription:\fR
+optional random number seed used to generate coefficient b
+.RE
+.IP "" 4
+\fB"generator"\fR
+.RS 4
+.IP "" 4
+\fIType:\fR
+\fBstring\fR
+.IP "" 4
+\fIFormat:\fR
+binary encoded point
+.IP "" 4
+\fIRequired:\fR
+no
+.IP "" 4
+\fIDescription:\fR
+curve generator point
+.RE
+.IP "" 4
+\fB"g_x"\fR
+.RS 4
+.IP "" 4
+\fIType:\fR
+\fBstring\fR
+.IP "" 4
+\fIFormat:\fR
+binary number
+.IP "" 4
+\fIRequired:\fR
+no
+.IP "" 4
+\fIDescription:\fR
+curve generator point x coordinate
+.RE
+.IP "" 4
+\fB"g_y"\fR
+.RS 4
+.IP "" 4
+\fIType:\fR
+\fBstring\fR
+.IP "" 4
+\fIFormat:\fR
+binary number
+.IP "" 4
+\fIRequired:\fR
+no
+.IP "" 4
+\fIDescription:\fR
+curve generator point y coordinate
+.RE
+.IP "" 4
+\fB"cofactor"\fR
+.RS 4
+.IP "" 4
+\fIType:\fR
+\fBstring\fR
+.IP "" 4
+\fIFormat:\fR
+binary number
+.IP "" 4
+\fIRequired:\fR
+no
+.IP "" 4
+\fIDescription:\fR
+curve cofactor
+.RE
+.IP "" 4
+\fB"order"\fR
+.RS 4
+.IP "" 4
+\fIType:\fR
+\fBstring\fR
+.IP "" 4
+\fIFormat:\fR
+binary number
+.IP "" 4
+\fIRequired:\fR
+no
+.IP "" 4
+\fIDescription:\fR
+curve order
+.RE
+.IP "" 4
+\fB"x"\fR
+.RS 4
+.IP "" 4
+\fIType:\fR
+\fBstring\fR
+.IP "" 4
+\fIFormat:\fR
+binary number
+.IP "" 4
+\fIRequired:\fR
+no
+.IP "" 4
+\fIDescription:\fR
+x coordinate (public)
+.RE
+.IP "" 4
+\fB"y"\fR
+.RS 4
+.IP "" 4
+\fIType:\fR
+\fBstring\fR
+.IP "" 4
+\fIFormat:\fR
+binary number
+.IP "" 4
+\fIRequired:\fR
+no
+.IP "" 4
+\fIDescription:\fR
+y coordinate (public)
+.RE
+.IP "" 4
+\fB"d"\fR
+.RS 4
+.IP "" 4
+\fIType:\fR
+\fBstring\fR
+.IP "" 4
+\fIFormat:\fR
+binary number
+.IP "" 4
+\fIRequired:\fR
+no
+.IP "" 4
+\fIDescription:\fR
+private key
+.RE
+.IP \(bu 4
+\fB"x25519"\fR, \fB"x448"\fR, \fB"ed25519"\fR, \fB"ed448"\fR keys for Curve25519 and Curve448 parameters.
+.IP "" 4
+\fB"priv_key"\fR
+.RS 4
+.IP "" 4
+\fIType:\fR
+\fBstring\fR
+.IP "" 4
+\fIFormat:\fR
+PEM key
+.IP "" 4
+\fIRequired:\fR
+no
+.IP "" 4
+\fIDescription:\fR
+private key
+.RE
+.IP "" 4
+\fB"pub_key"\fR
+.RS 4
+.IP "" 4
+\fIType:\fR
+\fBstring\fR
+.IP "" 4
+\fIFormat:\fR
+PEM key
+.IP "" 4
+\fIRequired:\fR
+no
+.IP "" 4
+\fIDescription:\fR
+public key
+.RE
+.RE
+.SH RETURN VALUES
+Returns an \fBOpenSSLAsymmetricKey\fR instance for the pkey on success, or \fBfalse\fR on error.
+.SH CHANGELOG
+8.4.0
+.RS 4
+.PP
+Added support for Curve25519 and Curve448 based keys with the introduction of the \fBx25519\fR, \fBed25519\fR, \fBx448\fR, and \fBed448\fR fields.
+.RE
+.PP
+8.3.0
+.RS 4
+.PP
+Added support for generation EC keys with custom EC parameters. Specifically with the introduction of the EC options: \fBp\fR, \fBa\fR, \fBb\fR, \fBseed\fR, \fBgenerator\fR, \fBg_x\fR, \fBg_y\fR, \fBcofactor\fR, and \fBorder\fR.
+.RE
+.PP
+8.0.0
+.RS 4
+.PP
+On success, this function returns an \fBOpenSSLAsymmetricKey\fR instance now; previously, a \fBresource\fR of type \fBOpenSSL key\fR was returned.
+.RE
+.PP
+7.1.0
+.RS 4
+.PP
+The \fBcurve_name\fR key of the \fI$options\fR parameter was added to make it possible to create EC keys based on Elliptic Curve algorithms.
+.RE
+.SH EXAMPLES
+\fBObtain the public key from a private key\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$private_key = openssl_pkey_new();
+
+$public_key_pem = openssl_pkey_get_details($private_key)['key'];
+echo $public_key_pem, PHP_EOL;
+
+$public_key = openssl_pkey_get_public($public_key_pem);
+var_dump($public_key);
+
+?>
+.fi
+.RE
+.PP
+The above example will output something similar to:
+.PP
+.RS 4
+.nf
+// Output prior to PHP 8.0.0; note, the function returns a resource
+\-\-\-\-\-BEGIN PUBLIC KEY\-\-\-\-\-
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwknBFEherZe74BiRjTFA
+hqwZ1SK7brwq7C/afnLXKhRR7jnrpfM0ypC46q8xz5UZswenZakJ7kd5fls+r4Bv
+3P8XsKYLTh2m1GiWQhV1g77cNIN4qNWh70PiDO3fB2446o1LBgToQYuRZS5YQRfJ
+rVD0ysgtVcCU9tjaey28HlgApOpYFTaaKPj2MBmEYpMC+kG2HhL12GfpHUi2eiXI
+dXT2WskWHWvUrmQ7fJIfI92JlDokV62DH/q1oiedLs9OPNb0rL1aAmYdzaVN6XNH
+x/o4Lh125v2vAPV9E3fZCDc/HDEUaahpjanMiCQEgEDp5Hr+CRkvERT5/ydN+p08
+5wIDAQAB
+\-\-\-\-\-END PUBLIC KEY\-\-\-\-\-
+
+resource(6) of type (OpenSSL key)
+
+// Output as of PHP 8.0.0; note, the function returns an object
+\-\-\-\-\-BEGIN PUBLIC KEY\-\-\-\-\-
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwknBFEherZe74BiRjTFA
+hqwZ1SK7brwq7C/afnLXKhRR7jnrpfM0ypC46q8xz5UZswenZakJ7kd5fls+r4Bv
+3P8XsKYLTh2m1GiWQhV1g77cNIN4qNWh70PiDO3fB2446o1LBgToQYuRZS5YQRfJ
+rVD0ysgtVcCU9tjaey28HlgApOpYFTaaKPj2MBmEYpMC+kG2HhL12GfpHUi2eiXI
+dXT2WskWHWvUrmQ7fJIfI92JlDokV62DH/q1oiedLs9OPNb0rL1aAmYdzaVN6XNH
+x/o4Lh125v2vAPV9E3fZCDc/HDEUaahpjanMiCQEgEDp5Hr+CRkvERT5/ydN+p08
+5wIDAQAB
+\-\-\-\-\-END PUBLIC KEY\-\-\-\-\-
+
+object(OpenSSLAsymmetricKey)#2 (0) {
+}
+.fi
+.RE
+.PP
+\fBGenerating RSA key from parameters\fR
+.PP
+.RS 4
+.nf
+<?php
+
+$nhex = "BBF82F090682CE9C2338AC2B9DA871F7368D07EED41043A440D6B6F07454F51F" .
+        "B8DFBAAF035C02AB61EA48CEEB6FCD4876ED520D60E1EC4619719D8A5B8B807F" .
+        "AFB8E0A3DFC737723EE6B4B7D93A2584EE6A649D060953748834B2454598394E" .
+        "E0AAB12D7B61A51F527A9A41F6C1687FE2537298CA2A8F5946F8E5FD091DBDCB";
+
+$ehex = "11";
+$dhex = "A5DAFC5341FAF289C4B988DB30C1CDF83F31251E0668B42784813801579641B2" .
+        "9410B3C7998D6BC465745E5C392669D6870DA2C082A939E37FDCB82EC93EDAC9" .
+        "7FF3AD5950ACCFBC111C76F1A9529444E56AAF68C56C092CD38DC3BEF5D20A93" .
+        "9926ED4F74A13EDDFBE1A1CECC4894AF9428C2B7B8883FE4463A4BC85B1CB3C1";
+
+$phex = "EECFAE81B1B9B3C908810B10A1B5600199EB9F44AEF4FDA493B81A9E3D84F632" .
+        "124EF0236E5D1E3B7E28FAE7AA040A2D5B252176459D1F397541BA2A58FB6599";
+
+$qhex = "C97FB1F027F453F6341233EAAAD1D9353F6C42D08866B1D05A0F2035028B9D86" .
+        "9840B41666B42E92EA0DA3B43204B5CFCE3352524D0416A5A441E700AF461503";
+
+$dphex = "11";
+$dqhex = "11";
+$qinvhex = "b06c4fdabb6301198d265bdbae9423b380f271f73453885093077fcd39e2119f" .
+           "c98632154f5883b167a967bf402b4e9e2e0f9656e698ea3666edfb25798039f7";
+
+$rsa= openssl_pkey_new([
+    'rsa' => [
+        'n' => hex2bin($nhex),
+        'e' => hex2bin($ehex),
+        'd' => hex2bin($dhex),
+        'p' => hex2bin($phex),
+        'q' => hex2bin($qhex),
+        'dmp1' => hex2bin($dphex),
+        'dmq1' => hex2bin($dqhex),
+        'iqmp' => hex2bin($qinvhex),
+    ],
+]);
+$details = openssl_pkey_get_details($rsa);
+var_dump($details);
+
+?>
+.fi
+.RE
+.SH SOURCE
+Generated by pan from the PHP Manual (https://www.php.net/manual/). The PHP Manual is © the PHP Documentation Group, licensed under CC BY 3.0.
