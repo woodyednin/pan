@@ -54,7 +54,7 @@ Receive data from the beginning of the receive queue without removing it from th
 \fBMSG_WAITALL\fR
 .RS 4
 .PP
-Block until at least \fI$length\fR are received. However, if a signal is caught or the remote host disconnects, the function may return less data.
+Block until at least \fI$length\fR bytes are received. However, if a signal is caught or the remote host disconnects, the function may return less data.
 .RE
 .PP
 \fBMSG_DONTWAIT\fR
@@ -67,7 +67,7 @@ With this flag set, the function returns even if it would normally have blocked.
 \fI$address\fR
 .RS 4
 .PP
-If the socket is of the type \fBAF_UNIX\fR type, \fI$address\fR is the path to the file. Else, for unconnected sockets, \fI$address\fR is the IP address of the remote host. If the socket is connection\-oriented, \fI$address\fR is \fB"0.0.0.0"\fR for an \fBAF_INET\fR socket and \fB"::"\fR for an \fBAF_INET6\fR socket.
+If the socket is of the \fBAF_UNIX\fR type, \fI$address\fR is the path to the file. Else, for unconnected sockets, \fI$address\fR is the IP address of the remote host. If the socket is connection\-oriented, \fI$address\fR is \fB"0.0.0.0"\fR for an \fBAF_INET\fR socket and \fB"::"\fR for an \fBAF_INET6\fR socket.
 .RE
 .PP
 \fI$port\fR

@@ -23,7 +23,7 @@ The flags that you can use:
 .IP \(bu 4
 "w" for read & write access use this flag when you need to read and write to a shared memory segment, use this flag in most cases.
 .IP \(bu 4
-"n" create a new memory segment (sets IPC_CREAT|IPC_EXCL) use this flag when you want to create a new shared memory segment but if one already exists with the same flag, fail. This is useful for security purposes, using this you can prevent race condition exploits.
+"n" create a new memory segment (sets IPC_CREAT|IPC_EXCL) use this flag when you want to create a new shared memory segment but if one already exists with the same key, fail. This is useful for security purposes, using this you can prevent race condition exploits.
 .RE
 .PP
 \fI$permissions\fR

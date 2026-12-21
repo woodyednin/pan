@@ -29,8 +29,8 @@ The above example will output something similar to:
 .nf
 1: <?php
 2: $file = new SplFileObject(__FILE__);
-3: foreach ($file as $line) {
-4:     echo ($file\->key() + 1) . ': ' . $file\->current();
+3: foreach ($file as $k => $line) {
+4:    echo ($file\->key() + 1) . ': ' . $file\->current();
 5: }
 6: ?>
 .fi

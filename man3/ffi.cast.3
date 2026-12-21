@@ -2,7 +2,7 @@
 .SH NAME
 FFI::cast \- Performs a C type cast
 .SH SYNOPSIS
-public \fBFFI::cast\fR(FFI\eCType|string \fI$type\fR, FFI\eCData|int|float|bool|null \fI&$ptr\fR): ?FFI\eCData
+public \fBFFI::cast\fR(FFI\eCType|string \fI$type\fR, FFI\eCData|int|float|bool|null \fI&$ptr\fR): FFI\eCData
 .SH DESCRIPTION
 \fBFFI::cast\fR creates a new \fBFFI\eCData\fR object, that references the same C data structure, but is associated with a different type. The resulting object does not own the C data, and the source \fI$ptr\fR must survive the result. The C type may be specified as a \fBstring\fR with any valid C type declaration or as \fBFFI\eCType\fR object, created before. Any type declared for the instance is allowed.
 .SH PARAMETERS
@@ -19,6 +19,8 @@ The handle of the pointer to a C data structure.
 .RE
 .SH RETURN VALUES
 Returns the freshly created \fBFFI\eCData\fR object.
+.SH ERRORS/EXCEPTIONS
+Throws an \fBFFI\eParserException\fR if the type can't be parsed.
 .SH CHANGELOG
 8.3.0
 .RS 4

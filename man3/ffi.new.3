@@ -2,7 +2,7 @@
 .SH NAME
 FFI::new \- Creates a C data structure
 .SH SYNOPSIS
-public \fBFFI::new\fR(FFI\eCType|string \fI$type\fR, bool \fI$owned\fR = true, bool \fI$persistent\fR = false): ?FFI\eCData
+public \fBFFI::new\fR(FFI\eCType|string \fI$type\fR, bool \fI$owned\fR = true, bool \fI$persistent\fR = false): FFI\eCData
 .SH DESCRIPTION
 Creates a native data structure of the given C type. Any type declared for the instance is allowed.
 .SH PARAMETERS
@@ -24,7 +24,9 @@ Whether to create owned (i.e. managed) or unmanaged data. Managed data lives tog
 Whether to allocate the C data structure permanently on the system heap (using \fBmalloc()\fR), or on the PHP request heap (using \fBemalloc()\fR).
 .RE
 .SH RETURN VALUES
-Returns the freshly created \fBFFI\eCData\fR object, or \fBnull\fR on failure.
+Returns the freshly created \fBFFI\eCData\fR object.
+.SH ERRORS/EXCEPTIONS
+Throws an \fBFFI\eParserException\fR if the type can't be parsed.
 .SH CHANGELOG
 8.3.0
 .RS 4

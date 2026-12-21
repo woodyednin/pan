@@ -15,7 +15,7 @@ A \fBSocket\fR instance created with \fBsocket_create()\fR or \fBsocket_accept()
 \fI$address\fR
 .RS 4
 .PP
-If the given socket is of type \fBAF_INET\fR or \fBAF_INET6\fR, \fBsocket_getpeername()\fR will return the peers (remote) \fIIP address\fR in appropriate notation (e.g. \fB127.0.0.1\fR or \fBfe80::1\fR) in the \fI$address\fR parameter and, if the optional \fI$port\fR parameter is present, also the associated port.
+If the given socket is of type \fBAF_INET\fR or \fBAF_INET6\fR, \fBsocket_getpeername()\fR will return the peer's (remote) \fIIP address\fR in appropriate notation (e.g. \fB127.0.0.1\fR or \fBfe80::1\fR) in the \fI$address\fR parameter and, if the optional \fI$port\fR parameter is present, also the associated port.
 .PP
 If the given socket is of type \fBAF_UNIX\fR, \fBsocket_getpeername()\fR will return the Unix filesystem path (e.g. \fB/var/run/daemon.sock\fR) in the \fI$address\fR parameter.
 .RE

@@ -22,7 +22,7 @@ Throws \fBDomainException\fR when \fI$maxLength\fR is less than zero.
 .nf
 <?php
 $file = new SplFileObject("lipsum.txt");
-$file\->setMaxLineLen(20);
+$file\->setMaxLineLen(21);
 foreach ($file as $line) {
     echo $line . "\en";
 }
@@ -44,17 +44,16 @@ The above example will output something similar to:
 .PP
 .RS 4
 .nf
-Lorem ipsum dolor s
-it amet, consectetu
-r adipiscing elit.
+Lorem ipsum dolor sit
+ amet, consectetur ad
+ipiscing elit.
 
-Duis nec sapien fel
-is, ac sodales nisl
-\&.
+Duis nec sapien felis
+, ac sodales nisl.
 
-Nulla vitae magna v
-itae purus aliquet 
-consequat.
+Nulla vitae magna vit
+ae purus aliquet cons
+equat.
 .fi
 .RE
 .SH SEE ALSO

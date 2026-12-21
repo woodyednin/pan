@@ -5,6 +5,12 @@ readdir \- Read entry from directory handle
 \fBreaddir\fR(?resource \fI$dir_handle\fR = null): string|false
 .SH DESCRIPTION
 Returns the name of the next entry in the directory. The entries are returned in the order in which they are stored by the filesystem.
+.PP
+\fBNote:\fR
+.RS 4
+.PP
+Adding, removing, or renaming entries while reading a directory may affect which entries are returned. Collect the names before making changes to the directory.
+.RE
 .SH PARAMETERS
 \fI$dir_handle\fR
 .RS 4

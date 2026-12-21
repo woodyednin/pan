@@ -4,7 +4,7 @@ SessionHandler::destroy \- Destroy a session
 .SH SYNOPSIS
 public \fBSessionHandler::destroy\fR(string \fI$id\fR): bool
 .SH DESCRIPTION
-Destroys a session. Called internally by PHP with \fBsession_regenerate_id()\fR (assuming the \fI$destroy\fR is set to \fBtrue\fR, by \fBsession_destroy()\fR or when \fBsession_decode()\fR fails.
+Destroys a session. Called internally by PHP with \fBsession_regenerate_id()\fR (assuming the \fI$destroy\fR is set to \fBtrue\fR), by \fBsession_destroy()\fR or when \fBsession_decode()\fR fails.
 .PP
 This method wraps the internal PHP save handler defined in the session.save_handler ini setting that was set before this handler was set by \fBsession_set_save_handler()\fR.
 .PP

@@ -34,6 +34,7 @@ Throws \fBRuntimeException\fR if it is not possible to read the stub from the Ph
 .nf
 <?php
 $p = new Phar('/path/to/my.phar', 0, 'my.phar');
+$p\->setStub('<?php __HALT_COMPILER(); ?>');
 echo $p\->getStub();
 echo "==NEXT==\en";
 $p\->setStub("<?php

@@ -67,7 +67,7 @@ A callable with the following signature:
 .PP
 \fBwrite\fR(string \fI$sessionId\fR, string \fI$data\fR): bool
 .PP
-The \fI$write\fR callback is called when the session needs to be saved and closed. This callback receives the current session ID a serialized version the \fI$_SESSION\fR superglobal. The serialization method used internally by PHP is specified in the session.serialize_handler ini setting.
+The \fI$write\fR callback is called when the session needs to be saved and closed. This callback receives the current session ID and a serialized version of the \fI$_SESSION\fR superglobal. The serialization method used internally by PHP is specified in the session.serialize_handler ini setting.
 .PP
 The serialized session data passed to this callback should be stored against the passed session ID. When retrieving this data, the \fI$read\fR callback must return the exact value that was originally passed to the \fI$write\fR callback.
 .PP

@@ -76,8 +76,7 @@ Creates a new RegexIterator that filters all strings that start with 'test'.
 .nf
 <?php
 $rArrayIterator = new RecursiveArrayIterator(array('test1', array('tet3', 'test4', 'test5')));
-$rRegexIterator = new RecursiveRegexIterator($rArrayIterator, '/^test/',
-    RecursiveRegexIterator::ALL_MATCHES);
+$rRegexIterator = new RecursiveRegexIterator($rArrayIterator, '/^test/');
 
 foreach ($rRegexIterator as $key1 => $value1) {
 

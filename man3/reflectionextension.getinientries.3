@@ -15,7 +15,7 @@ An associative \fBarray\fR with the ini entries as keys, with their defined valu
 .RS 4
 .nf
 <?php
-$ext = new ReflectionExtension('mysql');
+$ext = new ReflectionExtension('pcre');
 
 print_r($ext\->getINIEntries());
 ?>
@@ -28,18 +28,9 @@ The above example will output something similar to:
 .nf
 Array
 (
-    [mysql.allow_persistent] => 1
-    [mysql.max_persistent] => \-1
-    [mysql.max_links] => \-1
-    [mysql.default_host] => 
-    [mysql.default_user] => 
-    [mysql.default_password] => 
-    [mysql.default_port] => 
-    [mysql.default_socket] => 
-    [mysql.connect_timeout] => 60
-    [mysql.trace_mode] => 
-    [mysql.allow_local_infile] => 1
-    [mysql.cache_size] => 2000
+    [pcre.backtrack_limit] => 1000000
+    [pcre.recursion_limit] => 100000
+    [pcre.jit] => 1
 )
 .fi
 .RE

@@ -58,6 +58,12 @@ Returns a string containing the derived key as lowercase hexits unless \fI$binar
 .SH ERRORS/EXCEPTIONS
 Throws a \fBValueError\fR exception if the algorithm is unknown, the \fI$iterations\fR parameter is less than or equal to \fB0\fR, the \fI$length\fR is less than \fB0\fR or the \fI$salt\fR is too long (greater than \fBINT_MAX\fR\fB \- 4\fR).
 .SH CHANGELOG
+8.1.0
+.RS 4
+.PP
+The \fI$options\fR parameter has been added.
+.RE
+.PP
 8.0.0
 .RS 4
 .PP

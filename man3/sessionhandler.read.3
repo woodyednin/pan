@@ -4,7 +4,7 @@ SessionHandler::read \- Read session data
 .SH SYNOPSIS
 public \fBSessionHandler::read\fR(string \fI$id\fR): string|false
 .SH DESCRIPTION
-Reads the session data from the session storage, and returns the result back to PHP for internal processing. This method is called automatically by PHP when a session is started (either automatically or explicitly with \fBsession_start()\fR and is preceded by an internal call to the \fBSessionHandler::open()\fR.
+Reads the session data from the session storage, and returns the result back to PHP for internal processing. This method is called automatically by PHP when a session is started (either automatically or explicitly with \fBsession_start()\fR) and is preceded by an internal call to the \fBSessionHandler::open()\fR.
 .PP
 This method wraps the internal PHP save handler defined in the session.save_handler ini setting that was set before this handler was set by \fBsession_set_save_handler()\fR.
 .PP

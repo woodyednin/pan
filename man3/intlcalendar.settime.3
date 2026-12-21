@@ -21,7 +21,7 @@ An \fBIntlCalendar\fR instance.
 \fI$timestamp\fR
 .RS 4
 .PP
-An instant represented by the number of number of milliseconds between such instant and the epoch, ignoring leap seconds.
+An instant represented by the number of milliseconds between such instant and the epoch, ignoring leap seconds.
 .RE
 .SH RETURN VALUES
 Returns \fBtrue\fR on success and \fBfalse\fR on failure.
@@ -34,7 +34,7 @@ Returns \fBtrue\fR on success and \fBfalse\fR on failure.
 ini_set('date.timezone', 'Europe/Lisbon');
 ini_set('intl.default_locale', 'fr_FR');
 
-$cal = IntlGregorianCalendar::createFromDateTime(2013, 5 /* May */, 1, 12, 0, 0);
+$cal = IntlGregorianCalendar::createFromDateTime(2013, 5 /* June */, 1, 12, 0, 0);
 
 echo IntlDateFormatter::formatObject($cal, IntlDateFormatter::FULL), "\en";
 

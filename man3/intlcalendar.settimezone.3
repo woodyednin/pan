@@ -34,7 +34,7 @@ Returns \fBtrue\fR on success and \fBfalse\fR on failure.
 ini_set('date.timezone', 'Europe/Lisbon');
 ini_set('intl.default_locale', 'es_ES');
 
-$cal = IntlGregorianCalendar::createFromDateTime(2013, 5 /* May */, 1, 12, 0, 0);
+$cal = IntlGregorianCalendar::createFromDateTime(2013, 5 /* June */, 1, 12, 0, 0);
 
 echo IntlDateFormatter::formatObject($cal, IntlDateFormatter::FULL), "\en";
 echo "(instant {$cal\->getTime()})\en";

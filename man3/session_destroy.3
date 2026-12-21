@@ -14,14 +14,14 @@ You do not have to call \fBsession_destroy()\fR from usual code. Cleanup $_SESSI
 .PP
 In order to kill the session altogether, the session ID must also be unset. If a cookie is used to propagate the session ID (default behavior), then the session cookie must be deleted. \fBsetcookie()\fR may be used for that.
 .PP
-When session.use_strict_mode is enabled. You do not have to remove obsolete session ID cookie because session module will not accept session ID cookie when there is no data associated to the session ID and set new session ID cookie. Enabling session.use_strict_mode is recommended for all sites.
+When session.use_strict_mode is enabled, you do not have to remove the obsolete session ID cookie because the session module will not accept session ID cookie when there is no data associated to the session ID and set new session ID cookie. Enabling session.use_strict_mode is recommended for all sites.
 .PP
 \fBWarning:\fR
 .RS 4
 .PP
-Immediate session deletion may cause unwanted results. When there is concurrent requests, other connections may see sudden session data loss. e.g. Requests from JavaScript and/or requests from URL links.
+Immediate session deletion may cause unwanted results. When there are concurrent requests, other connections may see sudden session data loss. e.g. Requests from JavaScript and/or requests from URL links.
 .PP
-Although current session module does not accept empty session ID cookie, but immediate session deletion may result in empty session ID cookie due to client(browser) side race condition. This will result that the client creates many session ID needlessly.
+Although the current session module does not accept an empty session ID cookie, immediate session deletion may result in an empty session ID cookie due to a client (browser) side race condition. As a result, the client creates many session IDs needlessly.
 .PP
 To avoid these, you must set deletion time\-stamp to $_SESSION and reject access while later. Or make sure your application does not have concurrent requests. This applies to \fBsession_regenerate_id()\fR also.
 .RE

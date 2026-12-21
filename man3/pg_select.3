@@ -73,7 +73,7 @@ The \fI$mode\fR parameter was added.
   // This is safe somewhat, since all values are escaped.
   // However PostgreSQL supports JSON/Array. These are not
   // safe by neither escape nor prepared query.
-  $rec = pg_select($db, 'post_log', $_POST, PG_DML_ESCAPE);
+  $rec = pg_select($db, 'post_log', $_POST, PGSQL_DML_ESCAPE);
   if ($rec) {
       echo "Records selected\en";
       var_dump($rec);

@@ -20,12 +20,13 @@ This function will receive the current \fI$state\fR as a \fBfloat\fR (from 0.0 t
 .SH RETURN VALUES
 Returns \fBtrue\fR on success or \fBfalse\fR on failure.
 .SH EXAMPLES
-This example creates a ZIP file archive \fBphp.zip\fR and show progression.
+This example creates a ZIP file archive \fBphp.zip\fR and shows the progress.
 .PP
 \fBArchive a file\fR
 .PP
 .RS 4
 .nf
+<?php
 $zip = new ZipArchive();
 if ($zip\->open('php.zip', ZipArchive::CREATE | ZipArchive::OVERWRITE)) {
     $zip\->addFile(PHP_BINARY, 'php');

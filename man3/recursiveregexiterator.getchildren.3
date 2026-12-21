@@ -18,8 +18,7 @@ An \fBInvalidArgumentException\fR will be thrown if the current entry does not c
 .nf
 <?php
 $rArrayIterator = new RecursiveArrayIterator(array('test1', array('tet3', 'test4', 'test5')));
-$rRegexIterator = new RecursiveRegexIterator($rArrayIterator, '/^test/',
-    RecursiveRegexIterator::ALL_MATCHES);
+$rRegexIterator = new RecursiveRegexIterator($rArrayIterator, '/^test/');
 
 foreach ($rRegexIterator as $key1 => $value1) {
 

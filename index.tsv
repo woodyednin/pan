@@ -1618,7 +1618,7 @@ IntlTimeZone::getIanaID	intltimezone.getianaid.3	Translate a timezone identifier
 IntlTimeZone::getID	intltimezone.getid.3	Get timezone ID
 IntlTimeZone::getIDForWindowsID	intltimezone.getidforwindowsid.3	Translate a Windows timezone into a system timezone
 IntlTimeZone::getOffset	intltimezone.getoffset.3	Get the time zone raw and GMT offset for the given moment in time
-IntlTimeZone::getRawOffset	intltimezone.getrawoffset.3	Get the raw GMT offset (before taking daylight savings time into account
+IntlTimeZone::getRawOffset	intltimezone.getrawoffset.3	Get the raw GMT offset (before taking daylight savings time into account)
 IntlTimeZone::getRegion	intltimezone.getregion.3	Get the region code associated with the given system time zone ID
 IntlTimeZone::getTZDataVersion	intltimezone.gettzdataversion.3	Get the timezone data version currently used by ICU
 IntlTimeZone::getUnknown	intltimezone.getunknown.3	Get the "unknown" time zone
@@ -1643,7 +1643,7 @@ intltz_get_iana_id	intltimezone.getianaid.3	Translate a timezone identifier to i
 intltz_get_id	intltimezone.getid.3	Get timezone ID
 intltz_get_id_for_windows_id	intltimezone.getidforwindowsid.3	Translate a Windows timezone into a system timezone
 intltz_get_offset	intltimezone.getoffset.3	Get the time zone raw and GMT offset for the given moment in time
-intltz_get_raw_offset	intltimezone.getrawoffset.3	Get the raw GMT offset (before taking daylight savings time into account
+intltz_get_raw_offset	intltimezone.getrawoffset.3	Get the raw GMT offset (before taking daylight savings time into account)
 intltz_get_region	intltimezone.getregion.3	Get the region code associated with the given system time zone ID
 intltz_get_tz_data_version	intltimezone.gettzdataversion.3	Get the timezone data version currently used by ICU
 intltz_get_unknown	intltimezone.getunknown.3	Get the "unknown" time zone
@@ -2746,7 +2746,7 @@ pg_lo_open	pg_lo_open.3	Open a large object
 pg_lo_read	pg_lo_read.3	Read a large object
 pg_lo_read_all	pg_lo_read_all.3	Reads an entire large object and send straight to browser
 pg_lo_seek	pg_lo_seek.3	Seeks position within a large object
-pg_lo_tell	pg_lo_tell.3	Returns current seek position a of large object
+pg_lo_tell	pg_lo_tell.3	Returns current seek position of a large object
 pg_lo_truncate	pg_lo_truncate.3	Truncates a large object
 pg_lo_unlink	pg_lo_unlink.3	Delete a large object
 pg_lo_write	pg_lo_write.3	Write to a large object
